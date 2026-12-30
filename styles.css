@@ -883,6 +883,32 @@ body:not(.show-boundaries) .v-boundary-bar {
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--slot-color) 65%, transparent);
 }
 
+/* Vacuous / impossible slots (P0·W1–W4: cannot update zero memory) */
+.micro-slot.vacuous {
+  opacity: 0.34;
+  color: var(--ink-faint);
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 5px,
+    color-mix(in srgb, var(--border-soft) 55%, transparent) 5px,
+    color-mix(in srgb, var(--border-soft) 55%, transparent) 6px
+  );
+}
+
+.micro-slot.vacuous:hover,
+.micro-slot.vacuous.selected {
+  opacity: 0.85;
+  color: var(--ink-muted);
+  background: var(--bg-subtle);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+.macro-cell.is-vacuous {
+  background: var(--bg-slot);
+  border-style: dashed;
+}
+
 .micro-slot.occupied:hover,
 .micro-slot.occupied.selected {
   box-shadow: inset 0 0 0 2px var(--slot-color);

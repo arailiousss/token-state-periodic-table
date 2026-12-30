@@ -355,24 +355,32 @@
 
         reads.forEach((r) => {
           const entry = entryMap.get(`${p.index}:${w.index}:${r.index}`);
+          const isVacuous = p.index === 0 && w.index > 0;
           const slot = document.createElement("button");
           slot.type = "button";
           slot.className = "micro-slot";
           if (entry) {
             slot.classList.add("occupied");
             cell.classList.add("has-occupied");
+          } else if (isVacuous) {
+            slot.classList.add("vacuous");
+            cell.classList.add("is-vacuous");
           }
           slot.dataset.period = String(p.index);
           slot.dataset.write = String(w.index);
           slot.dataset.read = String(r.index);
-          slot.textContent = entry ? entry.symbol : r.id;
+          slot.textContent = entry ? entry.symbol : isVacuous ? "—" : r.id;
           slot.title = entry
             ? `${p.id} · ${w.id} · ${r.id} — ${entry.name} (${entry.mechanism})`
+            : isVacuous
+            ? `${p.id} · ${w.id} · ${r.id} — N/A (cannot define a write rule on zero memory)`
             : `${p.id} · ${w.id} · ${r.id} — ${p.name} / ${w.name} / ${r.name} (Empty)`;
           slot.setAttribute(
             "aria-label",
             entry
               ? `${entry.name}, ${entry.mechanism}, at ${p.id} ${p.name}, ${w.id} ${w.name}, ${r.id} ${r.name}`
+              : isVacuous
+              ? `Not applicable slot ${p.id} ${w.id} ${r.id}: cannot update zero memory`
               : `Empty slot ${p.id} ${p.name}, ${w.id} ${w.name}, ${r.id} ${r.name}`
           );
 
@@ -678,6 +686,31 @@
       const geo = entry
         ? geometryTags.find((g) => g.id === entry.geometry)
         : null;
+      const isVacuous = p.index === 0 && w.index > 0;
+
+      if (isVacuous) {
+        dom.inspectorBody.innerHTML = `
+          <div>
+            <div class="insp-kicker">Vacuous Coordinate · N/A</div>
+            <div class="insp-coord" style="margin-top:8px">
+              <span>${escapeHtml(p.id)}</span>
+              <span style="opacity:0.4">·</span>
+              <span>${escapeHtml(w.id)}</span>
+              <span style="opacity:0.4">·</span>
+              <span>${escapeHtml(r.id)}</span>
+            </div>
+            <h2 class="insp-title">Not Applicable</h2>
+            <p class="insp-subtitle">Cannot update a memory of size zero.</p>
+          </div>
+          <div class="insp-block">
+            <div class="insp-block-label">Why This Slot Is Empty Forever</div>
+            <p class="insp-prose">
+              Row <strong>P0 (Stateless)</strong> stores zero state across tokens (<code>S(n) = 0</code>), so update rules <code>W1–W4</code> are mathematically vacuous here. Every stateless pointwise operator lives strictly in <strong>P0 · W0</strong>.
+            </p>
+          </div>
+        `;
+        return;
+      }
 
       if (entry) {
         dom.inspectorBody.innerHTML = `
@@ -722,7 +755,13 @@
           <div class="insp-block">
             <div class="insp-block-label">Metadata</div>
             <div class="future-grid">
-              <div class="future-pill"><strong>Shape</strong>${geo ? `${escapeHtml(geo.id)} · ${escapeHtml(geo.name)}` : escapeHtml(entry.geometry)}</div>
+              <div class="future-pill"><strong>Shape</strong>${
+                entry.geometry === "none"
+                  ? "∅ · Stateless"
+                  : geo
+                  ? `${escapeHtml(geo.id)} · ${escapeHtml(geo.name)}`
+                  : escapeHtml(entry.geometry)
+              }</div>
               <div class="future-pill"><strong>Retention</strong>${escapeHtml(entry.retention)}</div>
               <div class="future-pill"><strong>Coupling</strong>${escapeHtml(entry.coupling)}</div>
               <div class="future-pill"><strong>Compute</strong>${escapeHtml(entry.computeCost)}</div>
@@ -857,7 +896,7 @@
     const kicker = hasEntries ? `Atlas Overview · ${entries.length} Indexed` : "Welcome · Stage 1";
     const title = hasEntries ? "Coordinate Map & Index" : "An Empty Map, Ready to Fill";
     const desc = hasEntries
-      ? `<strong>${entries.length}</strong> of ${schema.coordinates.totalSlots} coordinate slots hold an atomic primitive. Click any filled badge (<code>FIR</code>, <code>LTI</code>, <code>nRNN</code>, <code>Sft</code>) or axis header to inspect details.`
+      ? `<strong>${entries.length}</strong> of ${schema.coordinates.validSlots} valid slots hold a founding primitive. Click any filled badge (<code>MLP</code>, <code>FIR</code>, <code>LTI</code>, <code>nRNN</code>, <code>Sft</code>) or axis header to inspect details.`
       : `Every cell on the left is intentionally blank. Before indexing individual models, this frame defines <strong>three complete, named axes</strong> so anyone can tell what belongs in any slot.`;
 
     return `
@@ -907,7 +946,7 @@
         <div class="insp-block-label">Coordinate Formula</div>
         <pre class="insp-math">Φ(M) = (π(M), ω(M), ρ(M))\n     ∈ {0..6} × {0..4} × {0..3}</pre>
         <p class="insp-prose" style="font-size:12px; color:var(--ink-muted)">
-          ${entries.length} of ${schema.coordinates.totalSlots} total slots indexed (${schema.coordinates.statefulSlots} stateful from <code>O(1)</code> upward). Click any slot to inspect.
+          ${entries.length} of ${schema.coordinates.validSlots} valid slots indexed (${schema.coordinates.statefulSlots} stateful + 4 stateless in <code>P0·W0</code>; ${schema.coordinates.vacuousSlots} vacuous N/A in <code>P0·W1–W4</code>).
         </p>
       </div>
     `;
@@ -1128,7 +1167,7 @@
   }
 
   // Init
-  dom.slotCounter.textContent = `${schema.entries.length} / ${schema.coordinates.totalSlots} slots indexed`;
+  dom.slotCounter.textContent = `${schema.entries.length} / ${schema.coordinates.validSlots} valid slots indexed`;
   renderReadLegend();
   renderGeoLegend();
   renderGrid();

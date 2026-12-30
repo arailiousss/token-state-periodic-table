@@ -7,7 +7,9 @@
   "coordinates": {
     "tuple": ["period", "write", "read"],
     "totalSlots": 140,
+    "validSlots": 124,
     "statefulSlots": 120,
+    "vacuousSlots": 16,
     "formula": "Φ(M) = (π(M), ω(M), ρ(M)) ∈ {0..6} × {0..4} × {0..3}"
   },
   "axes": {
@@ -257,6 +259,30 @@
   },
   "entries": [
     {
+      "id": "pointwise-mlp",
+      "symbol": "MLP",
+      "name": "Pointwise MLP / FFN",
+      "mechanism": "Feedforward Network (Stateless)",
+      "origin": "Rosenblatt, 1958 (Perceptron) · Rumelhart et al., 1986 (Backprop MLP)",
+      "period": 0,
+      "write": 0,
+      "read": 3,
+      "geometry": "none",
+      "retention": "None (S = 0)",
+      "coupling": "Per-token (independent)",
+      "computeCost": "O(n d²) total · O(d²) / token",
+      "plainSummary": "Transforms each token independently through stacked linear layers and nonlinear activations without reading or writing any cross-token memory. It provides expressive feature computation per token, not sequence recall.",
+      "equation": "Write:  ∅   (no cross-token state)\nRead:   y_t = W₂ σ(W₁ x_t + b₁) + b₂",
+      "placementReason": [
+        "P0 (Stateless): Carries zero memory between tokens (S(n) = 0); every position runs independently.",
+        "W0 (No Mixing): Nothing is appended, shifted, or blended into any sequence state.",
+        "R3 (Nonlinear / Multi-Step): Applies nonlinear feedforward computation directly to the current token."
+      ],
+      "isotopes": ["ReLU FFN (2017)", "GELU FFN", "SwiGLU (2020)", "GeGLU", "Token-wise MoE FFN"],
+      "caveat": "Token-mixing MLPs over a fixed window (MLP-Mixer) move to P1·W0·R3. Test-time-trained MLPs whose weights update online per token (TTT-MLP / Titans) turn the MLP itself into state and move to P1·W4·R3.",
+      "status": "indexed"
+    },
+    {
       "id": "fir-filter",
       "symbol": "FIR",
       "name": "Finite Impulse Response",
@@ -366,9 +392,17 @@
       "id": "og-transformer-2017",
       "name": "OG Transformer",
       "origin": "Vaswani et al., 2017 · \"Attention Is All You Need\"",
-      "formula": "Sft(↔) + Sft(→) + Sft(⤢) + FFN(P0) + SinPE + LN/Res",
-      "coreElementIds": ["full-softmax-attn"],
-      "summary": "Full encoder-decoder architecture. Its stateful token-mixing core is Full Softmax Attention (Sft at P4·W0·R1) used as bidirectional self-attention (encoder), causal self-attention (decoder), and cross-attention — paired with stateless pointwise FFNs (P0), sinusoidal positional encodings, residuals, and LayerNorm."
+      "formula": "Sft(↔) + Sft(→) + Sft(⤢) + MLP(ReLU, P0) + SinPE + Post-LN/Res",
+      "coreElementIds": ["full-softmax-attn", "pointwise-mlp"],
+      "summary": "Full encoder-decoder architecture. Pairs Full Softmax Attention (Sft at P4·W0·R1) as bidirectional, causal, and cross-attention with stateless ReLU FFNs (MLP at P0·W0·R3), sinusoidal positional encodings, residuals, and Post-LayerNorm."
+    },
+    {
+      "id": "llama-1-2023",
+      "name": "LLaMA 1",
+      "origin": "Touvron et al., Feb 2023 · \"LLaMA: Open and Efficient Foundation Language Models\"",
+      "formula": "Sft(→, MHA, RoPE) + MLP(SwiGLU, P0) + Pre-RMSNorm/Res",
+      "coreElementIds": ["full-softmax-attn", "pointwise-mlp"],
+      "summary": "Decoder-only causal Transformer with untied embeddings (32k SentencePiece BPE), no bias terms, Pre-RMSNorm, RoPE, MHA (prior to GQA in LLaMA 2 70B / LLaMA 3), and SwiGLU FFNs. Introduces zero new stateful elements relative to 2017."
     }
   ]
 }
