@@ -578,7 +578,40 @@ window.ATLAS_SCHEMA = {
         "Static Q-Engram (QHN)",
       ],
       caveat:
-        "Completes the P1·W0 trio beside FIR (R0 linear) and SwA (R1 softmax). Because the embedding table is static parameter memory θ (not growing with n), runtime state stays O(1). Online-updated tables leave W0.",
+        "Part of the P1·W0 quartet alongside FIR (R0), SwA (R1), and wMLP (R3). Because the embedding table is static parameter memory θ (not growing with n), runtime state stays O(1). Online-updated tables leave W0.",
+      status: "indexed",
+    },
+    {
+      id: "windowed-mlp",
+      symbol: "wMLP",
+      name: "Windowed MLP (Neural LM)",
+      mechanism: "Fixed-Window Nonlinear Feedforward Read",
+      origin:
+        "Bengio et al., 2003 (Neural Probabilistic LM) · Precursor: TDNN, Waibel 1989",
+      period: 1,
+      write: 0,
+      read: 3,
+      geometry: "s",
+      retention: "FIFO (width W)",
+      coupling: "→ Causal · ↔ Fixed Block",
+      computeCost: "O(nW d) prefill · O(W d) decode",
+      plainSummary:
+        "Keeps a fixed sliding window of the last W tokens without blending them at write time, then concatenates the window and feeds it through a nonlinear MLP to produce the output.",
+      equation:
+        "Write:  s_t = shift_W(s_{t-1}, x_t)\nRead:   y_t = MLP( concat(s_t) )",
+      placementReason: [
+        "P1 (Constant): Stores a fixed buffer of W recent tokens (independent of sequence length n).",
+        "W0 (No Mixing): Pure FIFO shift at write time; no earlier entry is overwritten or blended.",
+        "R3 (Nonlinear / Multi-Step): Reads the buffered window through a nonlinear MLP (or iterative Hopfield readout).",
+      ],
+      isotopes: [
+        "Bengio Neural LM (2003)",
+        "MLP-Mixer (2021)",
+        "gMLP / ResMLP",
+        "Windowed Hopfield Read",
+      ],
+      caveat:
+        "Completes the entire P1·W0 macro-cell 4-for-4 (FIR, SwA, Ngr, wMLP). Pure max-pooling over a window is discrete argmax (R2), not R3.",
       status: "indexed",
     },
     {
