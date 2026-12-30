@@ -355,32 +355,46 @@
 
         reads.forEach((r) => {
           const entry = entryMap.get(`${p.index}:${w.index}:${r.index}`);
-          const isVacuous = p.index === 0 && w.index > 0;
+          const isCollapsed = p.index === 0 && (w.index === 1 || w.index === 2);
+          const isImpossible = p.index === 0 && (w.index === 3 || w.index === 4);
           const slot = document.createElement("button");
           slot.type = "button";
           slot.className = "micro-slot";
           if (entry) {
             slot.classList.add("occupied");
             cell.classList.add("has-occupied");
-          } else if (isVacuous) {
-            slot.classList.add("vacuous");
-            cell.classList.add("is-vacuous");
+          } else if (isCollapsed) {
+            slot.classList.add("collapsed");
+            cell.classList.add("is-collapsed");
+          } else if (isImpossible) {
+            slot.classList.add("impossible");
+            cell.classList.add("is-impossible");
           }
           slot.dataset.period = String(p.index);
           slot.dataset.write = String(w.index);
           slot.dataset.read = String(r.index);
-          slot.textContent = entry ? entry.symbol : isVacuous ? "—" : r.id;
+          slot.textContent = entry
+            ? entry.symbol
+            : isCollapsed
+            ? "≡W0"
+            : isImpossible
+            ? "∅"
+            : r.id;
           slot.title = entry
             ? `${p.id} · ${w.id} · ${r.id} — ${entry.name} (${entry.mechanism})`
-            : isVacuous
-            ? `${p.id} · ${w.id} · ${r.id} — N/A (cannot define a write rule on zero memory)`
+            : isCollapsed
+            ? `${p.id} · ${w.id} · ${r.id} — Redundant / collapsed to W0 under ω = min`
+            : isImpossible
+            ? `${p.id} · ${w.id} · ${r.id} — Strictly impossible (∅ on terminal object {•})`
             : `${p.id} · ${w.id} · ${r.id} — ${p.name} / ${w.name} / ${r.name} (Empty)`;
           slot.setAttribute(
             "aria-label",
             entry
               ? `${entry.name}, ${entry.mechanism}, at ${p.id} ${p.name}, ${w.id} ${w.name}, ${r.id} ${r.name}`
-              : isVacuous
-              ? `Not applicable slot ${p.id} ${w.id} ${r.id}: cannot update zero memory`
+              : isCollapsed
+              ? `Collapsed slot ${p.id} ${w.id} ${r.id}: redundant with W0 under minimal precedence`
+              : isImpossible
+              ? `Impossible slot ${p.id} ${w.id} ${r.id}: strictly empty on zero-bit state`
               : `Empty slot ${p.id} ${p.name}, ${w.id} ${w.name}, ${r.id} ${r.name}`
           );
 
@@ -686,12 +700,13 @@
       const geo = entry
         ? geometryTags.find((g) => g.id === entry.geometry)
         : null;
-      const isVacuous = p.index === 0 && w.index > 0;
+      const isCollapsed = p.index === 0 && (w.index === 1 || w.index === 2);
+      const isImpossible = p.index === 0 && (w.index === 3 || w.index === 4);
 
-      if (isVacuous) {
+      if (isCollapsed) {
         dom.inspectorBody.innerHTML = `
           <div>
-            <div class="insp-kicker">Vacuous Coordinate · N/A</div>
+            <div class="insp-kicker">Collapsed Coordinate · ≡ W0</div>
             <div class="insp-coord" style="margin-top:8px">
               <span>${escapeHtml(p.id)}</span>
               <span style="opacity:0.4">·</span>
@@ -699,13 +714,57 @@
               <span style="opacity:0.4">·</span>
               <span>${escapeHtml(r.id)}</span>
             </div>
-            <h2 class="insp-title">Not Applicable</h2>
-            <p class="insp-subtitle">Cannot update a memory of size zero.</p>
+            <h2 class="insp-title">Collapsed to ${escapeHtml(p.id)} · W0 · ${escapeHtml(r.id)}</h2>
+            <p class="insp-subtitle">Redundant under minimal-precedence classification.</p>
           </div>
           <div class="insp-block">
-            <div class="insp-block-label">Why This Slot Is Empty Forever</div>
+            <div class="insp-block-label">Exact Mathematical Reason</div>
             <p class="insp-prose">
-              Row <strong>P0 (Stateless)</strong> stores zero state across tokens (<code>S(n) = 0</code>), so update rules <code>W1–W4</code> are mathematically vacuous here. Every stateless pointwise operator lives strictly in <strong>P0 · W0</strong>.
+              At zero bits (<code>|S| = 1</code>, the terminal object <code>{•}</code> or <code>ℝ⁰ = {0}</code>), the unique map <code>W(•, x) = •</code> <strong>trivially satisfies</strong> both <code>W1</code> (<code>A = 0₀ₓ₀, b = 0</code>) and <code>W2</code> (<code>0·0 = 0·0</code>). It is not impossible — it is already claimed by <strong>W0</strong> first under <code>ω(M) = min</code>.
+            </p>
+          </div>
+          <div class="insp-block">
+            <div class="insp-block-label">Canonical Home</div>
+            <button type="button" class="axis-mini-card" data-jump-slot="0:0:${r.index}">
+              <span class="axis-mini-top"><span>Go to ${escapeHtml(p.id)} · W0 · ${escapeHtml(r.id)}</span><code>ω = 0</code></span>
+              <span class="axis-mini-desc">Every stateless operator lands here.</span>
+            </button>
+          </div>
+        `;
+        dom.inspectorBody
+          .querySelector("[data-jump-slot]")
+          ?.addEventListener("click", () => {
+            state.selection = { kind: "slot", p: 0, w: 0, r: r.index };
+            syncUI();
+          });
+        return;
+      }
+
+      if (isImpossible) {
+        dom.inspectorBody.innerHTML = `
+          <div>
+            <div class="insp-kicker">Strictly Impossible · ∅</div>
+            <div class="insp-coord" style="margin-top:8px; color:var(--b-recall); background:var(--b-recall-bg)">
+              <span>${escapeHtml(p.id)}</span>
+              <span style="opacity:0.4">·</span>
+              <span>${escapeHtml(w.id)}</span>
+              <span style="opacity:0.4">·</span>
+              <span>${escapeHtml(r.id)}</span>
+            </div>
+            <h2 class="insp-title">Strictly Empty (∅)</h2>
+            <p class="insp-subtitle">Cannot exist on a 1-element state space.</p>
+          </div>
+          <div class="insp-block">
+            <div class="insp-block-label">Exact Mathematical Reason</div>
+            <p class="insp-prose">
+              ${
+                w.index === 3
+                  ? "A 1-element state space <code>{•}</code> (or <code>ℝ⁰</code>) has only <strong>one endomorphism</strong>, so non-commutativity (<code>[A(x), A(x')] ≠ 0</code>) can never hold."
+                  : "<code>W4</code> is defined as maps strictly outside <code>W0–W3</code>. Because the unique map <code>W(•, x) = •</code> is already in <code>W0–W2</code>, <code>P0 · W4</code> is mathematically empty."
+              }
+            </p>
+            <p class="insp-caveat">
+              Note: Per-token looping/equilibrium (like DEQ or iterative MLP) resets before the next token, so cross-token state stays <code>S(n) = 0</code> and iteration belongs in <strong>R3</strong> (<code>P0 · W0 · R3</code>), not <code>W4</code>.
             </p>
           </div>
         `;
@@ -946,7 +1005,7 @@
         <div class="insp-block-label">Coordinate Formula</div>
         <pre class="insp-math">Φ(M) = (π(M), ω(M), ρ(M))\n     ∈ {0..6} × {0..4} × {0..3}</pre>
         <p class="insp-prose" style="font-size:12px; color:var(--ink-muted)">
-          ${entries.length} of ${schema.coordinates.validSlots} valid slots indexed (${schema.coordinates.statefulSlots} stateful + 4 stateless in <code>P0·W0</code>; ${schema.coordinates.vacuousSlots} vacuous N/A in <code>P0·W1–W4</code>).
+          ${entries.length} of ${schema.coordinates.validSlots} valid slots indexed (${schema.coordinates.statefulSlots} stateful + 4 in <code>P0·W0</code>; ${schema.coordinates.collapsedSlots} <code>≡W0</code> collapsed in <code>W1–W2</code>, ${schema.coordinates.impossibleSlots} <code>∅</code> impossible in <code>W3–W4</code>).
         </p>
       </div>
     `;

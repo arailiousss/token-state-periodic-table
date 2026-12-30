@@ -883,30 +883,60 @@ body:not(.show-boundaries) .v-boundary-bar {
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--slot-color) 65%, transparent);
 }
 
-/* Vacuous / impossible slots (P0·W1–W4: cannot update zero memory) */
-.micro-slot.vacuous {
-  opacity: 0.34;
-  color: var(--ink-faint);
+/* Uninhabitable slots in P0:
+   - W1–W2: collapsed/redundant (≡ W0 under minimal-precedence ω = min)
+   - W3–W4: strictly impossible (∅ on the terminal object {•}) */
+.micro-slot.collapsed {
+  opacity: 0.42;
+  color: var(--ink-muted);
+  font-size: 9px;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 6px,
+    color-mix(in srgb, var(--r0) 10%, transparent) 6px,
+    color-mix(in srgb, var(--r0) 10%, transparent) 7px
+  );
+}
+
+.micro-slot.collapsed:hover,
+.micro-slot.collapsed.selected {
+  opacity: 0.9;
+  color: var(--r0);
+  background: var(--r0-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--r0) 55%, transparent);
+}
+
+.micro-slot.impossible {
+  opacity: 0.36;
+  color: var(--b-recall);
+  font-size: 10px;
   background: repeating-linear-gradient(
     -45deg,
     transparent,
     transparent 5px,
-    color-mix(in srgb, var(--border-soft) 55%, transparent) 5px,
-    color-mix(in srgb, var(--border-soft) 55%, transparent) 6px
+    color-mix(in srgb, var(--b-recall) 10%, transparent) 5px,
+    color-mix(in srgb, var(--b-recall) 10%, transparent) 6px
   );
 }
 
-.micro-slot.vacuous:hover,
-.micro-slot.vacuous.selected {
-  opacity: 0.85;
-  color: var(--ink-muted);
-  background: var(--bg-subtle);
-  box-shadow: inset 0 0 0 1px var(--border-strong);
+.micro-slot.impossible:hover,
+.micro-slot.impossible.selected {
+  opacity: 0.9;
+  color: var(--b-recall);
+  background: var(--b-recall-bg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--b-recall) 55%, transparent);
 }
 
-.macro-cell.is-vacuous {
+.macro-cell.is-collapsed {
   background: var(--bg-slot);
   border-style: dashed;
+}
+
+.macro-cell.is-impossible {
+  background: var(--bg-slot);
+  border-style: dotted;
+  border-color: color-mix(in srgb, var(--b-recall) 32%, var(--border-soft));
 }
 
 .micro-slot.occupied:hover,

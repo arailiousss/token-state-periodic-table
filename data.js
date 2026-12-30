@@ -11,7 +11,8 @@ window.ATLAS_SCHEMA = {
     totalSlots: 140,
     validSlots: 124,
     statefulSlots: 120,
-    vacuousSlots: 16,
+    collapsedSlots: 8,
+    impossibleSlots: 8,
     formula: "Φ(M) = (π(M), ω(M), ρ(M)) ∈ {0..6} × {0..4} × {0..3}",
   },
   axes: {
