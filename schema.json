@@ -332,6 +332,30 @@
       "status": "indexed"
     },
     {
+      "id": "ngram-lookup",
+      "symbol": "Ngr",
+      "name": "N-gram Lookup Table",
+      "mechanism": "Fixed-Window Hash / Table Lookup",
+      "origin": "Shannon, 1948 (Markov N-gram) · Modernized: DeepSeek Engram, 2026",
+      "period": 1,
+      "write": 0,
+      "read": 2,
+      "geometry": "f",
+      "retention": "FIFO (width N)",
+      "coupling": "→ Causal",
+      "computeCost": "O(n) prefill · O(1) decode",
+      "plainSummary": "Keeps only the last N − 1 token IDs in a tiny fixed window and jumps straight into a static lookup table using a hash of that tuple. Gives instant O(1) recall of common patterns and static facts without running heavy attention or MLP math.",
+      "equation": "Write:  s_t = shift_N(s_{t-1}, token_t)\nRead:   y_t = Table[ hash(s_t) ]",
+      "placementReason": [
+        "P1 (Constant): Dynamic sequence state is just the fixed N − 1 token window (O(1) w.r.t. n).",
+        "W0 (No Mixing): Shifts raw token IDs into the window without blending values; the table is frozen at inference.",
+        "R2 (Discrete / Lookup): Uses an exact hash/address lookup into discrete table slots."
+      ],
+      "isotopes": ["Markov N-gram (1948)", "Hashed N-gram Embeddings", "DeepSeek Engram (2026)"],
+      "caveat": "Completes the P1·W0 trio beside FIR (R0 linear) and SwA (R1 softmax). Because the embedding table is static parameter memory θ (not growing with n), runtime state stays O(1). Online-updated tables leave W0.",
+      "status": "indexed"
+    },
+    {
       "id": "lti-state-space",
       "symbol": "LTI",
       "name": "LTI State-Space",
@@ -399,8 +423,32 @@
         "W0 (No Mixing): Appends tokens verbatim at write time; no earlier entry is blended or overwritten.",
         "R1 (Normalized / Soft): Smooth softmax weights turn similarity scores into percentages summing to 100%."
       ],
-      "isotopes": ["MHA (2017)", "MQA", "GQA", "MLA"],
+      "isotopes": ["MHA (2017)", "MQA", "GQA", "MLA", "HCA (V4, m'=128)"],
       "caveat": "The famous O(n²) score matrix is temporary compute/activation (avoided in materialization by FlashAttention); persistent KV state is O(n), placing this element in P4. Complete models like the OG Transformer are molecules built on top of this element.",
+      "status": "indexed"
+    },
+    {
+      "id": "topk-sparse-retrieval",
+      "symbol": "TopK",
+      "name": "Top-k Sparse Retrieval",
+      "mechanism": "Dynamic Hard / Indexed Selection",
+      "origin": "Weston et al., 2014 (MemNN) · Khandelwal et al., 2019 (kNN-LM) · Roy et al., 2021",
+      "period": 4,
+      "write": 0,
+      "read": 2,
+      "geometry": "f",
+      "retention": "∞ Append",
+      "coupling": "→ Causal · ↔ Global",
+      "computeCost": "O(nK) prefill · O(K) read (+ index)",
+      "plainSummary": "Stores the full history (or compressed blocks) of past tokens like Sft, then uses a fast scorer or index to pick only the K most relevant items before reading them — avoiding dense attention over the entire history.",
+      "equation": "Write:  S_t = S_{t-1} ∥ (k_t, v_t)\nRead:   I_t = TopK(score(q_t, K_t))\n        y_t = Read(q_t, S_t[I_t])",
+      "placementReason": [
+        "P4 (Linear): Persistent store holds all n past tokens (or fixed-ratio compressed blocks, O(n)).",
+        "W0 (No Mixing): Appends entries without rewriting or blending earlier stored items.",
+        "R2 (Discrete / Lookup): Hard Top-k selection chooses a discrete subset of entries before aggregation."
+      ],
+      "isotopes": ["MemNN (2014)", "kNN-LM (2019)", "Routing / LSH Attn", "Memorizing TF (2022)", "NSA / DSA / CSA (2025–26)"],
+      "caveat": "Active read footprint drops to O(K) even though persistent storage remains O(n) (P4). Adding a persistent multi-level index (e.g., HNSW) can lift total storage to P5·W0·R2.",
       "status": "indexed"
     }
   ],
