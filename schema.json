@@ -596,6 +596,30 @@
       "status": "indexed"
     },
     {
+      "id": "gated-wta",
+      "symbol": "gWTA",
+      "name": "Gated Leaky Threshold / Argmax",
+      "mechanism": "Selective LTV + Hard Discrete Read",
+      "origin": "Input-gated extension of McCulloch–Pitts leaky threshold / WTA",
+      "period": 1,
+      "write": 2,
+      "read": 2,
+      "geometry": "s",
+      "retention": "EXP (input-gated)",
+      "coupling": "→ Causal",
+      "computeCost": "O(n) scan · O(1) decode",
+      "plainSummary": "Maintains fixed-bit channels with token-dependent commuting decay gates and reads out a hard discrete decision (argmax or non-resetting threshold).",
+      "equation": "Write:  s_t = a_t(x_t) ⊙ s_{t-1} + b(x_t)   (fixed b-bit)\nRead:   y_t = argmax(s_t)   or   1[s_t ≥ θ]",
+      "placementReason": [
+        "P1 (Constant): Fixed number of finite-bit channels independent of sequence length n.",
+        "W2 (Input-Gated): Elementwise decay a_t(x_t) commutes across steps for exact parallel scan.",
+        "R2 (Discrete / Lookup): Outputs a hard winner index or threshold decision."
+      ],
+      "isotopes": ["Gated Winner-Take-All", "Input-Gated Non-Resetting LIF"],
+      "caveat": "Adding state-dependent reset (v_t ← 0 on spike) breaks commutativity and shifts right to W4.",
+      "status": "indexed"
+    },
+    {
       "id": "gated-wiener",
       "symbol": "gWnr",
       "name": "Gated Wiener System",
@@ -665,6 +689,54 @@
       ],
       "isotopes": ["Measure-Once QFA (2000)", "Orthogonal Born-Rule RNN", "SU(d) / SO(d) Probability State"],
       "caveat": "Norm-preserving unitary transitions eliminate exponential blow-up and support exact associative prefix composition, while quadratic Born-rule readout yields normalized probabilities with zero exp().",
+      "status": "indexed"
+    },
+    {
+      "id": "weighted-finite-automaton",
+      "symbol": "WFA",
+      "name": "Weighted / Group Automaton (Argmax)",
+      "mechanism": "Non-Abelian Linear Automaton + Discrete Read",
+      "origin": "Schützenberger, 1961 (Weighted Finite Automata) · Permutation Automata",
+      "period": 1,
+      "write": 3,
+      "read": 2,
+      "geometry": "d",
+      "retention": "U / OVR (group action)",
+      "coupling": "→ Causal",
+      "computeCost": "O(n) scan · O(1) decode",
+      "plainSummary": "Evolves a fixed-size state vector using non-commuting linear transition matrices (like permutation matrices for S_5) and reads out the winning discrete state ID via argmax.",
+      "equation": "Write:  s_t = A(x_t) s_{t-1}   ([A(x), A(x')] ≠ 0)\nRead:   y_t = argmax(s_t)",
+      "placementReason": [
+        "P1 (Constant): Fixed-size vector/matrix state independent of sequence length n.",
+        "W3 (Non-Commutative): Non-abelian linear transition matrices compose associatively in O(log n) parallel depth.",
+        "R2 (Discrete / Lookup): Outputs an exact discrete state index or symbol class."
+      ],
+      "isotopes": ["Schützenberger WFA (1961)", "Linear Permutation Automaton (S_5)", "Non-Abelian Group Word Decoder"],
+      "caveat": "Minimal algebraic primitive capable of exact parallel O(log n)-depth recognition of non-solvable group word problems.",
+      "status": "indexed"
+    },
+    {
+      "id": "nonabelian-wiener",
+      "symbol": "dWnr",
+      "name": "Non-Abelian Affine + Nonlinear Read",
+      "mechanism": "Delta / Orthogonal State + MLP Head",
+      "origin": "Non-abelian generalization of Wiener, 1958 · Fast-Weight + MLP Readout",
+      "period": 1,
+      "write": 3,
+      "read": 3,
+      "geometry": "p",
+      "retention": "OVR / U (affine)",
+      "coupling": "→ Causal",
+      "computeCost": "O(n) chunkwise WY · O(1) decode",
+      "plainSummary": "Updates a fixed-size memory with order-sensitive yet parallelizable linear math (like DeltaNet or Householder reflections), then decodes the resulting state through a nonlinear MLP head.",
+      "equation": "Write:  S_t = S_{t-1} A(x_t) + B(x_t)\nRead:   y_t = MLP(S_t q_t)",
+      "placementReason": [
+        "P1 (Constant): Fixed-size matrix/group state independent of sequence length n.",
+        "W3 (Non-Commutative): Affine non-abelian update stays exact under associative scan / compact WY.",
+        "R3 (Nonlinear / Multi-Step): Applies a nonlinear MLP or iterative head outside the recurrent loop."
+      ],
+      "isotopes": ["DeltaNet + MLP Head", "Orthogonal Fast-Weight + Nonlinear Read"],
+      "caveat": "Completes the entire P1 (O(1)) row 20-for-20! Keeps nonlinearity strictly at readout so temporal updates remain associative.",
       "status": "indexed"
     },
     {
@@ -860,6 +932,30 @@
       "status": "indexed"
     },
     {
+      "id": "bentley-saxe-softmax",
+      "symbol": "BSM",
+      "name": "Bentley–Saxe Block Merge",
+      "mechanism": "Binary-Carry Dyadic Summary + Softmax",
+      "origin": "Bentley & Saxe, 1980 (Decomposable Searching Problems)",
+      "period": 2,
+      "write": 1,
+      "read": 1,
+      "geometry": "f",
+      "retention": "MER (2^k binary carry)",
+      "coupling": "→ Causal",
+      "computeCost": "O(n) amort. · O(log n) decode",
+      "plainSummary": "Merges past tokens into power-of-two summary blocks like carrying digits in binary addition (1, 2, 4, 8, ...), covering the entire history in just O(log n) blocks read via normalized softmax.",
+      "equation": "Write:  append block; while two size 2^k exist, sum/mean\nRead:   y_t = softmax(q_t B_tᵀ / √d_k) V_{B,t}",
+      "placementReason": [
+        "P2 (Logarithmic): At most ⌈log₂(n+1)⌉ summary blocks exist simultaneously.",
+        "W1 (Fixed Rule): Position-triggered binary-carry additive merge (independent of values).",
+        "R1 (Normalized / Soft): Smooth softmax attention across the O(log n) merged blocks."
+      ],
+      "isotopes": ["Bentley–Saxe Dynamization (1980)", "Binary-Carry KV Compression"],
+      "caveat": "Unlike write-once LogA checkpoints (W0), binary-carry merging integrates every single past token into at least one block.",
+      "status": "indexed"
+    },
+    {
       "id": "hyperloglog",
       "symbol": "HLL",
       "name": "HyperLogLog Sketch",
@@ -879,8 +975,56 @@
         "W4 (General Nonlinear): Update applies a state-dependent max against existing register contents.",
         "R1 (Normalized / Soft): Estimates cardinality via a smooth harmonic-mean ratio."
       ],
-      "isotopes": ["Morris Counter (1978, P2)", "Flajolet–Martin (1985)", "HyperLogLog (2007)"],
+      "isotopes": ["Morris Counter (1978, see Mor)", "Flajolet–Martin (1985)", "HyperLogLog (2007)"],
       "caveat": "Classic proof that massive streaming statistics (like distinct-token count up to 2⁶⁴) need only kilobytes of memory — strictly lossy/approximate.",
+      "status": "indexed"
+    },
+    {
+      "id": "reservoir-log",
+      "symbol": "Rsv",
+      "name": "Reservoir Sampling (log n)",
+      "mechanism": "Uniform Streaming Sample (k = log n)",
+      "origin": "Vitter, 1985 (Random Sampling with a Reservoir)",
+      "period": 2,
+      "write": 4,
+      "read": 2,
+      "geometry": "f",
+      "retention": "EVI (prob. replace k/t)",
+      "coupling": "→ Causal",
+      "computeCost": "O(n) · O(1) update",
+      "plainSummary": "Maintains a uniform random sample of k = ⌈log₂ n⌉ past tokens seen so far by randomly replacing an existing slot with probability k / t as each new token arrives.",
+      "equation": "Write:  if j = Rand(1..t) ≤ k: R[j] ← x_t\nRead:   y_t = lookup(R, q_t)",
+      "placementReason": [
+        "P2 (Logarithmic): Retains k = O(log n) sampled entries.",
+        "W4 (General Nonlinear): Randomized index replacement depends on step/state budget.",
+        "R2 (Discrete / Lookup): Discrete retrieval over retained sample slots."
+      ],
+      "isotopes": ["Algorithm R (Vitter, 1985)", "Weighted Reservoir (Chao 1982)"],
+      "caveat": "Guarantees exact uniform marginal distribution over history in logarithmic memory (for fixed k it sits in P1; for √n in P3).",
+      "status": "indexed"
+    },
+    {
+      "id": "morris-counter",
+      "symbol": "Mor",
+      "name": "Morris Approximate Counter",
+      "mechanism": "O(log log n)-Bit Probabilistic Counter",
+      "origin": "Morris, 1978 (Counting Large Numbers of Events in Small Registers)",
+      "period": 2,
+      "write": 4,
+      "read": 3,
+      "geometry": "s",
+      "retention": "OVR (prob. 2^{-c})",
+      "coupling": "→ Causal",
+      "computeCost": "O(n) · O(1) update",
+      "plainSummary": "Counts up to n using only O(log log n) bits by storing the exponent c ≈ log₂ n and incrementing c only with probability 2^{-c}. Decoding returns the nonlinear estimate 2^c − 1.",
+      "equation": "Write:  with prob 2^{-c}: c ← c + 1\nRead:   n̂ = 2^c − 1",
+      "placementReason": [
+        "P2 (Logarithmic / Polylog): Requires Θ(log log n) bits — exponentially smaller than an exact binary counter (Cnt).",
+        "W4 (General Nonlinear): State-dependent transition probability 2^{-c}.",
+        "R3 (Nonlinear / Multi-Step): Exponential readout map 2^c − 1."
+      ],
+      "isotopes": ["Morris Counter (1978)", "Morris+ Averaged Counter"],
+      "caveat": "Often cited as the oldest streaming algorithm in computer science — proves approximate counting breaks the Θ(log n) exact-counter barrier.",
       "status": "indexed"
     },
     {
@@ -951,8 +1095,56 @@
         "W4 (General Nonlinear): Decrement-and-evict depends on full current counter state.",
         "R2 (Discrete / Lookup): Exact discrete key lookup returning estimated frequency."
       ],
-      "isotopes": ["Misra–Gries (1982)", "Space-Saving Sketch (2005)", "Frequent Directions (matrix)"],
+      "isotopes": ["Misra–Gries (1982)", "Space-Saving Sketch (2005)"],
       "caveat": "Demonstrates how state-dependent eviction in sublinear memory guarantees exact recall of high-frequency items while discarding rare singletons.",
+      "status": "indexed"
+    },
+    {
+      "id": "frequent-directions",
+      "symbol": "FD",
+      "name": "Frequent Directions Sketch",
+      "mechanism": "Deterministic √n Covariance Matrix Sketch",
+      "origin": "Liberty, 2013 (Simple and Deterministic Matrix Sketching)",
+      "period": 3,
+      "write": 4,
+      "read": 0,
+      "geometry": "p",
+      "retention": "OVR (SVD shrink)",
+      "coupling": "→ Causal",
+      "computeCost": "O(n ℓ d) · O(ℓ d) state",
+      "plainSummary": "Matrix generalization of Misra–Gries: maintains ℓ = √n principal directions of past vectors, shrinking singular values whenever the sketch fills up to preserve the dominant subspace.",
+      "equation": "Write:  insert x_t; SVD B = UΣVᵀ; Σ ← √max(0, Σ² − δI)\nRead:   y_t = (Bᵀ B) q_t",
+      "placementReason": [
+        "P3 (Sublinear): Stores ℓ = Θ(√n) rows (strictly o(n)).",
+        "W4 (General Nonlinear): Periodic SVD shrinkage depends nonlinearly on current sketch matrix.",
+        "R0 (Linear): Outputs linear covariance projection (BᵀB) q_t."
+      ],
+      "isotopes": ["Frequent Directions (2013)", "Robust Frequent Directions"],
+      "caveat": "Exact deterministic matrix analog of Misra–Gries (MG at P3·W4·R2).",
+      "status": "indexed"
+    },
+    {
+      "id": "sublinear-h2o",
+      "symbol": "sH2O",
+      "name": "Sublinear Score-Evicted KV",
+      "mechanism": "√n-Budget Importance-Evicted Softmax",
+      "origin": "Sublinear scaling policy B(n) = √n of H2O (Zhang et al., 2023)",
+      "period": 3,
+      "write": 4,
+      "read": 1,
+      "geometry": "f",
+      "retention": "EVI (score, B=√n)",
+      "coupling": "→ Causal",
+      "computeCost": "O(n√n) prefill · O(√n) decode",
+      "plainSummary": "Same importance-based eviction rule as H2O, but with a cache budget that grows as √n — balancing growing recall capacity against strictly sublinear memory.",
+      "equation": "Write:  if |S| > ⌈√n⌉: drop argmin_i score_i(S)\nRead:   y_t = softmax(q_t K_tᵀ / √d_k) V_t",
+      "placementReason": [
+        "P3 (Sublinear): Budget grows as B(n) = Θ(√n) ∈ o(n).",
+        "W4 (General Nonlinear): State-dependent score eviction (non-associative).",
+        "R1 (Normalized / Soft): Standard softmax readout over retained entries."
+      ],
+      "isotopes": ["√n-Budget H2O", "√n-Budget SnapKV"],
+      "caveat": "Illustrates how tunable-budget eviction spans P1 (fixed B), P2 (log n), P3 (√n), and P4 (ρn).",
       "status": "indexed"
     },
     {
@@ -1025,6 +1217,78 @@
       ],
       "isotopes": ["MemNN (2014)", "kNN-LM (2019)", "Routing / LSH Attn", "Memorizing TF (2022)", "NSA / DSA / CSA (2025–26)", "QSA (Qwen4, 2026)", "Sparse MQA (Mistral 5, 2026)"],
       "caveat": "Active read footprint drops to O(K) even though persistent storage remains O(n) (P4). Adding a persistent multi-level index (e.g., HNSW) can lift total storage to P5·W0·R2.",
+      "status": "indexed"
+    },
+    {
+      "id": "prefix-sum-array",
+      "symbol": "Pfx",
+      "name": "Exact Prefix-Sum Array",
+      "mechanism": "Stored Cumulative Scan History",
+      "origin": "Iverson, 1962 (APL scan) · Blelloch, 1990 (Prefix Sums)",
+      "period": 4,
+      "write": 1,
+      "read": 0,
+      "geometry": "s",
+      "retention": "∞ Append (running sum)",
+      "coupling": "→ Causal",
+      "computeCost": "O(n) scan · O(1) range diff",
+      "plainSummary": "Stores the entire running total at every step t so any arbitrary window sum [l, r] can be recovered instantly with a single subtraction s_r − s_{l−1}.",
+      "equation": "Write:  s_t = s_{t-1} + x_t   (keep full array s_{1..t})\nRead:   y_{[l,r]} = s_r − s_{l−1}",
+      "placementReason": [
+        "P4 (Linear): Stores all n cumulative prefix values (O(n)).",
+        "W1 (Fixed Rule): Constant additive recurrence s_t = s_{t-1} + x_t.",
+        "R0 (Linear): Linear range difference readout."
+      ],
+      "isotopes": ["Integral Image / Summed-Area Table", "Parallel Scan History (1990)"],
+      "caveat": "Because addition is invertible, persisting the linear running-sum array preserves all past information in O(n) space.",
+      "status": "indexed"
+    },
+    {
+      "id": "mutable-tape",
+      "symbol": "Tape",
+      "name": "Mutable Tape / Stack (TM / PDA)",
+      "mechanism": "Read/Write Linear Memory with Moving Head",
+      "origin": "Turing, 1936 (Turing Machine) · Chomsky, 1962 (Pushdown Automaton)",
+      "period": 4,
+      "write": 4,
+      "read": 0,
+      "geometry": "f",
+      "retention": "OVR (arbitrary head r/w)",
+      "coupling": "→ Causal / Random Access",
+      "computeCost": "O(1) / step · O(n) tape",
+      "plainSummary": "Provides a linear-length mutable workspace (like a stack or Turing-machine tape) where a finite controller moves a head left or right, overwriting symbols based on current state.",
+      "equation": "Write:  (q_t, tape_t, head_t) = δ(q_{t-1}, tape[head])\nRead:   y_t = tape[head_t]",
+      "placementReason": [
+        "P4 (Linear): Tape/stack bounded at O(n) cells (Linear Bounded Automaton / PDA).",
+        "W4 (General Nonlinear): State-dependent head movement and symbol overwrite.",
+        "R0 (Linear): Reads the symbol directly at the head position."
+      ],
+      "isotopes": ["Turing Machine Tape (1936)", "Pushdown Stack (PDA, 1962)", "Linear Bounded Automaton"],
+      "caveat": "Foundational universal memory model in theoretical computer science; an unbounded tape allows unrestricted Turing computation.",
+      "status": "indexed"
+    },
+    {
+      "id": "neural-turing-machine",
+      "symbol": "NTM",
+      "name": "Neural Turing Machine / DNC",
+      "mechanism": "Differentiable Growing Erase-Write Memory",
+      "origin": "Graves et al., 2014 (NTM) · Graves et al., 2016 (DNC)",
+      "period": 4,
+      "write": 4,
+      "read": 1,
+      "geometry": "f",
+      "retention": "OVR (soft erase + write)",
+      "coupling": "→ Causal / Content",
+      "computeCost": "O(n) / step (content addr.)",
+      "plainSummary": "Maintains an external memory matrix whose slots can be softly erased and rewritten using learned content-based attention weights, then read back via smooth softmax addressing.",
+      "equation": "Write:  M_t = M_{t-1} ⊙ (1 − w_t e_tᵀ) + w_t a_tᵀ\nRead:   y_t = w_t^{(r)⊤} M_t",
+      "placementReason": [
+        "P4 (Linear): Growing memory with Θ(n) addressable rows (fixed-slot NTM sits at P1·W4·R1).",
+        "W4 (General Nonlinear): Erase/write attention weights w_t depend on current memory contents M_{t-1}.",
+        "R1 (Normalized / Soft): Smooth content-based softmax addressing read."
+      ],
+      "isotopes": ["NTM (2014)", "DNC (2016)", "Differentiable Stack / Tape"],
+      "caveat": "Unifies soft neural attention (R1) with mutable read-write memory (W4). With a fixed constant slot count M = O(1), it moves up to P1·W4·R1.",
       "status": "indexed"
     },
     {
@@ -1172,6 +1436,30 @@
       "status": "indexed"
     },
     {
+      "id": "pairwise-relation-attn",
+      "symbol": "Rel",
+      "name": "Persistent Pairwise-Bias Store",
+      "mechanism": "Explicit O(n²) Relation Matrix + Softmax",
+      "origin": "Shaw et al., 2018 (Relative Pos) · Veličković et al., 2018 (Complete-Graph GAT)",
+      "period": 6,
+      "write": 0,
+      "read": 1,
+      "geometry": "f",
+      "retention": "∞ Pairwise Table",
+      "coupling": "◈ All-Pairs",
+      "computeCost": "O(n²) space & read",
+      "plainSummary": "Persists an explicit n × n table of pairwise relation vectors or edge biases without overwriting them, and injects those pairwise values directly into softmax attention.",
+      "equation": "Write:  store edge tensor E_{i,j}   ∀ i, j ≤ t\nRead:   y_i = softmax_j(q_i·k_j + b(E_{i,j})) v_j",
+      "placementReason": [
+        "P6 (Quadratic & Above): Stores Θ(n²) explicit edge/relation entries (sub-band P6a).",
+        "W0 (No Mixing): Appends pairwise relations verbatim without mutating earlier entries.",
+        "R1 (Normalized / Soft): Smooth softmax attention biased by the stored edge table."
+      ],
+      "isotopes": ["Complete-Graph GAT (2018)", "Explicit Edge-Biased Attention", "Stored Distance-Matrix Attention"],
+      "caveat": "Unlike Evo (P6·W4·R1), the pairwise table E is stored without nonlinear triangular updates.",
+      "status": "indexed"
+    },
+    {
       "id": "quantum-statevector",
       "symbol": "Qub",
       "name": "n-Qubit Statevector",
@@ -1217,6 +1505,30 @@
       ],
       "isotopes": ["AlphaFold 2 Evoformer (2021)", "AlphaFold 3 Pairformer (2024)", "Full Graph Edge-State Nets"],
       "caveat": "Canonical example of true P6 stateful computing — essential for geometry, proteins, and molecules where relationships between pairs are the primary object.",
+      "status": "indexed"
+    },
+    {
+      "id": "floyd-warshall",
+      "symbol": "FW",
+      "name": "Floyd–Warshall Dynamic APSP",
+      "mechanism": "Mutable O(n²) Shortest-Path Matrix",
+      "origin": "Floyd, 1962 · Warshall, 1962 (All-Pairs Shortest Paths / Transitive Closure)",
+      "period": 6,
+      "write": 4,
+      "read": 2,
+      "geometry": "f",
+      "retention": "OVR (min-plus relax)",
+      "coupling": "◈ All-Pairs",
+      "computeCost": "O(n³) build · O(1) pair query",
+      "plainSummary": "Maintains a full n × n distance matrix over all pairs of nodes, updating every entry by checking whether going through each newly added node offers a shorter path — yielding O(1) exact shortest-path lookup.",
+      "equation": "Write:  D_{ij} ← min(D_{ij}, D_{ik} + D_{kj})\nRead:   y_{(i,j)} = D_{ij}",
+      "placementReason": [
+        "P6 (Quadratic & Above): Mutable Θ(n²) pairwise distance matrix (sub-band P6a).",
+        "W4 (General Nonlinear): Tropical min-plus relaxation depends on existing matrix entries.",
+        "R2 (Discrete / Lookup): Direct exact lookup of shortest path or reachability between (i, j)."
+      ],
+      "isotopes": ["Floyd–Warshall APSP (1962)", "Warshall Transitive Closure (1962)"],
+      "caveat": "The classic computer-science twin of Evo (P6·W4·R1): both apply O(n³) triangular updates over a mutable O(n²) matrix, with discrete min-plus (R2) vs. learned soft attention (R1).",
       "status": "indexed"
     }
   ],
