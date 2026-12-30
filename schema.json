@@ -260,6 +260,30 @@
   },
   "entries": [
     {
+      "id": "static-lookup",
+      "symbol": "Emb",
+      "name": "Static Discrete Lookup",
+      "mechanism": "Unigram Table / Hard Router (Stateless)",
+      "origin": "Classical symbol tables · Neural: Bengio et al., 2003 (Embedding)",
+      "period": 0,
+      "write": 0,
+      "read": 2,
+      "geometry": "none",
+      "retention": "None (S = 0)",
+      "coupling": "Per-token (independent)",
+      "computeCost": "O(n) total · O(1) / token",
+      "plainSummary": "Maps each individual token ID (or feature score) directly to a row in a static table or a discrete expert index. No past or future tokens are ever consulted.",
+      "equation": "Write:  ∅   (no cross-token state)\nRead:   y_t = Table[ id_t ]   (or TopK route)",
+      "placementReason": [
+        "P0 (Stateless): Zero dynamic memory carried across tokens (S(n) = 0); tables live in static parameters θ.",
+        "W0 (No Mixing): Nothing is appended, shifted, or blended into any sequence state.",
+        "R2 (Discrete / Lookup): Exact index lookup or discrete hard routing decision."
+      ],
+      "isotopes": ["Token Embedding (2003)", "Unigram Lookup (N=1)", "MoE Top-k Router", "DeepEmbed (RWKV-8, 2025)"],
+      "caveat": "The stateless N = 1 sibling of Ngr (P1·W0·R2). Because lookups are deterministic and frozen at inference, large tables like DeepEmbed can be mmap-ed from host RAM or SSD with minimal VRAM overhead.",
+      "status": "indexed"
+    },
+    {
       "id": "pointwise-mlp",
       "symbol": "MLP",
       "name": "Pointwise MLP / FFN",
@@ -377,6 +401,30 @@
       ],
       "isotopes": ["EMA", "IIR Filter", "Linear RNN", "Linear Attn (a=1)", "S4 / S4D", "S5", "Fixed-decay RetNet"],
       "caveat": "Bridges FIR (P1·W0·R0) and Input-Gated gLin (P1·W2·R0). Because A is fixed and linear, consecutive steps compose associatively for exact O(log n)-depth parallel evaluation. Adding input-dependent decay shifts it right to W2.",
+      "status": "indexed"
+    },
+    {
+      "id": "normalized-linear-lti",
+      "symbol": "nLin",
+      "name": "Ratio-Decay Accumulator",
+      "mechanism": "Normalized Linear Attention (Fixed Decay)",
+      "origin": "Katharopoulos et al., 2020 (Linear Attn) · Zhai et al., 2021 (AFT) · RWKV-4, 2023",
+      "period": 1,
+      "write": 1,
+      "read": 1,
+      "geometry": "s",
+      "retention": "EXP (fixed decay)",
+      "coupling": "→ Causal",
+      "computeCost": "O(n) scan · O(1) decode",
+      "plainSummary": "Keeps two fixed-size running sums — a weighted numerator and a normalizing denominator — fading both at the same unchanging rate every step. Dividing them at read time yields smooth normalized weights without storing past tokens.",
+      "equation": "Write:  a_t = γ ⊙ a_{t-1} + k_t ⊗ v_t\n        b_t = γ ⊙ b_{t-1} + k_t       (fixed γ)\nRead:   y_t = (q_t · a_t) / (q_t · b_t)",
+      "placementReason": [
+        "P1 (Constant): Fixed-size numerator and denominator accumulators independent of sequence length n.",
+        "W1 (Fixed Rule): Both state updates use a constant decay rate γ independent of incoming tokens.",
+        "R1 (Normalized / Soft): Divides numerator by denominator to produce smooth ratio-normalized output."
+      ],
+      "isotopes": ["Normalized Linear Attn (2020)", "Performer (FAVOR+)", "AFT (2021)", "RWKV-4 WKV (2023)"],
+      "caveat": "Both accumulators are LTI (W1); only the ratio readout moves this from R0 (LTI) to R1. RWKV-5 dropped the denominator (moving back to LTI at R0) and upgraded to a matrix state.",
       "status": "indexed"
     },
     {
@@ -498,6 +546,30 @@
       "isotopes": ["MemNN (2014)", "kNN-LM (2019)", "Routing / LSH Attn", "Memorizing TF (2022)", "NSA / DSA / CSA (2025–26)", "QSA (Qwen4, 2026)", "Sparse MQA (Mistral 5, 2026)"],
       "caveat": "Active read footprint drops to O(K) even though persistent storage remains O(n) (P4). Adding a persistent multi-level index (e.g., HNSW) can lift total storage to P5·W0·R2.",
       "status": "indexed"
+    },
+    {
+      "id": "suffix-automaton",
+      "symbol": "SAM",
+      "name": "Online Suffix Automaton",
+      "mechanism": "Exact Substring Automaton (DAWG)",
+      "origin": "Blumer et al., 1985 (DAWG / SAM) · Neural hybrid: RWKV-8 ROSA, 2025–26",
+      "period": 4,
+      "write": 4,
+      "read": 2,
+      "geometry": "f",
+      "retention": "∞ Graph (≤ 2n−1 states)",
+      "coupling": "→ Causal",
+      "computeCost": "O(n) amortized · O(1) amort. / tok",
+      "plainSummary": "Builds a compact exact-matching graph of every substring seen so far. As each token arrives, it updates suffix links (even splitting existing nodes when needed) so it can instantly look up the longest exact prior match with zero approximation error.",
+      "equation": "Write:  SAM_t = extend(SAM_{t-1}, token_t)\n                (clones states & mutates suffix links)\nRead:   y_t = next_token(longest_prev_match(SAM_t))",
+      "placementReason": [
+        "P4 (Linear): A suffix automaton over length n has strictly ≤ 2n − 1 states and ≤ 3n − 4 edges (O(n)).",
+        "W4 (General Nonlinear): Online node cloning and suffix-link mutation depend on existing graph topology (non-affine, sequential).",
+        "R2 (Discrete / Lookup): Performs exact discrete symbolic match lookup over past sequences."
+      ],
+      "isotopes": ["Blumer DAWG / SAM (1985)", "Ukkonen Suffix Tree", "ROSA / ROSA-4bit (RWKV-8, 2025–26)"],
+      "caveat": "First indexed primitive in P4·W4! Delivers exact zero-approximation discrete recall in linear amortized time, trading floating-point parallel scan for graph-mutating symbolic memory.",
+      "status": "indexed"
     }
   ],
   "molecules": [
@@ -556,6 +628,14 @@
       "formula": "4× Dlt(DeltaProduct, r=3) + 1× TopK(Sparse MQA) + MLP(MoE, P0)",
       "coreElementIds": ["delta-rule-fwp", "topk-sparse-retrieval", "pointwise-mlp"],
       "summary": "4:1 hybrid (Nano: 32 Gated DeltaProduct blocks + 8 Sparse MQA blocks, 1M context). Applies 3 sequential rank-1 Householder-like delta updates per token inside Dlt, paired with single-KV-head DSA-inspired TopK retrieval (up to 2,048 tokens) and sparse MoE FFNs."
+    },
+    {
+      "id": "rwkv-8-heron",
+      "name": "RWKV-8 \"Heron\"",
+      "origin": "RWKV Foundation, 2025–2026 (with DeepEmbed + ROSA)",
+      "formula": "[FIR ∘ Dlt(WKV7)] ‖ SAM(ROSA, P4·W4·R2) + Emb(DeepEmbed) + MLP(ReLU²)",
+      "coreElementIds": ["delta-rule-fwp", "suffix-automaton", "static-lookup", "fir-filter", "pointwise-mlp"],
+      "summary": "Neurosymbolic evolution of the RWKV lineage: pairs the generalized non-abelian delta recurrence (Dlt / WKV7) and 2-tap token-shift (FIR) with mmap-able static unigram FFN tables (Emb / DeepEmbed) and an exact linear-time Online Suffix Automaton (SAM / ROSA)."
     }
   ]
 }
