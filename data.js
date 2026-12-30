@@ -502,12 +502,48 @@ window.ATLAS_SCHEMA = {
         "EMA",
         "IIR Filter",
         "Linear RNN",
+        "Linear Attn (a=1)",
         "S4 / S4D",
         "S5",
         "Fixed-decay RetNet",
       ],
       caveat:
-        "Bridges FIR (P1·W0·R0) and Nonlinear RNN (P1·W4·R0). Because A is fixed and linear, consecutive steps compose associatively for exact O(log n)-depth parallel evaluation. Adding input-dependent decay shifts it right to W2.",
+        "Bridges FIR (P1·W0·R0) and Input-Gated gLin (P1·W2·R0). Because A is fixed and linear, consecutive steps compose associatively for exact O(log n)-depth parallel evaluation. Adding input-dependent decay shifts it right to W2.",
+      status: "indexed",
+    },
+    {
+      id: "gated-linear-ltv",
+      symbol: "gLin",
+      name: "Input-Gated Linear Recurrence",
+      mechanism: "Commutative / Diagonal LTV (Selective SSM)",
+      origin:
+        "Classical LTV control · Modern: Mamba (Gu & Dao, 2023) · GLA (Yang et al., 2023)",
+      period: 1,
+      write: 2,
+      read: 0,
+      geometry: "p",
+      retention: "EXP (input-gated)",
+      coupling: "→ Causal",
+      computeCost: "O(n) scan / SSD · O(1) decode",
+      plainSummary:
+        "Keeps a fixed-size running memory and lets each incoming token decide how fast to fade old memories per channel or head. Because those decay gates act elementwise without rotating slots into each other, updates still commute and run in parallel.",
+      equation:
+        "Write:  S_t = a_t(x_t) ⊙ S_{t-1} + b_t(x_t) v_t k_tᵀ\nRead:   y_t = S_t q_t",
+      placementReason: [
+        "P1 (Constant): Fixed-size matrix/vector state per head or channel (O(1) w.r.t. sequence length n).",
+        "W2 (Input-Gated): Diagonal/scalar decay A(x_t) adapts to each token yet commutes ([A(x), A(x')] = 0) for exact associative scan.",
+        "R0 (Linear): Reads directly via linear projection / contraction S_t q_t.",
+      ],
+      isotopes: [
+        "Mamba-1 (2023)",
+        "Mamba-2 / SSD (2024)",
+        "GLA (2023)",
+        "RWKV-6 (2024)",
+        "mLSTM (2024)",
+        "HGRN",
+      ],
+      caveat:
+        "By State-Space Duality (SSD), Mamba-2's recurrent scan and masked quadratic matrix form are two allotropes of this single element. Un-gated Linear Attention (a=1) sits left in W1; non-commuting delta erasure sits right in W3 (Dlt).",
       status: "indexed",
     },
     {
@@ -664,6 +700,16 @@ window.ATLAS_SCHEMA = {
       coreElementIds: ["full-softmax-attn", "pointwise-mlp"],
       summary:
         "Decoder-only causal Transformer with untied embeddings (32k SentencePiece BPE), no bias terms, Pre-RMSNorm, RoPE, MHA (prior to GQA in LLaMA 2 70B / LLaMA 3), and SwiGLU FFNs. Introduces zero new stateful elements relative to 2017.",
+    },
+    {
+      id: "codestral-mamba-2024",
+      name: "Codestral Mamba",
+      origin: "Mistral AI, Jul 2024 (7B, 256k context)",
+      formula:
+        "FIR(P1·W0·R0) ∘ gLin(Mamba-2 SSD, P1·W2·R0) + MLP(SwiGLU, P0)",
+      coreElementIds: ["gated-linear-ltv", "fir-filter", "pointwise-mlp"],
+      summary:
+        "Pure attention-free 7B code model built on Mamba-2 (State-Space Duality). Zero KV cache, constant O(1) state across 256k tokens, pairing short causal convolutions (FIR) with scalar-gated selective matrix scans (gLin).",
     },
     {
       id: "qwen35-hybrid",
