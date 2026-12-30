@@ -573,6 +573,7 @@ window.ATLAS_SCHEMA = {
         "LMS Delta Rule (1960)",
         "DeltaNet (2024)",
         "Gated DeltaNet",
+        "Gated DeltaProduct (r=3)",
         "RWKV-7",
         "TTT-Linear (no norm)",
         "Householder / Cayley LTV",
@@ -666,6 +667,7 @@ window.ATLAS_SCHEMA = {
         "Memorizing TF (2022)",
         "NSA / DSA / CSA (2025–26)",
         "QSA (Qwen4, 2026)",
+        "Sparse MQA (Mistral 5, 2026)",
       ],
       caveat:
         "Active read footprint drops to O(K) even though persistent storage remains O(n) (P4). Adding a persistent multi-level index (e.g., HNSW) can lift total storage to P5·W0·R2.",
@@ -741,6 +743,19 @@ window.ATLAS_SCHEMA = {
       ],
       summary:
         "Replaces dense global Sft with Qwen Sparse Attention (TopK, micro-blocks of 4), retains the 3:1 Gated DeltaNet hybrid (Dlt + FIR), adds a static bigram/trigram N-gram embedding table (Ngr; ~20B in 35B-A3B, 328B in Max), and runs ultra-sparse MoE FFNs over a 1M context window.",
+    },
+    {
+      id: "mistral-5-2026",
+      name: "Mistral 5 (NemoChonks)",
+      origin: "Mistral AI × NVIDIA, Dec 2026 (Nano 95B/7B · Flash 422B/24B)",
+      formula: "4× Dlt(DeltaProduct, r=3) + 1× TopK(Sparse MQA) + MLP(MoE, P0)",
+      coreElementIds: [
+        "delta-rule-fwp",
+        "topk-sparse-retrieval",
+        "pointwise-mlp",
+      ],
+      summary:
+        "4:1 hybrid (Nano: 32 Gated DeltaProduct blocks + 8 Sparse MQA blocks, 1M context). Applies 3 sequential rank-1 Householder-like delta updates per token inside Dlt, paired with single-KV-head DSA-inspired TopK retrieval (up to 2,048 tokens) and sparse MoE FFNs.",
     },
   ],
 };
