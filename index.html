@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-mode="plain">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Token-State Atlas — Empty Canonical Chart</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Editorial Header -->
+    <header class="topbar">
+      <div class="topbar-title-group">
+        <div class="eyebrow">
+          <span class="stage-dot" aria-hidden="true"></span>
+          <span>Stage 1 · Empty Canonical Frame</span>
+          <span class="eyebrow-sep" aria-hidden="true">·</span>
+          <span class="mono-inline" id="slotCounter">0 / 140 slots indexed</span>
+        </div>
+        <h1 class="site-title">Token-State Periodic Table</h1>
+        <p class="site-subtitle">
+          A complete coordinate map for every way a sequence model can <strong>store</strong>, <strong>update</strong>, and <strong>read</strong> memory across tokens.
+        </p>
+      </div>
+
+      <div class="topbar-controls" role="toolbar" aria-label="Chart controls">
+        <div class="segmented" role="group" aria-label="Label style">
+          <button type="button" class="seg-btn active" data-set-mode="plain" id="btnModePlain" aria-pressed="true">Plain English</button>
+          <button type="button" class="seg-btn" data-set-mode="math" id="btnModeMath" aria-pressed="false">Math Notation</button>
+        </div>
+
+        <button type="button" class="tool-btn active" id="btnBoundaries" aria-pressed="true" title="Toggle structural boundary lines (B)">
+          <span class="tool-icon" aria-hidden="true">┆</span>
+          <span>Boundaries</span>
+        </button>
+
+        <button type="button" class="tool-btn" id="btnGuide" title="How to read this chart (?)">
+          <span class="tool-icon" aria-hidden="true">?</span>
+          <span>How to Read</span>
+        </button>
+
+        <button type="button" class="tool-btn icon-only" id="btnTheme" aria-label="Switch color theme" title="Toggle light / dark theme (T)">
+          <span id="themeIcon" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Axis 3 Strip: Readout Sub-slots Legend & Filter -->
+    <section class="axis-strip" aria-label="Axis 3: How Memory Is Read">
+      <div class="strip-label">
+        <span class="strip-kicker">Axis 3 · Inside Each Cell</span>
+        <span class="strip-title">How memory is read</span>
+      </div>
+      <div class="read-chips" id="readLegend" role="group" aria-label="Highlight readout class"></div>
+      <button type="button" class="clear-filter-btn" id="btnClearRead" hidden>Clear highlight</button>
+    </section>
+
+    <!-- Main Workspace: Empty Chart + Inspector Drawer -->
+    <main class="workspace">
+      <div class="chart-stage">
+        <div class="chart-scroll" id="chartScroll">
+          <div class="atlas-grid" id="atlasGrid" role="grid" aria-label="Token-State Periodic Table"></div>
+        </div>
+
+        <!-- Quiet Footer Reference: Auxiliary Tags -->
+        <footer class="chart-footer" aria-label="Future metadata schema">
+          <div class="footer-group">
+            <span class="footer-label">Shape tags (for Stage 2 entries):</span>
+            <div class="geo-chips" id="geoLegend"></div>
+          </div>
+          <div class="footer-hint">
+            Click any row, column, boundary, or empty slot to inspect · Arrow keys navigate · <kbd>?</kbd> guide
+          </div>
+        </footer>
+      </div>
+
+      <!-- Contextual Inspector Drawer -->
+      <aside class="inspector" id="inspector" aria-label="Axis and slot inspector">
+        <div class="inspector-inner" id="inspectorBody"></div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- How to Read Modal -->
+  <div class="modal-backdrop" id="guideModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow">Orientation Guide</div>
+          <h2 id="guideTitle" class="modal-title">How to Read This Empty Table</h2>
+        </div>
+        <button type="button" class="tool-btn icon-only" id="btnCloseGuide" aria-label="Close guide">✕</button>
+      </div>
+
+      <div class="modal-body" id="guideBody">
+        <p class="guide-lead">
+          Just like the periodic table of elements leaves room to classify every atom by shells and valence, this chart gives every sequence-memory mechanism a single, unambiguous home using <strong>three simple questions</strong>.
+        </p>
+
+        <div class="guide-steps">
+          <div class="guide-step">
+            <span class="step-num">1</span>
+            <div>
+              <strong>How big does memory get? (Rows · <code>P0–P6</code>)</strong>
+              <p>Move downward as memory grows faster with input length <em>n</em> — from stateless (<code>O(0)</code>) and fixed-size (<code>O(1)</code>) to one-slot-per-token (<code>O(n)</code>) and pair grids (<code>O(n²)+</code>).</p>
+            </div>
+          </div>
+          <div class="guide-step">
+            <span class="step-num">2</span>
+            <div>
+              <strong>How does memory update? (Columns · <code>W0–W4</code>)</strong>
+              <p>Move rightward as update rules become richer — from simply appending items (<code>W0</code>) to fixed/gated/order-sensitive linear math (<code>W1–W3</code>) to general nonlinear rules (<code>W4</code>).</p>
+            </div>
+          </div>
+          <div class="guide-step">
+            <span class="step-num">3</span>
+            <div>
+              <strong>How is memory read? (2×2 sub-slots · <code>R0–R3</code>)</strong>
+              <p>Each cell splits quietly into four corners so the way a mechanism <em>queries</em> its memory stays separate from how it <em>updates</em> it: Linear, Normalized/Soft, Discrete/Lookup, or Nonlinear/Multi-Step.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="guide-section">
+          <h3>Why this grid can hold every finite-precision mechanism</h3>
+          <ul class="guide-list" id="guideProofList"></ul>
+        </div>
+
+        <div class="guide-section">
+          <h3>Honest limits (what no finite table can remove)</h3>
+          <ul class="guide-list muted" id="guideLimitsList"></ul>
+        </div>
+
+        <div class="guide-shortcuts">
+          <span><kbd>↑↓←→</kbd> Navigate grid</span>
+          <span><kbd>1</kbd>–<kbd>4</kbd> Highlight R0–R3</span>
+          <span><kbd>M</kbd> Plain / Math</span>
+          <span><kbd>B</kbd> Boundaries</span>
+          <span><kbd>T</kbd> Theme</span>
+          <span><kbd>Esc</kbd> Reset</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
