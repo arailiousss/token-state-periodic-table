@@ -774,7 +774,7 @@
       if (entry) {
         dom.inspectorBody.innerHTML = `
           <div>
-            <div class="insp-kicker">Indexed Element · ${escapeHtml(entry.origin)}</div>
+            <div class="insp-kicker">Indexed Element</div>
             <div class="entry-head">
               <div class="entry-symbol" style="color:${clr.color}; background:${clr.soft}">${escapeHtml(entry.symbol)}</div>
               <div>
@@ -792,6 +792,7 @@
               </div>
               <div class="insp-indexed-badge" style="color:${clr.color}; background:${clr.soft}; border-color:color-mix(in srgb, ${clr.color} 38%, transparent)">● Indexed</div>
             </div>
+            <p class="insp-origin">${escapeHtml(entry.origin)}</p>
           </div>
 
           <div class="insp-block">

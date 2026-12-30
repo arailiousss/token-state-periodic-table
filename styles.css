@@ -1158,6 +1158,17 @@ body:not(.show-boundaries) .v-boundary-bar {
   color: var(--ink-muted);
 }
 
+.insp-origin {
+  margin: 10px 0 0;
+  padding: 7px 10px;
+  background: var(--bg-slot);
+  border-left: 2px solid var(--border-strong);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
 .insp-empty-badge {
   display: inline-flex;
   align-items: center;
