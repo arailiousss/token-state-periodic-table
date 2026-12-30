@@ -698,7 +698,7 @@
                 <span style="opacity:0.4">·</span>
                 <span style="color:${clr.color}">${escapeHtml(r.id)}</span>
               </div>
-              <div class="insp-indexed-badge">● Indexed</div>
+              <div class="insp-indexed-badge" style="color:${clr.color}; background:${clr.soft}; border-color:color-mix(in srgb, ${clr.color} 38%, transparent)">● Indexed</div>
             </div>
           </div>
 
@@ -857,7 +857,7 @@
     const kicker = hasEntries ? `Atlas Overview · ${entries.length} Indexed` : "Welcome · Stage 1";
     const title = hasEntries ? "Coordinate Map & Index" : "An Empty Map, Ready to Fill";
     const desc = hasEntries
-      ? `<strong>${entries.length}</strong> of ${schema.coordinates.totalSlots} coordinate slots hold an atomic element. Click <code>Sft</code> (or any axis header) to inspect details and the architectures (molecules) built from it.`
+      ? `<strong>${entries.length}</strong> of ${schema.coordinates.totalSlots} coordinate slots hold an atomic primitive. Click any filled badge (<code>FIR</code>, <code>LTI</code>, <code>nRNN</code>, <code>Sft</code>) or axis header to inspect details.`
       : `Every cell on the left is intentionally blank. Before indexing individual models, this frame defines <strong>three complete, named axes</strong> so anyone can tell what belongs in any slot.`;
 
     return `

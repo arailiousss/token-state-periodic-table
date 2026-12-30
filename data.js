@@ -340,6 +340,102 @@ window.ATLAS_SCHEMA = {
   },
   entries: [
     {
+      id: "fir-filter",
+      symbol: "FIR",
+      name: "Finite Impulse Response",
+      mechanism: "Finite-Kernel Convolution (FIR)",
+      origin:
+        "Classical DSP · Neural form: TDNN (Waibel et al., 1989) & LeCun et al., 1989",
+      period: 1,
+      write: 0,
+      read: 0,
+      geometry: "s",
+      retention: "FIFO (width k)",
+      coupling: "→ Causal · ↔ Spatial",
+      computeCost: "O(nk) prefill · O(k) decode",
+      plainSummary:
+        "Keeps a fixed-size sliding buffer of the last k tokens without blending them together. At each step it outputs a fixed weighted sum of those recent tokens, letting old tokens simply drop off the back once they leave the window.",
+      equation:
+        "Write:  s_t = shift_k(s_{t-1}, x_t)\nRead:   y_t = Σ_{j=0}^{k-1} h_j · x_{t-j}",
+      placementReason: [
+        "P1 (Constant): Stores only a fixed buffer of k − 1 past tokens, independent of total length n.",
+        "W0 (No Mixing): Shifts incoming tokens in verbatim; older values are never mixed or rewritten.",
+        "R0 (Linear): Applies a direct linear weighted sum (dot product) over the buffered window.",
+      ],
+      isotopes: [
+        "1D Causal Conv",
+        "2D Spatial Conv",
+        "Depthwise Conv",
+        "Grouped Conv",
+        "Dilated Conv",
+      ],
+      caveat:
+        "A global/long convolution whose kernel width grows with n (k = n) is a different element down at P4·W0·R0. Classic CNNs wrap this linear primitive inside stateless pointwise nonlinearities (ReLU/GELU at P0) and pooling.",
+      status: "indexed",
+    },
+    {
+      id: "lti-state-space",
+      symbol: "LTI",
+      name: "LTI State-Space",
+      mechanism: "Time-Invariant Linear Recurrence (IIR)",
+      origin: "Classical control / DSP · State-space: Kalman, 1960",
+      period: 1,
+      write: 1,
+      read: 0,
+      geometry: "s",
+      retention: "EXP (fixed A)",
+      coupling: "→ Causal",
+      computeCost: "O(n) scan · O(1) decode",
+      plainSummary:
+        "Maintains a fixed-size running summary and blends each new token into it using the exact same constant rule every single step. Past tokens fade away smoothly over time instead of dropping off abruptly.",
+      equation:
+        "Write:  s_t = A s_{t-1} + b(x_t)   (constant A)\nRead:   y_t = C s_t",
+      placementReason: [
+        "P1 (Constant): Holds a fixed-size vector state independent of sequence length n.",
+        "W1 (Fixed Rule): Transition matrix A is constant across all tokens (linear time-invariant).",
+        "R0 (Linear): Outputs a straight-line projection C s_t of the running state.",
+      ],
+      isotopes: [
+        "EMA",
+        "IIR Filter",
+        "Linear RNN",
+        "S4 / S4D",
+        "S5",
+        "Fixed-decay RetNet",
+      ],
+      caveat:
+        "Bridges FIR (P1·W0·R0) and Nonlinear RNN (P1·W4·R0). Because A is fixed and linear, consecutive steps compose associatively for exact O(log n)-depth parallel evaluation. Adding input-dependent decay shifts it right to W2.",
+      status: "indexed",
+    },
+    {
+      id: "nonlinear-rnn",
+      symbol: "nRNN",
+      name: "Nonlinear Recurrence",
+      mechanism: "Simple Recurrent Network (Elman)",
+      origin:
+        'Elman, 1990 · "Finding Structure in Time" (precursor: Jordan, 1986)',
+      period: 1,
+      write: 4,
+      read: 0,
+      geometry: "s",
+      retention: "OVR / Nonlinear decay",
+      coupling: "→ Causal",
+      computeCost: "O(n) sequential · O(1) decode",
+      plainSummary:
+        "Keeps a single fixed-size hidden vector and passes the combined old memory and new token through a nonlinear squashing function at every step. That makes transitions very flexible, but breaks exact parallel shortcuts.",
+      equation:
+        "Write:  h_t = σ(W_h h_{t-1} + W_x x_t + b)\nRead:   y_t = W_y h_t",
+      placementReason: [
+        "P1 (Constant): Stores a fixed-size vector Markov state regardless of input length n.",
+        "W4 (General Nonlinear): Nonlinearity σ inside the recurrence loop prevents exact associative parallel scan.",
+        "R0 (Linear): Projects directly out of the Markov state via a linear matrix multiply.",
+      ],
+      isotopes: ["Elman RNN (1990)", "GRU (2014)", "LSTM (1997)"],
+      caveat:
+        "Dropping σ moves a Linear RNN left across the Parallel-Scan Boundary to LTI (P1·W1·R0). In LSTM, because h_{t-1} feeds back into the next step's gates, the true Markov state is s_t = (c_t, h_t), keeping it in P1·W4·R0.",
+      status: "indexed",
+    },
+    {
       id: "full-softmax-attn",
       symbol: "Sft",
       name: "Full Softmax Attention",
@@ -368,6 +464,15 @@ window.ATLAS_SCHEMA = {
     },
   ],
   molecules: [
+    {
+      id: "cnn-classic",
+      name: "Convolutional Network (CNN)",
+      origin: "LeCun et al., 1989 · WaveNet: van den Oord et al., 2016",
+      formula: "FIR(↔/→) + σ(P0) + Pool + Norm/Res",
+      coreElementIds: ["fir-filter"],
+      summary:
+        "Stacks Finite Impulse Response (FIR) kernels with stateless pointwise nonlinearities (P0) and spatial/temporal pooling. Dilated CNNs (WaveNet) keep P1·W0·R0 per layer while growing effective receptive field through depth.",
+    },
     {
       id: "og-transformer-2017",
       name: "OG Transformer",
