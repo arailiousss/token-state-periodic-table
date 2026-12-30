@@ -872,6 +872,99 @@ body:not(.show-boundaries) .v-boundary-bar {
   box-shadow: inset 0 0 0 1.5px var(--slot-color);
 }
 
+/* Populated entry styling */
+.micro-slot.occupied {
+  opacity: 1;
+  color: var(--slot-color);
+  background: var(--slot-soft);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.03em;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--slot-color) 65%, transparent);
+}
+
+.micro-slot.occupied:hover,
+.micro-slot.occupied.selected {
+  box-shadow: inset 0 0 0 2px var(--slot-color);
+}
+
+.macro-cell.has-occupied {
+  border-color: var(--border-strong);
+}
+
+.insp-indexed-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--r1);
+  background: var(--r1-soft);
+  border: 1px solid color-mix(in srgb, var(--r1) 38%, transparent);
+  border-radius: 999px;
+  padding: 3px 10px;
+  width: fit-content;
+}
+
+.entry-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.entry-symbol {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 750;
+  flex-shrink: 0;
+  border: 1.5px solid currentColor;
+}
+
+.reason-list {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+.isotope-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.isotope-pill {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-secondary);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hair);
+}
+
+.insp-caveat {
+  margin: 0;
+  padding: 9px 11px;
+  background: var(--bg-slot);
+  border: 1px solid var(--border-hair);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
 /* Readout filter mode */
 .atlas-grid.filter-read .micro-slot:not(.match-read) {
   opacity: 0.16;

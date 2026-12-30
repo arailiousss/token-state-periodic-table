@@ -9,6 +9,13 @@
   const { periods, writes, reads } = schema.axes;
   const boundaries = schema.boundaries;
   const geometryTags = schema.geometryTags;
+  const entries = schema.entries || [];
+
+  // Index entries by coordinate "p:w:r"
+  const entryMap = new Map();
+  entries.forEach((e) => {
+    entryMap.set(`${e.period}:${e.write}:${e.read}`, e);
+  });
 
   const MOON_ICON = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
   const SUN_ICON = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>`;
@@ -346,17 +353,26 @@
         cell.setAttribute("role", "gridcell");
 
         reads.forEach((r) => {
+          const entry = entryMap.get(`${p.index}:${w.index}:${r.index}`);
           const slot = document.createElement("button");
           slot.type = "button";
           slot.className = "micro-slot";
+          if (entry) {
+            slot.classList.add("occupied");
+            cell.classList.add("has-occupied");
+          }
           slot.dataset.period = String(p.index);
           slot.dataset.write = String(w.index);
           slot.dataset.read = String(r.index);
-          slot.textContent = r.id;
-          slot.title = `${p.id} · ${w.id} · ${r.id} — ${p.name} / ${w.name} / ${r.name} (Empty)`;
+          slot.textContent = entry ? entry.symbol : r.id;
+          slot.title = entry
+            ? `${p.id} · ${w.id} · ${r.id} — ${entry.name} (${entry.mechanism})`
+            : `${p.id} · ${w.id} · ${r.id} — ${p.name} / ${w.name} / ${r.name} (Empty)`;
           slot.setAttribute(
             "aria-label",
-            `Empty slot ${p.id} ${p.name}, ${w.id} ${w.name}, ${r.id} ${r.name}`
+            entry
+              ? `${entry.name}, ${entry.mechanism}, at ${p.id} ${p.name}, ${w.id} ${w.name}, ${r.id} ${r.name}`
+              : `Empty slot ${p.id} ${p.name}, ${w.id} ${w.name}, ${r.id} ${r.name}`
           );
 
           slot.addEventListener("click", () => {
@@ -656,7 +672,76 @@
       const w = writes[sel.w];
       const r = reads[sel.r];
       const clr = READ_COLOR_VARS[r.index];
+      const entry = entryMap.get(`${p.index}:${w.index}:${r.index}`);
       const sentence = buildSlotSentence(p, w, r);
+      const geo = entry
+        ? geometryTags.find((g) => g.id === entry.geometry)
+        : null;
+
+      if (entry) {
+        dom.inspectorBody.innerHTML = `
+          <div>
+            <div class="insp-kicker">Indexed Element · ${escapeHtml(entry.origin)}</div>
+            <div class="entry-head">
+              <div class="entry-symbol" style="color:${clr.color}; background:${clr.soft}">${escapeHtml(entry.symbol)}</div>
+              <div>
+                <h2 class="insp-title" style="margin:0">${escapeHtml(entry.name)}</h2>
+                <p class="insp-subtitle" style="margin:2px 0 0">${escapeHtml(entry.mechanism)}</p>
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px">
+              <div class="insp-coord">
+                <span>${escapeHtml(p.id)}</span>
+                <span style="opacity:0.4">·</span>
+                <span>${escapeHtml(w.id)}</span>
+                <span style="opacity:0.4">·</span>
+                <span style="color:${clr.color}">${escapeHtml(r.id)}</span>
+              </div>
+              <div class="insp-indexed-badge">● Indexed</div>
+            </div>
+          </div>
+
+          <div class="insp-block">
+            <div class="insp-block-label">In Plain English</div>
+            <p class="insp-prose">${escapeHtml(entry.plainSummary)}</p>
+          </div>
+
+          <div class="insp-block">
+            <div class="insp-block-label">Core Equations</div>
+            <pre class="insp-math">${escapeHtml(entry.equation)}</pre>
+          </div>
+
+          <div class="insp-block">
+            <div class="insp-block-label">Why It Lives Here</div>
+            <ul class="reason-list">
+              ${entry.placementReason.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}
+            </ul>
+          </div>
+
+          <div class="insp-block">
+            <div class="insp-block-label">Metadata</div>
+            <div class="future-grid">
+              <div class="future-pill"><strong>Shape</strong>${geo ? `${escapeHtml(geo.id)} · ${escapeHtml(geo.name)}` : escapeHtml(entry.geometry)}</div>
+              <div class="future-pill"><strong>Retention</strong>${escapeHtml(entry.retention)}</div>
+              <div class="future-pill"><strong>Coupling</strong>${escapeHtml(entry.coupling)}</div>
+              <div class="future-pill"><strong>Compute</strong>${escapeHtml(entry.computeCost)}</div>
+            </div>
+          </div>
+
+          <div class="insp-block">
+            <div class="insp-block-label">Same-Slot Isotopes</div>
+            <div class="isotope-row">
+              ${entry.isotopes.map((iso) => `<span class="isotope-pill">${escapeHtml(iso)}</span>`).join("")}
+            </div>
+          </div>
+
+          <div class="insp-block">
+            <div class="insp-block-label">Precision Note</div>
+            <p class="insp-caveat">${escapeHtml(entry.caveat)}</p>
+          </div>
+        `;
+        return;
+      }
 
       dom.inspectorBody.innerHTML = `
         <div>
@@ -742,12 +827,19 @@
   }
 
   function renderOverviewHtml() {
+    const hasEntries = entries.length > 0;
+    const kicker = hasEntries ? `Atlas Overview · ${entries.length} Indexed` : "Welcome · Stage 1";
+    const title = hasEntries ? "Coordinate Map & Index" : "An Empty Map, Ready to Fill";
+    const desc = hasEntries
+      ? `<strong>${entries.length}</strong> of ${schema.coordinates.totalSlots} coordinate slots are currently indexed. Click any filled element badge (like <code>TF</code>) or any axis header to inspect details.`
+      : `Every cell on the left is intentionally blank. Before indexing individual models, this frame defines <strong>three complete, named axes</strong> so anyone can tell what belongs in any slot.`;
+
     return `
       <div>
-        <div class="insp-kicker">Welcome · Stage 1</div>
-        <h2 class="insp-title">An Empty Map, Ready to Fill</h2>
+        <div class="insp-kicker">${escapeHtml(kicker)}</div>
+        <h2 class="insp-title">${escapeHtml(title)}</h2>
         <p class="insp-prose" style="margin-top:8px">
-          Every cell on the left is intentionally blank. Before indexing individual models, this frame defines <strong>three complete, named axes</strong> so anyone can tell what belongs in any slot.
+          ${desc}
         </p>
       </div>
 
@@ -789,7 +881,7 @@
         <div class="insp-block-label">Coordinate Formula</div>
         <pre class="insp-math">Φ(M) = (π(M), ω(M), ρ(M))\n     ∈ {0..6} × {0..4} × {0..3}</pre>
         <p class="insp-prose" style="font-size:12px; color:var(--ink-muted)">
-          ${schema.coordinates.totalSlots} total slots (${schema.coordinates.statefulSlots} stateful from <code>O(1)</code> upward). Click any empty slot to see what belongs there.
+          ${entries.length} of ${schema.coordinates.totalSlots} total slots indexed (${schema.coordinates.statefulSlots} stateful from <code>O(1)</code> upward). Click any slot to inspect.
         </p>
       </div>
     `;
