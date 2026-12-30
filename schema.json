@@ -308,6 +308,30 @@
       "status": "indexed"
     },
     {
+      "id": "windowed-softmax-attn",
+      "symbol": "SwA",
+      "name": "Windowed Softmax Attention",
+      "mechanism": "Bounded-Window Softmax Attention",
+      "origin": "Parmar et al., 2018 (Local Attn) · Child et al., 2019 · Beltagy et al., 2020 (Longformer)",
+      "period": 1,
+      "write": 0,
+      "read": 1,
+      "geometry": "f",
+      "retention": "FIFO / Chunk (width W)",
+      "coupling": "→ Causal · ↔ Local",
+      "computeCost": "O(nW) prefill · O(W) decode",
+      "plainSummary": "Works exactly like Full Softmax Attention, but only keeps the most recent W tokens (or current chunk of size W). Once tokens leave the window they are dropped, keeping memory size strictly constant no matter how long the sequence grows.",
+      "equation": "Write:  S_t = shift_W(S_{t-1}, (k_t, v_t))\nRead:   y_t = softmax(q_t K_{t,W}ᵀ / √d_k) V_{t,W}",
+      "placementReason": [
+        "P1 (Constant): Stores at most W key-value pairs per layer (O(W) = O(1) w.r.t. sequence length n).",
+        "W0 (No Mixing): Shifts or resets entries verbatim by position without blending values at write time.",
+        "R1 (Normalized / Soft): Uses the exact same smooth softmax readout as Full Softmax Attention (Sft)."
+      ],
+      "isotopes": ["Local Attn (2018)", "Sliding-Window (SWA)", "Chunked Local Attn", "Sink + Window"],
+      "caveat": "Shares identical FIFO memory with FIR (P1·W0·R0) — only the readout changes (linear vs. softmax). Stacking L sliding-window layers grows effective receptive field to L·W via depth. Score-based eviction (H2O/SnapKV) moves right to W4 because eviction depends on past state.",
+      "status": "indexed"
+    },
+    {
       "id": "lti-state-space",
       "symbol": "LTI",
       "name": "LTI State-Space",

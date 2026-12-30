@@ -954,8 +954,9 @@
     const hasEntries = entries.length > 0;
     const kicker = hasEntries ? `Atlas Overview · ${entries.length} Indexed` : "Welcome · Stage 1";
     const title = hasEntries ? "Coordinate Map & Index" : "An Empty Map, Ready to Fill";
+    const symList = entries.map((e) => `<code>${escapeHtml(e.symbol)}</code>`).join(", ");
     const desc = hasEntries
-      ? `<strong>${entries.length}</strong> of ${schema.coordinates.validSlots} valid slots hold a founding primitive. Click any filled badge (<code>MLP</code>, <code>FIR</code>, <code>LTI</code>, <code>nRNN</code>, <code>Sft</code>) or axis header to inspect details.`
+      ? `<strong>${entries.length}</strong> of ${schema.coordinates.validSlots} valid slots hold a founding primitive. Click any filled badge (${symList}) or axis header to inspect details.`
       : `Every cell on the left is intentionally blank. Before indexing individual models, this frame defines <strong>three complete, named axes</strong> so anyone can tell what belongs in any slot.`;
 
     return `
