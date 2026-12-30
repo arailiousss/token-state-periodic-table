@@ -260,6 +260,54 @@
   },
   "entries": [
     {
+      "id": "pointwise-linear",
+      "symbol": "Lin",
+      "name": "Pointwise Linear Map",
+      "mechanism": "Affine Projection (Stateless)",
+      "origin": "Linear algebra (Gauss) · Neural: ADALINE, Widrow & Hoff, 1960",
+      "period": 0,
+      "write": 0,
+      "read": 0,
+      "geometry": "none",
+      "retention": "None (S = 0)",
+      "coupling": "Per-token (independent)",
+      "computeCost": "O(n d²) total · O(d²) / token",
+      "plainSummary": "Applies a single straight-line matrix multiply (plus optional bias) to each token independently. Zero memory is kept across tokens, and no nonlinear activation is applied.",
+      "equation": "Write:  ∅   (no cross-token state)\nRead:   y_t = W x_t + b",
+      "placementReason": [
+        "P0 (Stateless): Zero memory carried across tokens (S(n) = 0); every position runs independently.",
+        "W0 (No Mixing): Nothing is appended, shifted, or blended into any sequence state.",
+        "R0 (Linear): Purely linear/affine transformation of the current token vector."
+      ],
+      "isotopes": ["Dense Linear", "Q/K/V/O Projections", "LM Head", "Low-Rank LoRA", "Identity Skip", "Orthogonal / Householder Linear"],
+      "caveat": "Forms the linear backbone of nearly every neural layer. Stacking pure Lin layers collapses into a single Lin unless separated by nonlinearities (MLP/Norm) or stateful operators.",
+      "status": "indexed"
+    },
+    {
+      "id": "pointwise-norm",
+      "symbol": "Norm",
+      "name": "Pointwise Norm / Softmax",
+      "mechanism": "Smooth Ratio Normalization (Stateless)",
+      "origin": "Gibbs, 1868 · Bridle, 1989 (Softmax) · Ba et al., 2016 (LayerNorm)",
+      "period": 0,
+      "write": 0,
+      "read": 1,
+      "geometry": "none",
+      "retention": "None (S = 0)",
+      "coupling": "Per-token (independent)",
+      "computeCost": "O(nd) total · O(d) / token",
+      "plainSummary": "Rescales or normalizes the numbers inside a single token (or output vocabulary) so they share a steady scale or sum to 100% — without reading any other token in the sequence.",
+      "equation": "Write:  ∅   (no cross-token state)\nRead:   y_t = x_t / ‖x_t‖   or   y_t = softmax(x_t)",
+      "placementReason": [
+        "P0 (Stateless): Normalizes strictly within a single token position (S(n) = 0 across sequence).",
+        "W0 (No Mixing): Carries no memory forward from earlier positions.",
+        "R1 (Normalized / Soft): Smooth analytic ratio dividing by a norm or partition function."
+      ],
+      "isotopes": ["Softmax (1989)", "Sparsemax / Entmax", "LayerNorm (2016)", "RMSNorm (2019)", "QK-Norm", "L2 Sphere Norm", "Born-Cayley k=4 (QHN)"],
+      "caveat": "Completes the entire P0 row alongside Lin, Emb, and MLP. Note that BatchNorm is strictly P0 only at eval time with frozen stats; during training it couples across the batch axis.",
+      "status": "indexed"
+    },
+    {
       "id": "static-lookup",
       "symbol": "Emb",
       "name": "Static Discrete Lookup",
