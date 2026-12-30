@@ -303,7 +303,7 @@
         "W0 (No Mixing): Nothing is appended, shifted, or blended into any sequence state.",
         "R3 (Nonlinear / Multi-Step): Applies nonlinear feedforward computation directly to the current token."
       ],
-      "isotopes": ["ReLU FFN (2017)", "GELU FFN", "SwiGLU (2020)", "GeGLU", "Token-wise MoE FFN"],
+      "isotopes": ["ReLU FFN (2017)", "GELU FFN", "SwiGLU (2020)", "GeGLU", "0D Q-GLU (QHN)", "Token-wise MoE FFN"],
       "caveat": "Token-mixing MLPs over a fixed window (MLP-Mixer) move to P1·W0·R3. Test-time-trained MLPs whose weights update online per token (TTT-MLP / Titans) turn the MLP itself into state and move to P1·W4·R3.",
       "status": "indexed"
     },
@@ -327,7 +327,7 @@
         "W0 (No Mixing): Shifts incoming tokens in verbatim; older values are never mixed or rewritten.",
         "R0 (Linear): Applies a direct linear weighted sum (dot product) over the buffered window."
       ],
-      "isotopes": ["1D Causal Conv", "2D Spatial Conv", "Depthwise Conv", "Grouped Conv", "Dilated Conv"],
+      "isotopes": ["1D Causal Conv", "2D Spatial Conv", "k=4 Q-FIR (QHN)", "Depthwise Conv", "Grouped Conv", "Dilated Conv"],
       "caveat": "A global/long convolution whose kernel width grows with n (k = n) is a different element down at P4·W0·R0. Classic CNNs wrap this linear primitive inside stateless pointwise nonlinearities (ReLU/GELU at P0) and pooling.",
       "status": "indexed"
     },
@@ -375,7 +375,7 @@
         "W0 (No Mixing): Shifts raw token IDs into the window without blending values; the table is frozen at inference.",
         "R2 (Discrete / Lookup): Uses an exact hash/address lookup into discrete table slots."
       ],
-      "isotopes": ["Markov N-gram (1948)", "Hashed N-gram Embeddings", "DeepSeek Engram (2026)", "Qwen4 N-gram (2026)"],
+      "isotopes": ["Markov N-gram (1948)", "Hashed N-gram Embeddings", "DeepSeek Engram (2026)", "Qwen4 N-gram (2026)", "Static Q-Engram (QHN)"],
       "caveat": "Completes the P1·W0 trio beside FIR (R0 linear) and SwA (R1 softmax). Because the embedding table is static parameter memory θ (not growing with n), runtime state stays O(1). Online-updated tables leave W0.",
       "status": "indexed"
     },
@@ -471,7 +471,7 @@
         "W3 (Non-Commutative): Rank-1 transition A(x_t) = I − β_t k_t k_tᵀ does not commute across tokens, yet remains affine in S_{t-1} for exact associative scan / compact WY.",
         "R0 (Linear): Reads directly via matrix-vector contraction S_t q_t."
       ],
-      "isotopes": ["LMS Delta Rule (1960)", "DeltaNet (2024)", "Gated DeltaNet", "Gated DeltaProduct (r=3)", "RWKV-7", "TTT-Linear (no norm)", "Householder / Cayley LTV"],
+      "isotopes": ["LMS Delta Rule (1960)", "DeltaNet (2024)", "Gated DeltaNet", "Gated DeltaProduct (r=3)", "RWKV-7", "1D Q-Cayley / 2D Householder (QHN)", "TTT-Linear (no norm)", "Householder / Cayley LTV"],
       "caveat": "When β_t = 1/‖k_t‖², A(x_t) is an exact orthogonal projection (erasure); when β_t = 2/‖k_t‖², it is an exact Householder reflection (d-block norm-preserving). Adding inner LayerNorm or nonlinear inner loss crosses into W4.",
       "status": "indexed"
     },
@@ -497,6 +497,30 @@
       ],
       "isotopes": ["Elman RNN (1990)", "GRU (2014)", "LSTM (1997)"],
       "caveat": "Dropping σ moves a Linear RNN left across the Parallel-Scan Boundary to LTI (P1·W1·R0). In LSTM, because h_{t-1} feeds back into the next step's gates, the true Markov state is s_t = (c_t, h_t), keeping it in P1·W4·R0.",
+      "status": "indexed"
+    },
+    {
+      "id": "lru-assoc-cache",
+      "symbol": "LRU",
+      "name": "Bounded Set-Associative Cache",
+      "mechanism": "Exact-Tag Cache with LRU Eviction",
+      "origin": "Wilkes, 1965 (Cache) · Sleator & Tarjan, 1985 (LRU) · Neural: QHN H100, 2026",
+      "period": 1,
+      "write": 4,
+      "read": 2,
+      "geometry": "f",
+      "retention": "EVI (LRU eviction)",
+      "coupling": "→ Causal",
+      "computeCost": "O(n) · O(1) lookup / update",
+      "plainSummary": "Keeps a fixed-size table of exact key-value entries. When a set fills up, it evicts the least-recently-used slot before writing the new item — giving crisp exact-cue recall inside strictly O(1) memory.",
+      "equation": "Write:  cache[set(k_t)] ← insert_or_promote_LRU(k_t, v_t)\nRead:   y_t = exact_tag_match(cache[set(k_t)], k_t)",
+      "placementReason": [
+        "P1 (Constant): Fixed capacity (e.g., 4-way set-associative sets; 4.25 MiB/lane in QHN H100) independent of sequence length n.",
+        "W4 (General Nonlinear): LRU recency tracking and eviction depend on prior cache state (non-affine, sequential).",
+        "R2 (Discrete / Lookup): Performs exact discrete tag lookup over cached slots."
+      ],
+      "isotopes": ["Hardware Set-Associative Cache (1965)", "LRU Paging (1985)", "Dynamic Episodic Engram (QHN H100, 2026)"],
+      "caveat": "Bounded O(1) counterpart directly above SAM (P4·W4·R2) across the Lossless Recall Boundary. Delivers exact verbatim recall for cached cues without growing memory, while remaining subject to capacity eviction on arbitrary sequences.",
       "status": "indexed"
     },
     {
@@ -636,6 +660,14 @@
       "formula": "[FIR ∘ Dlt(WKV7)] ‖ SAM(ROSA, P4·W4·R2) + Emb(DeepEmbed) + MLP(ReLU²)",
       "coreElementIds": ["delta-rule-fwp", "suffix-automaton", "static-lookup", "fir-filter", "pointwise-mlp"],
       "summary": "Neurosymbolic evolution of the RWKV lineage: pairs the generalized non-abelian delta recurrence (Dlt / WKV7) and 2-tap token-shift (FIR) with mmap-able static unigram FFN tables (Emb / DeepEmbed) and an exact linear-time Online Suffix Automaton (SAM / ROSA)."
+    },
+    {
+      "id": "qhn-v031",
+      "name": "QHN v0.3.1",
+      "origin": "arailiousss, Dec 2026 · Quaternion Householder Network",
+      "formula": "[FIR(Q, k=4) ∘ (3× Dlt(1D Q-Cayley) + 1× Dlt(2D Householder))] + MLP(0D Q-GLU) + Ngr(Static) ‖ LRU(H100)",
+      "coreElementIds": ["delta-rule-fwp", "fir-filter", "pointwise-mlp", "ngram-lookup", "lru-assoc-cache"],
+      "summary": "Strictly O(1)-state, zero-exp(), zero-attention architecture (T1: 3.09B E1B, 8.94 MiB GPU + 4.25 MiB/lane CPU). Uses reversible FP32 SO(4) mHC depth wiring and an untied Born-Cayley k=4 output head; every stateful component remains strictly at P0 or P1."
     }
   ]
 }

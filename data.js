@@ -403,6 +403,7 @@ window.ATLAS_SCHEMA = {
         "GELU FFN",
         "SwiGLU (2020)",
         "GeGLU",
+        "0D Q-GLU (QHN)",
         "Token-wise MoE FFN",
       ],
       caveat:
@@ -435,6 +436,7 @@ window.ATLAS_SCHEMA = {
       isotopes: [
         "1D Causal Conv",
         "2D Spatial Conv",
+        "k=4 Q-FIR (QHN)",
         "Depthwise Conv",
         "Grouped Conv",
         "Dilated Conv",
@@ -504,6 +506,7 @@ window.ATLAS_SCHEMA = {
         "Hashed N-gram Embeddings",
         "DeepSeek Engram (2026)",
         "Qwen4 N-gram (2026)",
+        "Static Q-Engram (QHN)",
       ],
       caveat:
         "Completes the P1·W0 trio beside FIR (R0 linear) and SwA (R1 softmax). Because the embedding table is static parameter memory θ (not growing with n), runtime state stays O(1). Online-updated tables leave W0.",
@@ -641,6 +644,7 @@ window.ATLAS_SCHEMA = {
         "Gated DeltaNet",
         "Gated DeltaProduct (r=3)",
         "RWKV-7",
+        "1D Q-Cayley / 2D Householder (QHN)",
         "TTT-Linear (no norm)",
         "Householder / Cayley LTV",
       ],
@@ -674,6 +678,38 @@ window.ATLAS_SCHEMA = {
       isotopes: ["Elman RNN (1990)", "GRU (2014)", "LSTM (1997)"],
       caveat:
         "Dropping σ moves a Linear RNN left across the Parallel-Scan Boundary to LTI (P1·W1·R0). In LSTM, because h_{t-1} feeds back into the next step's gates, the true Markov state is s_t = (c_t, h_t), keeping it in P1·W4·R0.",
+      status: "indexed",
+    },
+    {
+      id: "lru-assoc-cache",
+      symbol: "LRU",
+      name: "Bounded Set-Associative Cache",
+      mechanism: "Exact-Tag Cache with LRU Eviction",
+      origin:
+        "Wilkes, 1965 (Cache) · Sleator & Tarjan, 1985 (LRU) · Neural: QHN H100, 2026",
+      period: 1,
+      write: 4,
+      read: 2,
+      geometry: "f",
+      retention: "EVI (LRU eviction)",
+      coupling: "→ Causal",
+      computeCost: "O(n) · O(1) lookup / update",
+      plainSummary:
+        "Keeps a fixed-size table of exact key-value entries. When a set fills up, it evicts the least-recently-used slot before writing the new item — giving crisp exact-cue recall inside strictly O(1) memory.",
+      equation:
+        "Write:  cache[set(k_t)] ← insert_or_promote_LRU(k_t, v_t)\nRead:   y_t = exact_tag_match(cache[set(k_t)], k_t)",
+      placementReason: [
+        "P1 (Constant): Fixed capacity (e.g., 4-way set-associative sets; 4.25 MiB/lane in QHN H100) independent of sequence length n.",
+        "W4 (General Nonlinear): LRU recency tracking and eviction depend on prior cache state (non-affine, sequential).",
+        "R2 (Discrete / Lookup): Performs exact discrete tag lookup over cached slots.",
+      ],
+      isotopes: [
+        "Hardware Set-Associative Cache (1965)",
+        "LRU Paging (1985)",
+        "Dynamic Episodic Engram (QHN H100, 2026)",
+      ],
+      caveat:
+        "Bounded O(1) counterpart directly above SAM (P4·W4·R2) across the Lossless Recall Boundary. Delivers exact verbatim recall for cached cues without growing memory, while remaining subject to capacity eviction on arbitrary sequences.",
       status: "indexed",
     },
     {
@@ -870,6 +906,22 @@ window.ATLAS_SCHEMA = {
       ],
       summary:
         "Neurosymbolic evolution of the RWKV lineage: pairs the generalized non-abelian delta recurrence (Dlt / WKV7) and 2-tap token-shift (FIR) with mmap-able static unigram FFN tables (Emb / DeepEmbed) and an exact linear-time Online Suffix Automaton (SAM / ROSA).",
+    },
+    {
+      id: "qhn-v031",
+      name: "QHN v0.3.1",
+      origin: "arailiousss, Dec 2026 · Quaternion Householder Network",
+      formula:
+        "[FIR(Q, k=4) ∘ (3× Dlt(1D Q-Cayley) + 1× Dlt(2D Householder))] + MLP(0D Q-GLU) + Ngr(Static) ‖ LRU(H100)",
+      coreElementIds: [
+        "delta-rule-fwp",
+        "fir-filter",
+        "pointwise-mlp",
+        "ngram-lookup",
+        "lru-assoc-cache",
+      ],
+      summary:
+        "Strictly O(1)-state, zero-exp(), zero-attention architecture (T1: 3.09B E1B, 8.94 MiB GPU + 4.25 MiB/lane CPU). Uses reversible FP32 SO(4) mHC depth wiring and an untied Born-Cayley k=4 output head; every stateful component remains strictly at P0 or P1.",
     },
   ],
 };
