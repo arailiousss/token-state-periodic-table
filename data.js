@@ -470,6 +470,7 @@ window.ATLAS_SCHEMA = {
         "Markov N-gram (1948)",
         "Hashed N-gram Embeddings",
         "DeepSeek Engram (2026)",
+        "Qwen4 N-gram (2026)",
       ],
       caveat:
         "Completes the P1·W0 trio beside FIR (R0 linear) and SwA (R1 softmax). Because the embedding table is static parameter memory θ (not growing with n), runtime state stays O(1). Online-updated tables leave W0.",
@@ -628,6 +629,7 @@ window.ATLAS_SCHEMA = {
         "Routing / LSH Attn",
         "Memorizing TF (2022)",
         "NSA / DSA / CSA (2025–26)",
+        "QSA (Qwen4, 2026)",
       ],
       caveat:
         "Active read footprint drops to O(K) even though persistent storage remains O(n) (P4). Adding a persistent multi-level index (e.g., HNSW) can lift total storage to P5·W0·R2.",
@@ -677,6 +679,22 @@ window.ATLAS_SCHEMA = {
       ],
       summary:
         "3:1 hybrid interleaving 3 Gated DeltaNet layers (non-abelian affine error-correcting O(1) matrix state with short causal conv) with 1 gated global GQA attention layer, paired with ultra-sparse MoE FFNs.",
+    },
+    {
+      id: "qwen4-2026",
+      name: "Qwen 4",
+      origin: "Alibaba Qwen, Nov–Dec 2026 (Qwen4-Max · Qwen4-35B-A3B)",
+      formula:
+        "3× [FIR ∘ Dlt(GDN)] + 1× TopK(QSA) + Ngr(table) + MLP(MoE, P0) ⊢ CoT",
+      coreElementIds: [
+        "delta-rule-fwp",
+        "topk-sparse-retrieval",
+        "ngram-lookup",
+        "fir-filter",
+        "pointwise-mlp",
+      ],
+      summary:
+        "Replaces dense global Sft with Qwen Sparse Attention (TopK, micro-blocks of 4), retains the 3:1 Gated DeltaNet hybrid (Dlt + FIR), adds a static bigram/trigram N-gram embedding table (Ngr; ~20B in 35B-A3B, 328B in Max), and runs ultra-sparse MoE FFNs over a 1M context window.",
     },
   ],
 };
