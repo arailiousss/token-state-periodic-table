@@ -5,7 +5,11 @@
   "stage": "empty-canonical-grid",
   "description": "A mathematically complete, finite-precision coordinate system for indexing every mechanism that stores, updates, and reads memory across a sequence of tokens.",
   "coordinates": {
-    "tuple": ["period", "write", "read"],
+    "tuple": [
+      "period",
+      "write",
+      "read"
+    ],
     "totalSlots": 140,
     "validSlots": 124,
     "statefulSlots": 120,
@@ -239,11 +243,36 @@
     }
   ],
   "geometryTags": [
-    { "id": "s", "name": "Vector", "scaling": "O(d)", "plain": "A flat list of numbers or diagonal channels." },
-    { "id": "p", "name": "Matrix", "scaling": "O(d²)", "plain": "A 2D grid linking pairs of features (fast weights)." },
-    { "id": "d", "name": "Manifold / Group", "scaling": "Structured", "plain": "Constrained shapes like rotations or spheres that preserve length." },
-    { "id": "t", "name": "Tensor", "scaling": "O(d³+)", "plain": "Higher-order multi-way tables of feature interactions." },
-    { "id": "f", "name": "Item Set / Graph", "scaling": "Dynamic", "plain": "Stores individual tokens, slots, trees, or edges." }
+    {
+      "id": "s",
+      "name": "Vector",
+      "scaling": "O(d)",
+      "plain": "A flat list of numbers or diagonal channels."
+    },
+    {
+      "id": "p",
+      "name": "Matrix",
+      "scaling": "O(d²)",
+      "plain": "A 2D grid linking pairs of features (fast weights)."
+    },
+    {
+      "id": "d",
+      "name": "Manifold / Group",
+      "scaling": "Structured",
+      "plain": "Constrained shapes like rotations or spheres that preserve length."
+    },
+    {
+      "id": "t",
+      "name": "Tensor",
+      "scaling": "O(d³+)",
+      "plain": "Higher-order multi-way tables of feature interactions."
+    },
+    {
+      "id": "f",
+      "name": "Item Set / Graph",
+      "scaling": "Dynamic",
+      "plain": "Stores individual tokens, slots, trees, or edges."
+    }
   ],
   "completenessNotes": {
     "proof": [
@@ -279,7 +308,14 @@
         "W0 (No Mixing): Nothing is appended, shifted, or blended into any sequence state.",
         "R0 (Linear): Purely linear/affine transformation of the current token vector."
       ],
-      "isotopes": ["Dense Linear", "Q/K/V/O Projections", "LM Head", "Low-Rank LoRA", "Identity Skip", "Orthogonal / Householder Linear"],
+      "isotopes": [
+        "Dense Linear",
+        "Q/K/V/O Projections",
+        "LM Head",
+        "Low-Rank LoRA",
+        "Identity Skip",
+        "Orthogonal / Householder Linear"
+      ],
       "caveat": "Forms the linear backbone of nearly every neural layer. Stacking pure Lin layers collapses into a single Lin unless separated by nonlinearities (MLP/Norm) or stateful operators.",
       "status": "indexed"
     },
@@ -288,7 +324,7 @@
       "symbol": "Norm",
       "name": "Pointwise Norm / Softmax",
       "mechanism": "Smooth Ratio Normalization (Stateless)",
-      "origin": "Gibbs, 1868 · Bridle, 1989 (Softmax) · Ba et al., 2016 (LayerNorm)",
+      "origin": "Gibbs, 1868 · Bridle, 1989/1990 (Softmax) · Ba, Kiros, & Hinton, 2016 (LayerNorm) · Zhang & Sennrich, 2019 (RMSNorm)",
       "period": 0,
       "write": 0,
       "read": 1,
@@ -303,7 +339,15 @@
         "W0 (No Mixing): Carries no memory forward from earlier positions.",
         "R1 (Normalized / Soft): Smooth analytic ratio dividing by a norm or partition function."
       ],
-      "isotopes": ["Softmax (1989)", "Sparsemax / Entmax", "LayerNorm (2016)", "RMSNorm (2019)", "QK-Norm", "L2 Sphere Norm", "Born-Cayley k=4 (QHN)"],
+      "isotopes": [
+        "Softmax (1989)",
+        "Sparsemax / Entmax",
+        "LayerNorm (2016)",
+        "RMSNorm (2019)",
+        "QK-Norm",
+        "L2 Sphere Norm",
+        "Born-Cayley k=4 (QHN)"
+      ],
       "caveat": "Completes the entire P0 row alongside Lin, Emb, and MLP. Note that BatchNorm is strictly P0 only at eval time with frozen stats; during training it couples across the batch axis.",
       "status": "indexed"
     },
@@ -312,7 +356,7 @@
       "symbol": "Emb",
       "name": "Static Discrete Lookup",
       "mechanism": "Unigram Table / Hard Router (Stateless)",
-      "origin": "Classical symbol tables · Neural: Bengio et al., 2003 (Embedding)",
+      "origin": "Classical symbol tables · Neural: Bengio et al., 2003 (Embedding Layer)",
       "period": 0,
       "write": 0,
       "read": 2,
@@ -327,7 +371,12 @@
         "W0 (No Mixing): Nothing is appended, shifted, or blended into any sequence state.",
         "R2 (Discrete / Lookup): Exact index lookup or discrete hard routing decision."
       ],
-      "isotopes": ["Token Embedding (2003)", "Unigram Lookup (N=1)", "MoE Top-k Router", "DeepEmbed (RWKV-8, 2025)"],
+      "isotopes": [
+        "Token Embedding (2003)",
+        "Unigram Lookup (N=1)",
+        "MoE Top-k Router",
+        "DeepEmbed (RWKV-8, 2025)"
+      ],
       "caveat": "The stateless N = 1 sibling of Ngr (P1·W0·R2). Because lookups are deterministic and frozen at inference, large tables like DeepEmbed can be mmap-ed from host RAM or SSD with minimal VRAM overhead.",
       "status": "indexed"
     },
@@ -336,7 +385,7 @@
       "symbol": "MLP",
       "name": "Pointwise MLP / FFN",
       "mechanism": "Feedforward Network (Stateless)",
-      "origin": "Rosenblatt, 1958 (Perceptron) · Rumelhart et al., 1986 (Backprop MLP)",
+      "origin": "Rosenblatt, 1958 (Perceptron) · Rumelhart, Hinton, & Williams, 1986 (Backprop MLP)",
       "period": 0,
       "write": 0,
       "read": 3,
@@ -351,7 +400,14 @@
         "W0 (No Mixing): Nothing is appended, shifted, or blended into any sequence state.",
         "R3 (Nonlinear / Multi-Step): Applies nonlinear feedforward computation directly to the current token."
       ],
-      "isotopes": ["ReLU FFN (2017)", "GELU FFN", "SwiGLU (2020)", "GeGLU", "0D Q-GLU (QHN)", "Token-wise MoE FFN"],
+      "isotopes": [
+        "ReLU FFN (2017)",
+        "GELU FFN",
+        "SwiGLU (2020)",
+        "GeGLU",
+        "0D Q-GLU (QHN)",
+        "Token-wise MoE FFN"
+      ],
       "caveat": "Token-mixing MLPs over a fixed window (MLP-Mixer) move to P1·W0·R3. Test-time-trained MLPs whose weights update online per token (TTT-MLP / Titans) turn the MLP itself into state and move to P1·W4·R3.",
       "status": "indexed"
     },
@@ -360,7 +416,7 @@
       "symbol": "FIR",
       "name": "Finite Impulse Response",
       "mechanism": "Finite-Kernel Convolution (FIR)",
-      "origin": "Classical DSP · Neural form: TDNN (Waibel et al., 1989) & LeCun et al., 1989",
+      "origin": "Classical DSP · Neural: Waibel et al., 1987/1989 (TDNN) · LeCun et al., 1989",
       "period": 1,
       "write": 0,
       "read": 0,
@@ -375,7 +431,14 @@
         "W0 (No Mixing): Shifts incoming tokens in verbatim; older values are never mixed or rewritten.",
         "R0 (Linear): Applies a direct linear weighted sum (dot product) over the buffered window."
       ],
-      "isotopes": ["1D Causal Conv", "2D Spatial Conv", "k=4 Q-FIR (QHN)", "Depthwise Conv", "Grouped Conv", "Dilated Conv"],
+      "isotopes": [
+        "1D Causal Conv",
+        "2D Spatial Conv",
+        "k=4 Q-FIR (QHN)",
+        "Depthwise Conv",
+        "Grouped Conv",
+        "Dilated Conv"
+      ],
       "caveat": "A global/long convolution whose kernel width grows with n (k = n) is a different element down at P4·W0·R0. Classic CNNs wrap this linear primitive inside stateless pointwise nonlinearities (ReLU/GELU at P0) and pooling.",
       "status": "indexed"
     },
@@ -384,7 +447,7 @@
       "symbol": "SwA",
       "name": "Windowed Softmax Attention",
       "mechanism": "Bounded-Window Softmax Attention",
-      "origin": "Parmar et al., 2018 (Local Attn) · Child et al., 2019 · Beltagy et al., 2020 (Longformer)",
+      "origin": "Parmar et al., 2018 (Image Transformer) · Child et al., 2019 (Sparse TF) · Beltagy, Peters, & Cohan, 2020 (Longformer)",
       "period": 1,
       "write": 0,
       "read": 1,
@@ -399,7 +462,12 @@
         "W0 (No Mixing): Shifts or resets entries verbatim by position without blending values at write time.",
         "R1 (Normalized / Soft): Uses the exact same smooth softmax readout as Full Softmax Attention (Sft)."
       ],
-      "isotopes": ["Local Attn (2018)", "Sliding-Window (SWA)", "Chunked Local Attn", "Sink + Window"],
+      "isotopes": [
+        "Local Attn (2018)",
+        "Sliding-Window (SWA)",
+        "Chunked Local Attn",
+        "Sink + Window"
+      ],
       "caveat": "Shares identical FIFO memory with FIR (P1·W0·R0) — only the readout changes (linear vs. softmax). Stacking L sliding-window layers grows effective receptive field to L·W via depth. Score-based eviction (H2O/SnapKV) moves right to W4 because eviction depends on past state.",
       "status": "indexed"
     },
@@ -408,7 +476,7 @@
       "symbol": "Ngr",
       "name": "N-gram Lookup Table",
       "mechanism": "Fixed-Window Hash / Table Lookup",
-      "origin": "Shannon, 1948 (Markov N-gram) · Modernized: DeepSeek Engram, 2026",
+      "origin": "Shannon, 1948 (Markov N-gram) · Neural: Cheng et al., Jan 2026 (DeepSeek Engram)",
       "period": 1,
       "write": 0,
       "read": 2,
@@ -423,7 +491,13 @@
         "W0 (No Mixing): Shifts raw token IDs into the window without blending values; the table is frozen at inference.",
         "R2 (Discrete / Lookup): Uses an exact hash/address lookup into discrete table slots."
       ],
-      "isotopes": ["Markov N-gram (1948)", "Hashed N-gram Embeddings", "DeepSeek Engram (2026)", "Qwen4 N-gram (2026)", "Static Q-Engram (QHN)"],
+      "isotopes": [
+        "Markov N-gram (1948)",
+        "Hashed N-gram Embeddings",
+        "DeepSeek Engram (2026)",
+        "Qwen4 N-gram (2026)",
+        "Static Q-Engram (QHN)"
+      ],
       "caveat": "Part of the P1·W0 quartet alongside FIR (R0), SwA (R1), and wMLP (R3). Because the embedding table is static parameter memory θ (not growing with n), runtime state stays O(1). Online-updated tables leave W0.",
       "status": "indexed"
     },
@@ -432,7 +506,7 @@
       "symbol": "wMLP",
       "name": "Windowed MLP (Neural LM)",
       "mechanism": "Fixed-Window Nonlinear Feedforward Read",
-      "origin": "Bengio et al., 2003 (Neural Probabilistic LM) · Precursor: TDNN, Waibel 1989",
+      "origin": "Bengio et al., 2003 (A Neural Probabilistic Language Model) · Precursor: Waibel et al., 1989 (TDNN)",
       "period": 1,
       "write": 0,
       "read": 3,
@@ -447,7 +521,12 @@
         "W0 (No Mixing): Pure FIFO shift at write time; no earlier entry is overwritten or blended.",
         "R3 (Nonlinear / Multi-Step): Reads the buffered window through a nonlinear MLP (or iterative Hopfield readout)."
       ],
-      "isotopes": ["Bengio Neural LM (2003)", "MLP-Mixer (2021)", "gMLP / ResMLP", "Windowed Hopfield Read"],
+      "isotopes": [
+        "Bengio Neural LM (2003)",
+        "MLP-Mixer (2021)",
+        "gMLP / ResMLP",
+        "Windowed Hopfield Read"
+      ],
       "caveat": "Completes the entire P1·W0 macro-cell 4-for-4 (FIR, SwA, Ngr, wMLP). Pure max-pooling over a window is discrete argmax (R2), not R3.",
       "status": "indexed"
     },
@@ -456,7 +535,7 @@
       "symbol": "LTI",
       "name": "LTI State-Space",
       "mechanism": "Time-Invariant Linear Recurrence (IIR)",
-      "origin": "Classical control / DSP · State-space: Kalman, 1960",
+      "origin": "Kalman, 1960 (\"A New Approach to Linear Filtering and Prediction Problems\") · Classical IIR",
       "period": 1,
       "write": 1,
       "read": 0,
@@ -471,7 +550,15 @@
         "W1 (Fixed Rule): Transition matrix A is constant across all tokens (linear time-invariant).",
         "R0 (Linear): Outputs a straight-line projection C s_t of the running state."
       ],
-      "isotopes": ["EMA", "IIR Filter", "Linear RNN", "Linear Attn (a=1)", "S4 / S4D", "S5", "Fixed-decay RetNet"],
+      "isotopes": [
+        "EMA",
+        "IIR Filter",
+        "Linear RNN",
+        "Linear Attn (a=1)",
+        "S4 / S4D",
+        "S5",
+        "Fixed-decay RetNet"
+      ],
       "caveat": "Bridges FIR (P1·W0·R0) and Input-Gated gLin (P1·W2·R0). Because A is fixed and linear, consecutive steps compose associatively for exact O(log n)-depth parallel evaluation. Adding input-dependent decay shifts it right to W2.",
       "status": "indexed"
     },
@@ -480,7 +567,7 @@
       "symbol": "WTA",
       "name": "Fixed-Decay Winner-Take-All",
       "mechanism": "LTI Accumulator + Hard Discrete Read",
-      "origin": "McCulloch–Pitts threshold readout on leaky accumulator (1943)",
+      "origin": "McCulloch & Pitts, 1943 (threshold readout) on Lapicque, 1907 (leaky integrator, non-resetting)",
       "period": 1,
       "write": 1,
       "read": 2,
@@ -495,7 +582,11 @@
         "W1 (Fixed Rule): Purely additive/constant-decay update independent of state values.",
         "R2 (Discrete / Lookup): Outputs a hard winner index or threshold decision."
       ],
-      "isotopes": ["Non-resetting LIF", "Winner-Take-All Readout", "Leaky Threshold Detector"],
+      "isotopes": [
+        "Non-resetting LIF",
+        "Winner-Take-All Readout",
+        "Leaky Threshold Detector"
+      ],
       "caveat": "A resetting spiking neuron (LIF with v_t ← 0 after firing) introduces state-dependent reset and moves right to W4. Exact unbounded-count sketches like Count-Min Sketch need O(log n) bits per counter and sit down in P2·W1·R2 (CMS).",
       "status": "indexed"
     },
@@ -504,7 +595,7 @@
       "symbol": "Wnr",
       "name": "Wiener System",
       "mechanism": "LTI State + Static Nonlinear Readout",
-      "origin": "Wiener, 1958 (Nonlinear System Identification)",
+      "origin": "Wiener, 1958 (Nonlinear Problems in Random Theory)",
       "period": 1,
       "write": 1,
       "read": 3,
@@ -519,7 +610,11 @@
         "W1 (Fixed Rule): Constant linear transition matrix A stays fully parallel-scan compatible.",
         "R3 (Nonlinear / Multi-Step): Applies an arbitrary static nonlinearity or MLP to read the state."
       ],
-      "isotopes": ["Wiener Block Model (1958)", "Linear Reservoir + MLP Head", "Laguerre–Volterra Net"],
+      "isotopes": [
+        "Wiener Block Model (1958)",
+        "Linear Reservoir + MLP Head",
+        "Laguerre–Volterra Net"
+      ],
       "caveat": "Putting the nonlinearity after the readout (W1·R3) preserves O(log n) parallel scan, unlike putting it inside the loop (nRNN at W4·R0).",
       "status": "indexed"
     },
@@ -528,7 +623,7 @@
       "symbol": "nLin",
       "name": "Ratio-Decay Accumulator",
       "mechanism": "Normalized Linear Attention (Fixed Decay)",
-      "origin": "Katharopoulos et al., 2020 (Linear Attn) · Zhai et al., 2021 (AFT) · RWKV-4, 2023",
+      "origin": "Katharopoulos et al., 2020 (Linear Transformers) · Zhai et al., 2021 (AFT-simple) · Peng et al., 2023 (RWKV-4)",
       "period": 1,
       "write": 1,
       "read": 1,
@@ -543,7 +638,12 @@
         "W1 (Fixed Rule): Both state updates use a constant decay rate γ independent of incoming tokens.",
         "R1 (Normalized / Soft): Divides numerator by denominator to produce smooth ratio-normalized output."
       ],
-      "isotopes": ["Normalized Linear Attn (2020)", "Performer (FAVOR+)", "AFT-simple (2021)", "RWKV-4 WKV (2023)"],
+      "isotopes": [
+        "Normalized Linear Attn (2020)",
+        "Performer (FAVOR+)",
+        "AFT-simple (2021)",
+        "RWKV-4 WKV (2023)"
+      ],
       "caveat": "Both accumulators are LTI (W1); only the ratio readout moves this from R0 (LTI) to R1. AFT-full uses an n×n position bias (P4), whereas AFT-simple is P1. RWKV-5 dropped the denominator (moving back to LTI at R0) and upgraded to a matrix state.",
       "status": "indexed"
     },
@@ -552,7 +652,7 @@
       "symbol": "gLin",
       "name": "Input-Gated Linear Recurrence",
       "mechanism": "Commutative / Diagonal LTV (Selective SSM)",
-      "origin": "Classical LTV control · Modern: Mamba (Gu & Dao, 2023) · GLA (Yang et al., 2023)",
+      "origin": "Classical LTV systems · Gu & Dao, 2023 (Mamba) & 2024 (Mamba-2 SSD) · Yang et al., 2023/2024 (GLA)",
       "period": 1,
       "write": 2,
       "read": 0,
@@ -567,7 +667,13 @@
         "W2 (Input-Gated): Diagonal/scalar decay A(x_t) adapts to each token yet commutes ([A(x), A(x')] = 0) for exact associative scan.",
         "R0 (Linear): Reads directly via linear projection / contraction S_t q_t."
       ],
-      "isotopes": ["Mamba-1 (2023)", "Mamba-2 / SSD (2024)", "GLA (2023)", "RWKV-6 (2024)", "HGRN"],
+      "isotopes": [
+        "Mamba-1 (2023)",
+        "Mamba-2 / SSD (2024)",
+        "GLA (2023)",
+        "RWKV-6 (2024)",
+        "HGRN"
+      ],
       "caveat": "By State-Space Duality (SSD), Mamba-2's recurrent scan and masked quadratic matrix form are two allotropes of this single element. Un-gated Linear Attention (a=1) sits left in W1; mLSTM uses a normalizer ratio (gNL at R1); non-commuting delta erasure sits right in W3 (Dlt).",
       "status": "indexed"
     },
@@ -576,7 +682,7 @@
       "symbol": "gNL",
       "name": "Gated Ratio Accumulator",
       "mechanism": "Input-Gated Normalized Linear Attention",
-      "origin": "Gated extension of Katharopoulos et al., 2020 · Gated Performer / Decay-Ratio",
+      "origin": "Gated extension of Katharopoulos et al., 2020 · Beck et al., 2024 (xLSTM mLSTM)",
       "period": 1,
       "write": 2,
       "read": 1,
@@ -591,7 +697,11 @@
         "W2 (Input-Gated): Diagonal/scalar token-dependent decay g_t commutes across steps.",
         "R1 (Normalized / Soft): Divides numerator by denominator at readout."
       ],
-      "isotopes": ["mLSTM (xLSTM, 2024)", "Gated Normalized Linear Attn", "Gated EMA-Ratio"],
+      "isotopes": [
+        "mLSTM (xLSTM, 2024)",
+        "Gated Normalized Linear Attn",
+        "Gated EMA-Ratio"
+      ],
       "caveat": "Combines the input-gating of gLin (W2) with the ratio readout of nLin (R1). mLSTM belongs here (not gLin) because it divides C_t q_t by max(|n_t·q_t|, 1); sLSTM sits in nRNN (P1·W4·R0).",
       "status": "indexed"
     },
@@ -600,7 +710,7 @@
       "symbol": "gWTA",
       "name": "Gated Leaky Threshold / Argmax",
       "mechanism": "Selective LTV + Hard Discrete Read",
-      "origin": "Input-gated extension of McCulloch–Pitts leaky threshold / WTA",
+      "origin": "Input-gated extension of McCulloch & Pitts, 1943 leaky threshold / WTA",
       "period": 1,
       "write": 2,
       "read": 2,
@@ -615,7 +725,10 @@
         "W2 (Input-Gated): Elementwise decay a_t(x_t) commutes across steps for exact parallel scan.",
         "R2 (Discrete / Lookup): Outputs a hard winner index or threshold decision."
       ],
-      "isotopes": ["Gated Winner-Take-All", "Input-Gated Non-Resetting LIF"],
+      "isotopes": [
+        "Gated Winner-Take-All",
+        "Input-Gated Non-Resetting LIF"
+      ],
       "caveat": "Adding state-dependent reset (v_t ← 0 on spike) breaks commutativity and shifts right to W4.",
       "status": "indexed"
     },
@@ -624,7 +737,7 @@
       "symbol": "gWnr",
       "name": "Gated Wiener System",
       "mechanism": "Selective LTV State + Nonlinear Readout",
-      "origin": "LTV extension of Wiener, 1958 · Modern: Selective SSM + MLP Readout",
+      "origin": "LTV extension of Wiener, 1958 (selective linear state + nonlinear readout)",
       "period": 1,
       "write": 2,
       "read": 3,
@@ -639,7 +752,10 @@
         "W2 (Input-Gated): Commuting input-dependent diagonal gates preserve exact associative scan.",
         "R3 (Nonlinear / Multi-Step): Applies a nonlinear MLP or iterative head solely at readout."
       ],
-      "isotopes": ["Gated Wiener Block", "Gated Linear + MLP Readout"],
+      "isotopes": [
+        "Gated Wiener Block",
+        "Gated Linear + MLP Readout"
+      ],
       "caveat": "Keeps nonlinear computation strictly outside the recurrent loop so parallel prefix scan remains exact.",
       "status": "indexed"
     },
@@ -648,7 +764,7 @@
       "symbol": "Dlt",
       "name": "Delta Rule / Fast Weights",
       "mechanism": "Non-Abelian Affine LTV Recurrence",
-      "origin": "Widrow & Hoff, 1960 (LMS) · Schmidhuber, 1992 (FWP) · Schlag et al., 2021",
+      "origin": "Widrow & Hoff, 1960 (LMS) · Schmidhuber, 1992 (FWP) · Schlag, Irie, & Schmidhuber, 2021 · Yang et al., 2024/2025 (DeltaNet, GDN) · Siems et al., 2025 (DeltaProduct)",
       "period": 1,
       "write": 3,
       "read": 0,
@@ -663,7 +779,16 @@
         "W3 (Non-Commutative): Rank-1 transition A(x_t) = I − β_t k_t k_tᵀ does not commute across tokens, yet remains affine in S_{t-1} for exact associative scan / compact WY.",
         "R0 (Linear): Reads directly via matrix-vector contraction S_t q_t."
       ],
-      "isotopes": ["LMS Delta Rule (1960)", "DeltaNet (2024)", "Gated DeltaNet", "Gated DeltaProduct (r=3)", "RWKV-7", "1D Q-Cayley / 2D Householder (QHN)", "TTT-Linear (no norm)", "Householder / Cayley LTV"],
+      "isotopes": [
+        "LMS Delta Rule (1960)",
+        "DeltaNet (2024)",
+        "Gated DeltaNet",
+        "Gated DeltaProduct (r=3)",
+        "RWKV-7",
+        "1D Q-Cayley / 2D Householder (QHN)",
+        "TTT-Linear (no norm)",
+        "Householder / Cayley LTV"
+      ],
       "caveat": "When β_t = 1/‖k_t‖², A(x_t) is an exact orthogonal projection (erasure); when β_t = 2/‖k_t‖², it is an exact Householder reflection (d-block norm-preserving). Adding inner LayerNorm or nonlinear inner loss crosses into W4.",
       "status": "indexed"
     },
@@ -672,7 +797,7 @@
       "symbol": "QFA",
       "name": "Quantum Finite Automaton",
       "mechanism": "Unitary State + Born-Rule Readout",
-      "origin": "Kondacs & Watrous, 1997 · Moore & Crutchfield, 2000 (QFA)",
+      "origin": "Moore & Crutchfield, 1997/2000 (MO-QFA) · Kondacs & Watrous, 1997 (FOCS, MM-QFA)",
       "period": 1,
       "write": 3,
       "read": 1,
@@ -687,7 +812,11 @@
         "W3 (Non-Commutative): Unitary matrices U(x_t) are linear yet non-commuting (d-block group action).",
         "R1 (Normalized / Soft): Born-rule squared amplitude automatically forms a smooth probability simplex summing to 1."
       ],
-      "isotopes": ["Measure-Once QFA (2000)", "Orthogonal Born-Rule RNN", "SU(d) / SO(d) Probability State"],
+      "isotopes": [
+        "Measure-Once QFA (2000)",
+        "Orthogonal Born-Rule RNN",
+        "SU(d) / SO(d) Probability State"
+      ],
       "caveat": "Norm-preserving unitary transitions eliminate exponential blow-up and support exact associative prefix composition, while quadratic Born-rule readout yields normalized probabilities with zero exp().",
       "status": "indexed"
     },
@@ -696,7 +825,7 @@
       "symbol": "WFA",
       "name": "Weighted / Group Automaton (Argmax)",
       "mechanism": "Non-Abelian Linear Automaton + Discrete Read",
-      "origin": "Schützenberger, 1961 (Weighted Finite Automata) · Permutation Automata",
+      "origin": "Schützenberger, 1961 (\"On the definition of a family of automata\", Information and Control)",
       "period": 1,
       "write": 3,
       "read": 2,
@@ -711,7 +840,11 @@
         "W3 (Non-Commutative): Non-abelian linear transition matrices compose associatively in O(log n) parallel depth.",
         "R2 (Discrete / Lookup): Outputs an exact discrete state index or symbol class."
       ],
-      "isotopes": ["Schützenberger WFA (1961)", "Linear Permutation Automaton (S_5)", "Non-Abelian Group Word Decoder"],
+      "isotopes": [
+        "Schützenberger WFA (1961)",
+        "Linear Permutation Automaton (S_5)",
+        "Non-Abelian Group Word Decoder"
+      ],
       "caveat": "Minimal algebraic primitive capable of exact parallel O(log n)-depth recognition of non-solvable group word problems.",
       "status": "indexed"
     },
@@ -720,7 +853,7 @@
       "symbol": "dWnr",
       "name": "Non-Abelian Affine + Nonlinear Read",
       "mechanism": "Delta / Orthogonal State + MLP Head",
-      "origin": "Non-abelian generalization of Wiener, 1958 · Fast-Weight + MLP Readout",
+      "origin": "Non-abelian generalization of Wiener, 1958 (affine LTV state + MLP readout)",
       "period": 1,
       "write": 3,
       "read": 3,
@@ -735,7 +868,10 @@
         "W3 (Non-Commutative): Affine non-abelian update stays exact under associative scan / compact WY.",
         "R3 (Nonlinear / Multi-Step): Applies a nonlinear MLP or iterative head outside the recurrent loop."
       ],
-      "isotopes": ["DeltaNet + MLP Head", "Orthogonal Fast-Weight + Nonlinear Read"],
+      "isotopes": [
+        "DeltaNet + MLP Head",
+        "Orthogonal Fast-Weight + Nonlinear Read"
+      ],
       "caveat": "Completes the entire P1 (O(1)) row 20-for-20! Keeps nonlinearity strictly at readout so temporal updates remain associative.",
       "status": "indexed"
     },
@@ -744,7 +880,7 @@
       "symbol": "nRNN",
       "name": "Nonlinear Recurrence",
       "mechanism": "Simple Recurrent Network (Elman)",
-      "origin": "Elman, 1990 · \"Finding Structure in Time\" (precursor: Jordan, 1986)",
+      "origin": "Elman, 1990 (\"Finding Structure in Time\") · Precursor: Jordan, 1986",
       "period": 1,
       "write": 4,
       "read": 0,
@@ -759,7 +895,11 @@
         "W4 (General Nonlinear): Nonlinearity σ inside the recurrence loop prevents exact associative parallel scan.",
         "R0 (Linear): Projects directly out of the Markov state via a linear matrix multiply."
       ],
-      "isotopes": ["Elman RNN (1990)", "GRU (2014)", "LSTM (1997)"],
+      "isotopes": [
+        "Elman RNN (1990)",
+        "GRU (2014)",
+        "LSTM (1997)"
+      ],
       "caveat": "Dropping σ moves a Linear RNN left across the Parallel-Scan Boundary to LTI (P1·W1·R0). In LSTM, because h_{t-1} feeds back into the next step's gates, the true Markov state is s_t = (c_t, h_t), keeping it in P1·W4·R0.",
       "status": "indexed"
     },
@@ -768,7 +908,7 @@
       "symbol": "LRU",
       "name": "Bounded Set-Associative Cache",
       "mechanism": "Exact-Tag Cache with LRU Eviction",
-      "origin": "Wilkes, 1965 (Cache) · Sleator & Tarjan, 1985 (LRU) · Neural: QHN H100, 2026",
+      "origin": "Wilkes, 1965 (\"Slave Memories\") · Sleator & Tarjan, 1985 (\"Amortized Efficiency of List Update and Paging Rules\") · QHN H100, 2026",
       "period": 1,
       "write": 4,
       "read": 2,
@@ -783,7 +923,11 @@
         "W4 (General Nonlinear): LRU recency tracking and eviction depend on prior cache state (non-affine, sequential).",
         "R2 (Discrete / Lookup): Performs exact discrete tag lookup over cached slots."
       ],
-      "isotopes": ["Hardware Set-Associative Cache (1965)", "LRU Paging (1985)", "Dynamic Episodic Engram (QHN H100, 2026)"],
+      "isotopes": [
+        "Hardware Set-Associative Cache (1965)",
+        "LRU Paging (1985)",
+        "Dynamic Episodic Engram (QHN H100, 2026)"
+      ],
       "caveat": "Bounded O(1) counterpart directly above SAM (P4·W4·R2) across the Lossless Recall Boundary. Delivers exact verbatim recall for cached cues without growing memory, while remaining subject to capacity eviction on arbitrary sequences.",
       "status": "indexed"
     },
@@ -792,7 +936,7 @@
       "symbol": "H2O",
       "name": "Score-Evicted Softmax Cache",
       "mechanism": "Heavy-Hitter / Importance-Based Eviction",
-      "origin": "Zhang et al., 2023 (H2O — Heavy-Hitter Oracle) · SnapKV (2024)",
+      "origin": "Zhang et al., 2023 (NeurIPS, H2O) · Li et al., 2024 (SnapKV)",
       "period": 1,
       "write": 4,
       "read": 1,
@@ -807,7 +951,12 @@
         "W4 (General Nonlinear): Evicting by accumulated past scores depends on internal state history (non-associative).",
         "R1 (Normalized / Soft): Reads retained entries via standard softmax attention."
       ],
-      "isotopes": ["H2O (2023)", "SnapKV (2024)", "Scissorhands (2023)", "LFU-Softmax Cache"],
+      "isotopes": [
+        "H2O (2023)",
+        "SnapKV (2024)",
+        "Scissorhands (2023)",
+        "LFU-Softmax Cache"
+      ],
       "caveat": "Unlike FIFO Sliding Window (SwA at P1·W0·R1), score-based eviction depends on prior state — shifting it across the Parallel-Scan Boundary to W4.",
       "status": "indexed"
     },
@@ -816,7 +965,7 @@
       "symbol": "TTT",
       "name": "Test-Time-Trained MLP",
       "mechanism": "Inner-Optimization Nonlinear Fast Weights",
-      "origin": "Schmidhuber, 1992 (Nonlinear FWP) · Sun et al., 2024 (TTT-MLP) · Titans (2024)",
+      "origin": "Schmidhuber, 1992 (Nonlinear FWP) · Sun et al., 2024 (ICML, TTT) · Behrouz, Zhong, & Mirrokni, 2024 (Titans)",
       "period": 1,
       "write": 4,
       "read": 3,
@@ -831,7 +980,11 @@
         "W4 (General Nonlinear): Gradient descent through a nonlinear network is non-affine and non-associative.",
         "R3 (Nonlinear / Multi-Step): Reading executes a nonlinear MLP forward pass f_{W_t}(q_t)."
       ],
-      "isotopes": ["Nonlinear FWP (1992)", "TTT-MLP (2024)", "Titans Neural Memory (2024)"],
+      "isotopes": [
+        "Nonlinear FWP (1992)",
+        "TTT-MLP (2024)",
+        "Titans Neural Memory (2024)"
+      ],
       "caveat": "Dropping the inner nonlinearity and LayerNorm collapses TTT-Linear back left to Dlt (P1·W3·R0).",
       "status": "indexed"
     },
@@ -840,7 +993,7 @@
       "symbol": "Dyd",
       "name": "Power-of-Two Snapshot Buffer",
       "mechanism": "Online O(log n) Absolute Checkpoints",
-      "origin": "Geometric checkpointing / sparse-prefix sampling (online O(log n) W0)",
+      "origin": "Geometric epoch checkpointing (online O(log n) W0; contrast: Datar et al., 2002)",
       "period": 2,
       "write": 0,
       "read": 0,
@@ -855,7 +1008,10 @@
         "W0 (No Mixing): Write-once positional rule with zero value blending.",
         "R0 (Linear): Combines retained checkpoints via a linear weighted sum."
       ],
-      "isotopes": ["Power-of-Two Snapshot Ring", "Geometric Epoch Checkpoints"],
+      "isotopes": [
+        "Power-of-Two Snapshot Ring",
+        "Geometric Epoch Checkpoints"
+      ],
       "caveat": "Audit correction: exact sliding lags {t − 2^k} cannot be maintained online in o(n) space (they require remembering intermediate values you dropped). True recency-weighted O(log n) summaries use block-carry merging (W1/W4).",
       "status": "indexed"
     },
@@ -864,7 +1020,7 @@
       "symbol": "LogA",
       "name": "Power-of-Two Softmax Cache",
       "mechanism": "Online O(log n) Checkpoint Softmax",
-      "origin": "Geometric checkpoint KV cache (strictly online O(log n) W0·R1)",
+      "origin": "Geometric checkpoint KV cache (contrast: Li et al., 2019 LogSparse, O(n) total KV)",
       "period": 2,
       "write": 0,
       "read": 1,
@@ -879,7 +1035,10 @@
         "W0 (No Mixing): Write-once positional retention with no value-dependent eviction.",
         "R1 (Normalized / Soft): Smooth softmax competition over retained checkpoints."
       ],
-      "isotopes": ["Geometric Checkpoint KV", "Online O(log n) Anchor Cache"],
+      "isotopes": [
+        "Geometric Checkpoint KV",
+        "Online O(log n) Anchor Cache"
+      ],
       "caveat": "Audit correction: exact sliding lags {t − 2^k} require Ω(n) online storage; classic LogSparse Transformer keeps O(n) total KV and only sparsifies reads. Fixed absolute checkpoints keep persistent state strictly O(log n).",
       "status": "indexed"
     },
@@ -888,7 +1047,7 @@
       "symbol": "Cnt",
       "name": "Exact Binary Counter",
       "mechanism": "Unbounded Positional Counter",
-      "origin": "Automata / Computability Theory (Counter Machine, Minsky 1961)",
+      "origin": "Minsky, 1961 (\"Recursive Unsolvability of Post's Problem of Tag\", Annals of Math.)",
       "period": 2,
       "write": 1,
       "read": 0,
@@ -903,7 +1062,11 @@
         "W1 (Fixed Rule): Constant additive increment independent of input values.",
         "R0 (Linear): Reads the counter value directly."
       ],
-      "isotopes": ["Unary→Binary Counter", "RoPE Position Index Register", "Token-Length Tracker"],
+      "isotopes": [
+        "Unary→Binary Counter",
+        "RoPE Position Index Register",
+        "Token-Length Tracker"
+      ],
       "caveat": "The minimal mechanism separating O(1) fixed-bit state (P1) from O(log n) unbounded position tracking (P2). Adding signed +1/−1 input increments yields a 1-counter Dyck-1 recognizer.",
       "status": "indexed"
     },
@@ -912,7 +1075,7 @@
       "symbol": "CMS",
       "name": "Count-Min Sketch",
       "mechanism": "Fixed-Width Frequency Sketch (O(log n) Bits)",
-      "origin": "Cormode & Muthukrishnan, 2005 (Count-Min Sketch)",
+      "origin": "Cormode & Muthukrishnan, 2004 (LATIN) / 2005 (J. Algorithms, Count-Min Sketch)",
       "period": 2,
       "write": 1,
       "read": 2,
@@ -927,7 +1090,10 @@
         "W1 (Fixed Rule): Purely additive linear updates independent of existing cell values.",
         "R2 (Discrete / Lookup): Hash addressing followed by discrete min over the d rows."
       ],
-      "isotopes": ["Count-Min Sketch (2005)", "Count Sketch (2002, median read)"],
+      "isotopes": [
+        "Count-Min Sketch (2005)",
+        "Count Sketch (2002, median read)"
+      ],
       "caveat": "Audit correction: moved here from P1·W1·R2 (WTA) because exact unbounded integer counters up to n strictly take O(log n) bits, not O(1) bits.",
       "status": "indexed"
     },
@@ -936,7 +1102,7 @@
       "symbol": "BSM",
       "name": "Bentley–Saxe Block Merge",
       "mechanism": "Binary-Carry Dyadic Summary + Softmax",
-      "origin": "Bentley & Saxe, 1980 (Decomposable Searching Problems)",
+      "origin": "Bentley & Saxe, 1980 (\"Decomposable Searching Problems\", J. Algorithms)",
       "period": 2,
       "write": 1,
       "read": 1,
@@ -951,7 +1117,10 @@
         "W1 (Fixed Rule): Position-triggered binary-carry additive merge (independent of values).",
         "R1 (Normalized / Soft): Smooth softmax attention across the O(log n) merged blocks."
       ],
-      "isotopes": ["Bentley–Saxe Dynamization (1980)", "Binary-Carry KV Compression"],
+      "isotopes": [
+        "Bentley–Saxe Dynamization (1980)",
+        "Binary-Carry KV Compression"
+      ],
       "caveat": "Unlike write-once LogA checkpoints (W0), binary-carry merging integrates every single past token into at least one block.",
       "status": "indexed"
     },
@@ -960,7 +1129,7 @@
       "symbol": "HLL",
       "name": "HyperLogLog Sketch",
       "mechanism": "Sub-Logarithmic Cardinality Sketch",
-      "origin": "Flajolet & Martin, 1985 · Flajolet et al., 2007 (HyperLogLog)",
+      "origin": "Flajolet & Martin, 1985 (JCSS) · Flajolet, Fusy, Gandouet, & Meunier, 2007 (AoFA, HyperLogLog)",
       "period": 2,
       "write": 4,
       "read": 1,
@@ -975,7 +1144,11 @@
         "W4 (General Nonlinear): Update applies a state-dependent max against existing register contents.",
         "R1 (Normalized / Soft): Estimates cardinality via a smooth harmonic-mean ratio."
       ],
-      "isotopes": ["Morris Counter (1978, see Mor)", "Flajolet–Martin (1985)", "HyperLogLog (2007)"],
+      "isotopes": [
+        "Morris Counter (1978, see Mor)",
+        "Flajolet–Martin (1985)",
+        "HyperLogLog (2007)"
+      ],
       "caveat": "Classic proof that massive streaming statistics (like distinct-token count up to 2⁶⁴) need only kilobytes of memory — strictly lossy/approximate.",
       "status": "indexed"
     },
@@ -984,7 +1157,7 @@
       "symbol": "Rsv",
       "name": "Reservoir Sampling (log n)",
       "mechanism": "Uniform Streaming Sample (k = log n)",
-      "origin": "Vitter, 1985 (Random Sampling with a Reservoir)",
+      "origin": "Fan, Muller, & Rezucha, 1962 (JASA) · Vitter, 1985 (ACM TOMS, Algorithm R)",
       "period": 2,
       "write": 4,
       "read": 2,
@@ -999,7 +1172,10 @@
         "W4 (General Nonlinear): Randomized index replacement depends on step/state budget.",
         "R2 (Discrete / Lookup): Discrete retrieval over retained sample slots."
       ],
-      "isotopes": ["Algorithm R (Vitter, 1985)", "Weighted Reservoir (Chao 1982)"],
+      "isotopes": [
+        "Algorithm R (Vitter, 1985)",
+        "Weighted Reservoir (Chao 1982)"
+      ],
       "caveat": "Guarantees exact uniform marginal distribution over history in logarithmic memory (for fixed k it sits in P1; for √n in P3).",
       "status": "indexed"
     },
@@ -1008,7 +1184,7 @@
       "symbol": "Mor",
       "name": "Morris Approximate Counter",
       "mechanism": "O(log log n)-Bit Probabilistic Counter",
-      "origin": "Morris, 1978 (Counting Large Numbers of Events in Small Registers)",
+      "origin": "Morris, 1978 (\"Counting Large Numbers of Events in Small Registers\", CACM)",
       "period": 2,
       "write": 4,
       "read": 3,
@@ -1023,7 +1199,10 @@
         "W4 (General Nonlinear): State-dependent transition probability 2^{-c}.",
         "R3 (Nonlinear / Multi-Step): Exponential readout map 2^c − 1."
       ],
-      "isotopes": ["Morris Counter (1978)", "Morris+ Averaged Counter"],
+      "isotopes": [
+        "Morris Counter (1978)",
+        "Morris+ Averaged Counter"
+      ],
       "caveat": "Often cited as the oldest streaming algorithm in computer science — proves approximate counting breaks the Θ(log n) exact-counter barrier.",
       "status": "indexed"
     },
@@ -1032,7 +1211,7 @@
       "symbol": "Blk",
       "name": "Strided Block Buffer (√n)",
       "mechanism": "Sublinear Summary Store",
-      "origin": "Classical multi-scale sampling / √n checkpointing (Ben-Amram / space-time tradeoffs)",
+      "origin": "Classical √n space-time sampling / checkpointing (cf. Munro & Paterson, 1980)",
       "period": 3,
       "write": 0,
       "read": 0,
@@ -1047,7 +1226,10 @@
         "W0 (No Mixing): Position-scheduled block sampling / storage.",
         "R0 (Linear): Linear weighted combination over stored summaries."
       ],
-      "isotopes": ["√n Checkpointing Buffer", "Block-Mean Summary Bank"],
+      "isotopes": [
+        "√n Checkpointing Buffer",
+        "Block-Mean Summary Bank"
+      ],
       "caveat": "Represents the sublinear polynomial regime (n^α, 0 < α < 1) bridging logarithmic summaries (P2) and full linear storage (P4).",
       "status": "indexed"
     },
@@ -1056,7 +1238,7 @@
       "symbol": "Lmk",
       "name": "Sublinear Landmark Softmax",
       "mechanism": "√n-Anchor Softmax Attention",
-      "origin": "Block-anchor abstraction (e.g., Landmark Attention, Mohtashami & Jaggi 2023)",
+      "origin": "Mohtashami & Jaggi, 2023 (NeurIPS, Landmark Attention, √n-chunk scaling policy)",
       "period": 3,
       "write": 0,
       "read": 1,
@@ -1071,7 +1253,10 @@
         "W0 (No Mixing): Landmarks are appended per chunk without rewriting earlier anchors.",
         "R1 (Normalized / Soft): Standard softmax readout over retained landmarks."
       ],
-      "isotopes": ["√n Landmark Attention", "Adaptive Sublinear Summary KV"],
+      "isotopes": [
+        "√n Landmark Attention",
+        "Adaptive Sublinear Summary KV"
+      ],
       "caveat": "If chunk size stays constant (e.g., 1 landmark per 64 tokens), memory scales linearly as n/64 = O(n) (P4). Only growing chunk size (e.g., √n) enters P3.",
       "status": "indexed"
     },
@@ -1080,7 +1265,7 @@
       "symbol": "MG",
       "name": "Misra–Gries Frequent Items",
       "mechanism": "Sublinear Heavy-Hitter Counter Map",
-      "origin": "Misra & Gries, 1982 (Finding Repeated Elements)",
+      "origin": "Misra & Gries, 1982 (\"Finding Repeated Elements\", Sci. Comput. Prog.) · Precursor: Boyer & Moore, 1981 (MJRTY)",
       "period": 3,
       "write": 4,
       "read": 2,
@@ -1095,7 +1280,10 @@
         "W4 (General Nonlinear): Decrement-and-evict depends on full current counter state.",
         "R2 (Discrete / Lookup): Exact discrete key lookup returning estimated frequency."
       ],
-      "isotopes": ["Misra–Gries (1982)", "Space-Saving Sketch (2005)"],
+      "isotopes": [
+        "Misra–Gries (1982)",
+        "Space-Saving Sketch (2005)"
+      ],
       "caveat": "Demonstrates how state-dependent eviction in sublinear memory guarantees exact recall of high-frequency items while discarding rare singletons.",
       "status": "indexed"
     },
@@ -1104,7 +1292,7 @@
       "symbol": "FD",
       "name": "Frequent Directions Sketch",
       "mechanism": "Deterministic √n Covariance Matrix Sketch",
-      "origin": "Liberty, 2013 (Simple and Deterministic Matrix Sketching)",
+      "origin": "Liberty, 2013 (KDD, \"Simple and Deterministic Matrix Sketching\")",
       "period": 3,
       "write": 4,
       "read": 0,
@@ -1119,7 +1307,10 @@
         "W4 (General Nonlinear): Periodic SVD shrinkage depends nonlinearly on current sketch matrix.",
         "R0 (Linear): Outputs linear covariance projection (BᵀB) q_t."
       ],
-      "isotopes": ["Frequent Directions (2013)", "Robust Frequent Directions"],
+      "isotopes": [
+        "Frequent Directions (2013)",
+        "Robust Frequent Directions"
+      ],
       "caveat": "Exact deterministic matrix analog of Misra–Gries (MG at P3·W4·R2).",
       "status": "indexed"
     },
@@ -1128,7 +1319,7 @@
       "symbol": "sH2O",
       "name": "Sublinear Score-Evicted KV",
       "mechanism": "√n-Budget Importance-Evicted Softmax",
-      "origin": "Sublinear scaling policy B(n) = √n of H2O (Zhang et al., 2023)",
+      "origin": "Sublinear B(n) = √n policy of Zhang et al., 2023 (NeurIPS, H2O)",
       "period": 3,
       "write": 4,
       "read": 1,
@@ -1143,7 +1334,10 @@
         "W4 (General Nonlinear): State-dependent score eviction (non-associative).",
         "R1 (Normalized / Soft): Standard softmax readout over retained entries."
       ],
-      "isotopes": ["√n-Budget H2O", "√n-Budget SnapKV"],
+      "isotopes": [
+        "√n-Budget H2O",
+        "√n-Budget SnapKV"
+      ],
       "caveat": "Illustrates how tunable-budget eviction spans P1 (fixed B), P2 (log n), P3 (√n), and P4 (ρn).",
       "status": "indexed"
     },
@@ -1152,7 +1346,7 @@
       "symbol": "gCnv",
       "name": "Global Convolution (Long FIR)",
       "mechanism": "Unbounded-Horizon Linear Filter",
-      "origin": "Fourier / DSP · Neural: CKConv (Romero et al., 2021) · Hyena (Poli et al., 2023)",
+      "origin": "Classical Fourier / DSP · Romero et al., 2021 (CKConv) · Poli et al., 2023 (Hyena)",
       "period": 4,
       "write": 0,
       "read": 0,
@@ -1167,7 +1361,11 @@
         "W0 (No Mixing): Appends raw tokens verbatim with no blending at write time.",
         "R0 (Linear): Pure linear convolution readout (exact dual of masked Toeplitz matmul)."
       ],
-      "isotopes": ["CKConv (2021)", "Hyena Implicit Conv (2023)", "FFT Long Convolution"],
+      "isotopes": [
+        "CKConv (2021)",
+        "Hyena Implicit Conv (2023)",
+        "FFT Long Convolution"
+      ],
       "caveat": "The unbounded P4 sibling of FIR (P1·W0·R0). Notice FFT drops prefill compute to O(n log n) while persistent memory stays O(n).",
       "status": "indexed"
     },
@@ -1176,7 +1374,7 @@
       "symbol": "Sft",
       "name": "Full Softmax Attention",
       "mechanism": "Scaled Dot-Product Attention",
-      "origin": "Bahdanau et al., 2014 · Scaled MHA: Vaswani et al., 2017",
+      "origin": "Bahdanau, Cho, & Bengio, 2014/ICLR 2015 · Luong, Pham, & Manning, 2015 (dot) · Vaswani et al., 2017 (scaled MHA)",
       "period": 4,
       "write": 0,
       "read": 1,
@@ -1191,7 +1389,13 @@
         "W0 (No Mixing): Appends tokens verbatim at write time; no earlier entry is blended or overwritten.",
         "R1 (Normalized / Soft): Smooth softmax weights turn similarity scores into percentages summing to 100%."
       ],
-      "isotopes": ["MHA (2017)", "MQA", "GQA", "MLA", "HCA (V4, m'=128)"],
+      "isotopes": [
+        "MHA (2017)",
+        "MQA",
+        "GQA",
+        "MLA",
+        "HCA (V4, m'=128)"
+      ],
       "caveat": "The famous O(n²) score matrix is temporary compute/activation (avoided in materialization by FlashAttention); persistent KV state is O(n), placing this element in P4. Complete models like the OG Transformer are molecules built on top of this element.",
       "status": "indexed"
     },
@@ -1200,7 +1404,7 @@
       "symbol": "TopK",
       "name": "Top-k Sparse Retrieval",
       "mechanism": "Dynamic Hard / Indexed Selection",
-      "origin": "Weston et al., 2014 (MemNN) · Khandelwal et al., 2019 (kNN-LM) · Roy et al., 2021",
+      "origin": "Weston, Chopra, & Bordes, 2014/2015 (MemNN) · Khandelwal et al., 2019/2020 (kNN-LM) · Roy et al., 2021 (Routing TF)",
       "period": 4,
       "write": 0,
       "read": 2,
@@ -1215,7 +1419,15 @@
         "W0 (No Mixing): Appends entries without rewriting or blending earlier stored items.",
         "R2 (Discrete / Lookup): Hard Top-k selection chooses a discrete subset of entries before aggregation."
       ],
-      "isotopes": ["MemNN (2014)", "kNN-LM (2019)", "Routing / LSH Attn", "Memorizing TF (2022)", "NSA / DSA / CSA (2025–26)", "QSA (Qwen4, 2026)", "Sparse MQA (Mistral 5, 2026)"],
+      "isotopes": [
+        "MemNN (2014)",
+        "kNN-LM (2019)",
+        "Routing / LSH Attn",
+        "Memorizing TF (2022)",
+        "NSA / DSA / CSA (2025–26)",
+        "QSA (Qwen4, 2026)",
+        "Sparse MQA (Mistral 5, 2026)"
+      ],
       "caveat": "Active read footprint drops to O(K) even though persistent storage remains O(n) (P4). Adding a persistent multi-level index (e.g., HNSW) can lift total storage to P5·W0·R2.",
       "status": "indexed"
     },
@@ -1224,7 +1436,7 @@
       "symbol": "Pfx",
       "name": "Exact Prefix-Sum Array",
       "mechanism": "Stored Cumulative Scan History",
-      "origin": "Iverson, 1962 (APL scan) · Blelloch, 1990 (Prefix Sums)",
+      "origin": "Iverson, 1962 (APL scan) · Blelloch, 1990 (\"Prefix Sums and Their Applications\")",
       "period": 4,
       "write": 1,
       "read": 0,
@@ -1239,7 +1451,10 @@
         "W1 (Fixed Rule): Constant additive recurrence s_t = s_{t-1} + x_t.",
         "R0 (Linear): Linear range difference readout."
       ],
-      "isotopes": ["Integral Image / Summed-Area Table", "Parallel Scan History (1990)"],
+      "isotopes": [
+        "Integral Image / Summed-Area Table",
+        "Parallel Scan History (1990)"
+      ],
       "caveat": "Because addition is invertible, persisting the linear running-sum array preserves all past information in O(n) space.",
       "status": "indexed"
     },
@@ -1248,7 +1463,7 @@
       "symbol": "Tape",
       "name": "Mutable Tape / Stack (TM / PDA)",
       "mechanism": "Read/Write Linear Memory with Moving Head",
-      "origin": "Turing, 1936 (Turing Machine) · Chomsky, 1962 (Pushdown Automaton)",
+      "origin": "Turing, 1936 (Turing Machine) · Oettinger, 1961 (\"Automatic Syntactic Analysis and the Pushdown Store\") · Chomsky, 1962",
       "period": 4,
       "write": 4,
       "read": 0,
@@ -1263,7 +1478,11 @@
         "W4 (General Nonlinear): State-dependent head movement and symbol overwrite.",
         "R0 (Linear): Reads the symbol directly at the head position."
       ],
-      "isotopes": ["Turing Machine Tape (1936)", "Pushdown Stack (PDA, 1962)", "Linear Bounded Automaton"],
+      "isotopes": [
+        "Turing Machine Tape (1936)",
+        "Pushdown Stack (PDA, 1962)",
+        "Linear Bounded Automaton"
+      ],
       "caveat": "Foundational universal memory model in theoretical computer science; an unbounded tape allows unrestricted Turing computation.",
       "status": "indexed"
     },
@@ -1272,7 +1491,7 @@
       "symbol": "NTM",
       "name": "Neural Turing Machine / DNC",
       "mechanism": "Differentiable Growing Erase-Write Memory",
-      "origin": "Graves et al., 2014 (NTM) · Graves et al., 2016 (DNC)",
+      "origin": "Graves, Wayne, & Danihelka, 2014 (NTM) · Graves et al., 2016 (Nature, DNC)",
       "period": 4,
       "write": 4,
       "read": 1,
@@ -1287,7 +1506,11 @@
         "W4 (General Nonlinear): Erase/write attention weights w_t depend on current memory contents M_{t-1}.",
         "R1 (Normalized / Soft): Smooth content-based softmax addressing read."
       ],
-      "isotopes": ["NTM (2014)", "DNC (2016)", "Differentiable Stack / Tape"],
+      "isotopes": [
+        "NTM (2014)",
+        "DNC (2016)",
+        "Differentiable Stack / Tape"
+      ],
       "caveat": "Unifies soft neural attention (R1) with mutable read-write memory (W4). With a fixed constant slot count M = O(1), it moves up to P1·W4·R1.",
       "status": "indexed"
     },
@@ -1296,7 +1519,7 @@
       "symbol": "SAM",
       "name": "Online Suffix Automaton",
       "mechanism": "Exact Substring Automaton (DAWG)",
-      "origin": "Blumer et al., 1985 (DAWG / SAM) · Neural hybrid: RWKV-8 ROSA, 2025–26",
+      "origin": "Blumer et al., 1985 (\"The smallest automaton recognizing the subwords of a text\", TCS) · RWKV-8 ROSA, Oct 2025",
       "period": 4,
       "write": 4,
       "read": 2,
@@ -1311,7 +1534,11 @@
         "W4 (General Nonlinear): Online node cloning and suffix-link mutation depend on existing graph topology (non-affine, sequential).",
         "R2 (Discrete / Lookup): Performs exact discrete symbolic match lookup over past sequences."
       ],
-      "isotopes": ["Blumer DAWG / SAM (1985)", "Ukkonen Suffix Tree", "ROSA / ROSA-4bit (RWKV-8, 2025–26)"],
+      "isotopes": [
+        "Blumer DAWG / SAM (1985)",
+        "Ukkonen Suffix Tree",
+        "ROSA / ROSA-4bit (RWKV-8, 2025–26)"
+      ],
       "caveat": "First indexed primitive in P4·W4! Delivers exact zero-approximation discrete recall in linear amortized time, trading floating-point parallel scan for graph-mutating symbolic memory.",
       "status": "indexed"
     },
@@ -1320,7 +1547,7 @@
       "symbol": "Hop",
       "name": "Modern Hopfield (Multi-Step)",
       "mechanism": "Iterative Associative Energy Readout",
-      "origin": "Hopfield, 1982 · Ramsauer et al., 2020 (Continuous Modern Hopfield)",
+      "origin": "Hopfield, 1982 (PNAS) · Ramsauer et al., 2020/ICLR 2021 (\"Hopfield Networks is All You Need\")",
       "period": 4,
       "write": 0,
       "read": 3,
@@ -1335,7 +1562,11 @@
         "W0 (No Mixing): Appends memories without altering earlier entries.",
         "R3 (Nonlinear / Multi-Step): Iterates T steps of fixed-point energy minimization at read time."
       ],
-      "isotopes": ["Continuous Hopfield (2020)", "Iterative Energy Memory", "Dense Associative Memory"],
+      "isotopes": [
+        "Continuous Hopfield (2020)",
+        "Iterative Energy Memory",
+        "Dense Associative Memory"
+      ],
       "caveat": "For T = 1 single-step update, Modern Hopfield collapses identically to Full Softmax Attention (Sft at P4·W0·R1).",
       "status": "indexed"
     },
@@ -1344,7 +1575,7 @@
       "symbol": "Idx",
       "name": "Static-Layout Multi-Level Index",
       "mechanism": "Append-Only O(n log n)-Bit Lookup Store",
-      "origin": "Immutable Radix / Bucketed Prefix Tables · Static Skip/Tree Layouts",
+      "origin": "Immutable radix/trie/block prefix index · Pugh, 1990 (Skip Lists, static snapshot)",
       "period": 5,
       "write": 0,
       "read": 2,
@@ -1359,7 +1590,11 @@
         "W0 (No Mixing): Strictly append-only; never rotates nodes or alters earlier entries.",
         "R2 (Discrete / Lookup): Logarithmic discrete search returning matching entries."
       ],
-      "isotopes": ["Append-Only Radix / Trie", "Sorted Static Block Index", "Frozen RAG / HNSW Snapshot"],
+      "isotopes": [
+        "Append-Only Radix / Trie",
+        "Sorted Static Block Index",
+        "Frozen RAG / HNSW Snapshot"
+      ],
       "caveat": "Audit correction: dynamically rebalanced trees (AVL/RB/Splay) and online HNSW mutate links based on prior state — those sit right in P5·W4·R2 (BST).",
       "status": "indexed"
     },
@@ -1368,7 +1603,7 @@
       "symbol": "Seg",
       "name": "Segment / Merge-Sort Tree",
       "mechanism": "Multi-Resolution Additive Tree (O(n log n) Bits)",
-      "origin": "Bentley, 1977 (Segment Tree) · Fenwick, 1994 (BIT) · Grossi et al., 2003 (Wavelet)",
+      "origin": "Bentley, 1977 (CMU report, Segment Tree) · Fenwick, 1994 (BIT) · Grossi, Gupta, & Vitter, 2003 (SODA, Wavelet Tree)",
       "period": 5,
       "write": 1,
       "read": 0,
@@ -1383,7 +1618,12 @@
         "W1 (Fixed Rule): Fixed binary tree topology with associative additive merge.",
         "R0 (Linear): Returns an exact linear sum over the covering interval nodes."
       ],
-      "isotopes": ["Exact-Sum Segment Tree (1977)", "Fenwick / BIT (1994)", "Wavelet Tree (2003)", "Merge-Sort Tree"],
+      "isotopes": [
+        "Exact-Sum Segment Tree (1977)",
+        "Fenwick / BIT (1994)",
+        "Wavelet Tree (2003)",
+        "Merge-Sort Tree"
+      ],
       "caveat": "With fixed b-bit clipped values, O(n) nodes drop to P4 (O(n) bits). Exact unbounded sums or log n full levels place it strictly in P5 (O(n log n) bits).",
       "status": "indexed"
     },
@@ -1392,7 +1632,7 @@
       "symbol": "BST",
       "name": "Self-Balancing Tree / Dynamic HNSW",
       "mechanism": "Mutable O(n log n)-Bit Search Structure",
-      "origin": "Adelson-Velsky & Landis, 1962 (AVL) · Bayer, 1972 (B-Tree) · Malkov, 2018 (HNSW)",
+      "origin": "Adelson-Velsky & Landis, 1962 (AVL) · Bayer & McCreight, 1970/1972 (B-Tree) · Malkov & Yashunin, 2016/2018 (HNSW)",
       "period": 5,
       "write": 4,
       "read": 2,
@@ -1407,7 +1647,12 @@
         "W4 (General Nonlinear): Rotations, splits, and dynamic graph rewiring depend on prior topology (non-affine).",
         "R2 (Discrete / Lookup): Logarithmic discrete traversal returning top-k or exact keys."
       ],
-      "isotopes": ["AVL Tree (1962)", "B-Tree / Red-Black Tree", "Splay Tree", "Dynamic HNSW (2018)"],
+      "isotopes": [
+        "AVL Tree (1962)",
+        "B-Tree / Red-Black Tree",
+        "Splay Tree",
+        "Dynamic HNSW (2018)"
+      ],
       "caveat": "Split out from Idx (P5·W0·R2) during audit because online rebalancing/rewiring mutates internal links based on prior state — making it strictly W4.",
       "status": "indexed"
     },
@@ -1416,7 +1661,7 @@
       "symbol": "Gram",
       "name": "Pairwise Gram / Kernel Matrix",
       "mechanism": "Explicit O(n²) Pairwise Similarity Table",
-      "origin": "Gram, 1883 · Mercer, 1909 · Kernel Methods (Boser et al., 1992)",
+      "origin": "Gram, 1883 · Mercer, 1909 · Boser, Guyon, & Vapnik, 1992 (Kernel SVM)",
       "period": 6,
       "write": 0,
       "read": 0,
@@ -1431,7 +1676,11 @@
         "W0 (No Mixing): Entries are appended as new rows/columns without modifying earlier pairs.",
         "R0 (Linear): Direct linear combination of kernel entries."
       ],
-      "isotopes": ["Gram Matrix (1883)", "SVM Dual Kernel Matrix (1992)", "Explicit Covariance / Distance Table"],
+      "isotopes": [
+        "Gram Matrix (1883)",
+        "SVM Dual Kernel Matrix (1992)",
+        "Explicit Covariance / Distance Table"
+      ],
       "caveat": "Unlike Sft (P4, which recomputes dot products on the fly), a Gram matrix persists all O(n²) pairwise entries in memory.",
       "status": "indexed"
     },
@@ -1440,7 +1689,7 @@
       "symbol": "Rel",
       "name": "Persistent Pairwise-Bias Store",
       "mechanism": "Explicit O(n²) Relation Matrix + Softmax",
-      "origin": "Shaw et al., 2018 (Relative Pos) · Veličković et al., 2018 (Complete-Graph GAT)",
+      "origin": "Shaw, Uszkoreit, & Vaswani, 2018 (Relative Position) · Veličković et al., 2018 (ICLR, GAT)",
       "period": 6,
       "write": 0,
       "read": 1,
@@ -1455,7 +1704,11 @@
         "W0 (No Mixing): Appends pairwise relations verbatim without mutating earlier entries.",
         "R1 (Normalized / Soft): Smooth softmax attention biased by the stored edge table."
       ],
-      "isotopes": ["Complete-Graph GAT (2018)", "Explicit Edge-Biased Attention", "Stored Distance-Matrix Attention"],
+      "isotopes": [
+        "Complete-Graph GAT (2018)",
+        "Explicit Edge-Biased Attention",
+        "Stored Distance-Matrix Attention"
+      ],
       "caveat": "Unlike Evo (P6·W4·R1), the pairwise table E is stored without nonlinear triangular updates.",
       "status": "indexed"
     },
@@ -1464,7 +1717,7 @@
       "symbol": "Qub",
       "name": "n-Qubit Statevector",
       "mechanism": "Exact Exponential Unitary Simulation",
-      "origin": "Feynman, 1982 · Deutsch, 1985 (Quantum Circuit Model)",
+      "origin": "Feynman, 1982 · Deutsch, 1985 (Proc. R. Soc. Lond. A, Quantum Circuit Model)",
       "period": 6,
       "write": 3,
       "read": 1,
@@ -1479,7 +1732,10 @@
         "W3 (Non-Commutative): Unitary gate evolution is linear yet non-abelian (exact norm preservation).",
         "R1 (Normalized / Soft): Born-rule probability normalization summing to 1."
       ],
-      "isotopes": ["Exact Schrödinger Statevector (1985)", "Tensor-Network Limit (full bond dim)"],
+      "isotopes": [
+        "Exact Schrödinger Statevector (1985)",
+        "Tensor-Network Limit (full bond dim)"
+      ],
       "caveat": "Exponential counterpart to QFA (P1·W3·R1) when state dimension doubles with each input token/qubit. Real quantum hardware stores n physical qubits, while classical state grows as 2^n.",
       "status": "indexed"
     },
@@ -1488,7 +1744,7 @@
       "symbol": "Evo",
       "name": "Pairformer / Triangle State",
       "mechanism": "Mutable O(n²) Pairwise Edge Representation",
-      "origin": "Jumper et al., 2021 (AlphaFold 2 Evoformer) · Pairformer",
+      "origin": "Jumper et al., 2021 (Nature, AlphaFold 2 Evoformer) · Abramson et al., 2024 (Nature, AlphaFold 3 Pairformer)",
       "period": 6,
       "write": 4,
       "read": 1,
@@ -1503,7 +1759,11 @@
         "W4 (General Nonlinear): Nonlinear triangular multiplicative & gated updates mutate Z in place.",
         "R1 (Normalized / Soft): Feeds learned pair biases into softmax attention."
       ],
-      "isotopes": ["AlphaFold 2 Evoformer (2021)", "AlphaFold 3 Pairformer (2024)", "Full Graph Edge-State Nets"],
+      "isotopes": [
+        "AlphaFold 2 Evoformer (2021)",
+        "AlphaFold 3 Pairformer (2024)",
+        "Full Graph Edge-State Nets"
+      ],
       "caveat": "Canonical example of true P6 stateful computing — essential for geometry, proteins, and molecules where relationships between pairs are the primary object.",
       "status": "indexed"
     },
@@ -1512,7 +1772,7 @@
       "symbol": "FW",
       "name": "Floyd–Warshall Dynamic APSP",
       "mechanism": "Mutable O(n²) Shortest-Path Matrix",
-      "origin": "Floyd, 1962 · Warshall, 1962 (All-Pairs Shortest Paths / Transitive Closure)",
+      "origin": "Floyd, 1962 (CACM, Alg. 97) · Warshall, 1962 (JACM, Transitive Closure)",
       "period": 6,
       "write": 4,
       "read": 2,
@@ -1527,7 +1787,10 @@
         "W4 (General Nonlinear): Tropical min-plus relaxation depends on existing matrix entries.",
         "R2 (Discrete / Lookup): Direct exact lookup of shortest path or reachability between (i, j)."
       ],
-      "isotopes": ["Floyd–Warshall APSP (1962)", "Warshall Transitive Closure (1962)"],
+      "isotopes": [
+        "Floyd–Warshall APSP (1962)",
+        "Warshall Transitive Closure (1962)"
+      ],
       "caveat": "The classic computer-science twin of Evo (P6·W4·R1): both apply O(n³) triangular updates over a mutable O(n²) matrix, with discrete min-plus (R2) vs. learned soft attention (R1).",
       "status": "indexed"
     }
@@ -1538,7 +1801,9 @@
       "name": "Convolutional Network (CNN)",
       "origin": "LeCun et al., 1989 · WaveNet: van den Oord et al., 2016",
       "formula": "FIR(↔/→) + σ(P0) + Pool + Norm/Res",
-      "coreElementIds": ["fir-filter"],
+      "coreElementIds": [
+        "fir-filter"
+      ],
       "summary": "Stacks Finite Impulse Response (FIR) kernels with stateless pointwise nonlinearities (P0) and spatial/temporal pooling. Dilated CNNs (WaveNet) keep P1·W0·R0 per layer while growing effective receptive field through depth."
     },
     {
@@ -1546,7 +1811,10 @@
       "name": "OG Transformer",
       "origin": "Vaswani et al., 2017 · \"Attention Is All You Need\"",
       "formula": "Sft(↔) + Sft(→) + Sft(⤢) + MLP(ReLU, P0) + SinPE + Post-LN/Res",
-      "coreElementIds": ["full-softmax-attn", "pointwise-mlp"],
+      "coreElementIds": [
+        "full-softmax-attn",
+        "pointwise-mlp"
+      ],
       "summary": "Full encoder-decoder architecture. Pairs Full Softmax Attention (Sft at P4·W0·R1) as bidirectional, causal, and cross-attention with stateless ReLU FFNs (MLP at P0·W0·R3), sinusoidal positional encodings, residuals, and Post-LayerNorm."
     },
     {
@@ -1554,7 +1822,10 @@
       "name": "LLaMA 1",
       "origin": "Touvron et al., Feb 2023 · \"LLaMA: Open and Efficient Foundation Language Models\"",
       "formula": "Sft(→, MHA, RoPE) + MLP(SwiGLU, P0) + Pre-RMSNorm/Res",
-      "coreElementIds": ["full-softmax-attn", "pointwise-mlp"],
+      "coreElementIds": [
+        "full-softmax-attn",
+        "pointwise-mlp"
+      ],
       "summary": "Decoder-only causal Transformer with untied embeddings (32k SentencePiece BPE), no bias terms, Pre-RMSNorm, RoPE, MHA (prior to GQA in LLaMA 2 70B / LLaMA 3), and SwiGLU FFNs. Introduces zero new stateful elements relative to 2017."
     },
     {
@@ -1562,7 +1833,11 @@
       "name": "Codestral Mamba",
       "origin": "Mistral AI, Jul 2024 (7B, 256k context)",
       "formula": "FIR(P1·W0·R0) ∘ gLin(Mamba-2 SSD, P1·W2·R0) + MLP(SwiGLU, P0)",
-      "coreElementIds": ["gated-linear-ltv", "fir-filter", "pointwise-mlp"],
+      "coreElementIds": [
+        "gated-linear-ltv",
+        "fir-filter",
+        "pointwise-mlp"
+      ],
       "summary": "Pure attention-free 7B code model built on Mamba-2 (State-Space Duality). Zero KV cache, constant O(1) state across 256k tokens, pairing short causal convolutions (FIR) with scalar-gated selective matrix scans (gLin)."
     },
     {
@@ -1570,7 +1845,12 @@
       "name": "Qwen3-Next / Qwen 3.5",
       "origin": "Alibaba Qwen, 2025–2026 (e.g., Qwen3.5-397B-A17B)",
       "formula": "3× [FIR(P1) ∘ Dlt(GDN, P1·W3·R0)] + 1× Sft(GQA, gate) + MLP(MoE, P0)",
-      "coreElementIds": ["delta-rule-fwp", "fir-filter", "full-softmax-attn", "pointwise-mlp"],
+      "coreElementIds": [
+        "delta-rule-fwp",
+        "fir-filter",
+        "full-softmax-attn",
+        "pointwise-mlp"
+      ],
       "summary": "3:1 hybrid interleaving 3 Gated DeltaNet layers (non-abelian affine error-correcting O(1) matrix state with short causal conv) with 1 gated global GQA attention layer, paired with ultra-sparse MoE FFNs."
     },
     {
@@ -1578,7 +1858,13 @@
       "name": "Qwen 4",
       "origin": "Alibaba Qwen, Nov–Dec 2026 (Qwen4-Max · Qwen4-35B-A3B)",
       "formula": "3× [FIR ∘ Dlt(GDN)] + 1× TopK(QSA) + Ngr(table) + MLP(MoE, P0) ⊢ CoT",
-      "coreElementIds": ["delta-rule-fwp", "topk-sparse-retrieval", "ngram-lookup", "fir-filter", "pointwise-mlp"],
+      "coreElementIds": [
+        "delta-rule-fwp",
+        "topk-sparse-retrieval",
+        "ngram-lookup",
+        "fir-filter",
+        "pointwise-mlp"
+      ],
       "summary": "Replaces dense global Sft with Qwen Sparse Attention (TopK, micro-blocks of 4), retains the 3:1 Gated DeltaNet hybrid (Dlt + FIR), adds a static bigram/trigram N-gram embedding table (Ngr; ~20B in 35B-A3B, 328B in Max), and runs ultra-sparse MoE FFNs over a 1M context window."
     },
     {
@@ -1586,7 +1872,11 @@
       "name": "Mistral 5 (NemoChonks)",
       "origin": "Mistral AI × NVIDIA, Dec 2026 (Nano 95B/7B · Flash 422B/24B)",
       "formula": "4× Dlt(DeltaProduct, r=3) + 1× TopK(Sparse MQA) + MLP(MoE, P0)",
-      "coreElementIds": ["delta-rule-fwp", "topk-sparse-retrieval", "pointwise-mlp"],
+      "coreElementIds": [
+        "delta-rule-fwp",
+        "topk-sparse-retrieval",
+        "pointwise-mlp"
+      ],
       "summary": "4:1 hybrid (Nano: 32 Gated DeltaProduct blocks + 8 Sparse MQA blocks, 1M context). Applies 3 sequential rank-1 Householder-like delta updates per token inside Dlt, paired with single-KV-head DSA-inspired TopK retrieval (up to 2,048 tokens) and sparse MoE FFNs."
     },
     {
@@ -1594,7 +1884,13 @@
       "name": "RWKV-8 \"Heron\"",
       "origin": "RWKV Foundation, 2025–2026 (with DeepEmbed + ROSA)",
       "formula": "[FIR ∘ Dlt(WKV7)] ‖ SAM(ROSA, P4·W4·R2) + Emb(DeepEmbed) + MLP(ReLU²)",
-      "coreElementIds": ["delta-rule-fwp", "suffix-automaton", "static-lookup", "fir-filter", "pointwise-mlp"],
+      "coreElementIds": [
+        "delta-rule-fwp",
+        "suffix-automaton",
+        "static-lookup",
+        "fir-filter",
+        "pointwise-mlp"
+      ],
       "summary": "Neurosymbolic evolution of the RWKV lineage: pairs the generalized non-abelian delta recurrence (Dlt / WKV7) and 2-tap token-shift (FIR) with mmap-able static unigram FFN tables (Emb / DeepEmbed) and an exact linear-time Online Suffix Automaton (SAM / ROSA)."
     },
     {
@@ -1602,7 +1898,13 @@
       "name": "QHN v0.3.1",
       "origin": "arailiousss, Dec 2026 · Quaternion Householder Network",
       "formula": "[FIR(Q, k=4) ∘ (3× Dlt(1D Q-Cayley) + 1× Dlt(2D Householder))] + MLP(0D Q-GLU) + Ngr(Static) ‖ LRU(H100)",
-      "coreElementIds": ["delta-rule-fwp", "fir-filter", "pointwise-mlp", "ngram-lookup", "lru-assoc-cache"],
+      "coreElementIds": [
+        "delta-rule-fwp",
+        "fir-filter",
+        "pointwise-mlp",
+        "ngram-lookup",
+        "lru-assoc-cache"
+      ],
       "summary": "Strictly O(1)-state, zero-exp(), zero-attention architecture (T1: 3.09B E1B, 8.94 MiB GPU + 4.25 MiB/lane CPU). Uses reversible FP32 SO(4) mHC depth wiring and an untied Born-Cayley k=4 output head; every stateful component remains strictly at P0 or P1."
     }
   ]
