@@ -340,17 +340,17 @@ window.ATLAS_SCHEMA = {
   },
   entries: [
     {
-      id: "og-transformer",
-      symbol: "TF",
-      name: "OG Transformer",
-      mechanism: "Full Softmax Attention (MHA)",
-      origin: 'Vaswani et al., 2017 · "Attention Is All You Need"',
+      id: "full-softmax-attn",
+      symbol: "Sft",
+      name: "Full Softmax Attention",
+      mechanism: "Scaled Dot-Product Attention",
+      origin: "Bahdanau et al., 2014 · Scaled MHA: Vaswani et al., 2017",
       period: 4,
       write: 0,
       read: 1,
       geometry: "f",
       retention: "∞ Append",
-      coupling: "↔ Enc · → Dec",
+      coupling: "↔ Bi · → Causal · ⤢ Cross",
       computeCost: "O(n²) prefill · O(n) decode",
       plainSummary:
         "Saves a key and value note for every token seen so far without blending them. When reading, it compares the current query against every saved token, turns those scores into smooth percentages (softmax), and blends the matching values together.",
@@ -363,8 +363,19 @@ window.ATLAS_SCHEMA = {
       ],
       isotopes: ["MHA (2017)", "MQA", "GQA", "MLA"],
       caveat:
-        "Technically the full Transformer is a molecule (Attention + stateless FFN + sinusoidal PE + LayerNorm). Its stateful token-mixing core lives here. The famous O(n²) matrix is temporary compute/activation — persistent KV state is O(n) (P4).",
+        "The famous O(n²) score matrix is temporary compute/activation (avoided in materialization by FlashAttention); persistent KV state is O(n), placing this element in P4. Complete models like the OG Transformer are molecules built on top of this element.",
       status: "indexed",
+    },
+  ],
+  molecules: [
+    {
+      id: "og-transformer-2017",
+      name: "OG Transformer",
+      origin: 'Vaswani et al., 2017 · "Attention Is All You Need"',
+      formula: "Sft(↔) + Sft(→) + Sft(⤢) + FFN(P0) + SinPE + LN/Res",
+      coreElementIds: ["full-softmax-attn"],
+      summary:
+        "Full encoder-decoder architecture. Its stateful token-mixing core is Full Softmax Attention (Sft at P4·W0·R1) used as bidirectional self-attention (encoder), causal self-attention (decoder), and cross-attention — paired with stateless pointwise FFNs (P0), sinusoidal positional encodings, residuals, and LayerNorm.",
     },
   ],
 };

@@ -10,6 +10,7 @@
   const boundaries = schema.boundaries;
   const geometryTags = schema.geometryTags;
   const entries = schema.entries || [];
+  const molecules = schema.molecules || [];
 
   // Index entries by coordinate "p:w:r"
   const entryMap = new Map();
@@ -735,6 +736,8 @@
             </div>
           </div>
 
+          ${renderUsedInMolecules(entry.id)}
+
           <div class="insp-block">
             <div class="insp-block-label">Precision Note</div>
             <p class="insp-caveat">${escapeHtml(entry.caveat)}</p>
@@ -826,12 +829,35 @@
     }
   }
 
+  function renderUsedInMolecules(elementId) {
+    const linked = molecules.filter((m) =>
+      (m.coreElementIds || []).includes(elementId)
+    );
+    if (linked.length === 0) return "";
+    return `
+      <div class="insp-block">
+        <div class="insp-block-label">Used In Architectures (Molecules)</div>
+        ${linked
+          .map(
+            (m) => `
+          <div class="axis-mini-card" style="cursor:default">
+            <span class="axis-mini-top"><span>${escapeHtml(m.name)}</span><code>${escapeHtml(m.origin.split(" · ")[0])}</code></span>
+            <pre class="insp-math" style="margin-top:6px; padding:6px 8px; font-size:10.5px">${escapeHtml(m.formula)}</pre>
+            <span class="axis-mini-desc" style="margin-top:5px; line-height:1.45">${escapeHtml(m.summary)}</span>
+          </div>
+        `
+          )
+          .join("")}
+      </div>
+    `;
+  }
+
   function renderOverviewHtml() {
     const hasEntries = entries.length > 0;
     const kicker = hasEntries ? `Atlas Overview · ${entries.length} Indexed` : "Welcome · Stage 1";
     const title = hasEntries ? "Coordinate Map & Index" : "An Empty Map, Ready to Fill";
     const desc = hasEntries
-      ? `<strong>${entries.length}</strong> of ${schema.coordinates.totalSlots} coordinate slots are currently indexed. Click any filled element badge (like <code>TF</code>) or any axis header to inspect details.`
+      ? `<strong>${entries.length}</strong> of ${schema.coordinates.totalSlots} coordinate slots hold an atomic element. Click <code>Sft</code> (or any axis header) to inspect details and the architectures (molecules) built from it.`
       : `Every cell on the left is intentionally blank. Before indexing individual models, this frame defines <strong>three complete, named axes</strong> so anyone can tell what belongs in any slot.`;
 
     return `
