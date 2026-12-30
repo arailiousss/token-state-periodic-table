@@ -380,6 +380,30 @@
       "status": "indexed"
     },
     {
+      "id": "delta-rule-fwp",
+      "symbol": "Dlt",
+      "name": "Delta Rule / Fast Weights",
+      "mechanism": "Non-Abelian Affine LTV Recurrence",
+      "origin": "Widrow & Hoff, 1960 (LMS) · Schmidhuber, 1992 (FWP) · Schlag et al., 2021",
+      "period": 1,
+      "write": 3,
+      "read": 0,
+      "geometry": "p",
+      "retention": "OVR / Erasure (+ decay)",
+      "coupling": "→ Causal",
+      "computeCost": "O(n) chunkwise WY · O(1) decode",
+      "plainSummary": "Keeps a fixed-size matrix memory and updates it by first checking what is already stored for the current key, erasing the old error, and writing the correction. Order genuinely matters, yet the update stays linear in the old state so chunks can still be solved in parallel.",
+      "equation": "Write:  S_t = S_{t-1} + β_t (v_t − S_{t-1} k_t) k_tᵀ\n            = S_{t-1} (I − β_t k_t k_tᵀ) + β_t v_t k_tᵀ\nRead:   y_t = S_t q_t",
+      "placementReason": [
+        "P1 (Constant): Fixed-size matrix state S_t per head (O(d_k d_v), independent of sequence length n).",
+        "W3 (Non-Commutative): Rank-1 transition A(x_t) = I − β_t k_t k_tᵀ does not commute across tokens, yet remains affine in S_{t-1} for exact associative scan / compact WY.",
+        "R0 (Linear): Reads directly via matrix-vector contraction S_t q_t."
+      ],
+      "isotopes": ["LMS Delta Rule (1960)", "DeltaNet (2024)", "Gated DeltaNet", "RWKV-7", "TTT-Linear (no norm)", "Householder / Cayley LTV"],
+      "caveat": "When β_t = 1/‖k_t‖², A(x_t) is an exact orthogonal projection (erasure); when β_t = 2/‖k_t‖², it is an exact Householder reflection (d-block norm-preserving). Adding inner LayerNorm or nonlinear inner loss crosses into W4.",
+      "status": "indexed"
+    },
+    {
       "id": "nonlinear-rnn",
       "symbol": "nRNN",
       "name": "Nonlinear Recurrence",
@@ -476,6 +500,14 @@
       "formula": "Sft(→, MHA, RoPE) + MLP(SwiGLU, P0) + Pre-RMSNorm/Res",
       "coreElementIds": ["full-softmax-attn", "pointwise-mlp"],
       "summary": "Decoder-only causal Transformer with untied embeddings (32k SentencePiece BPE), no bias terms, Pre-RMSNorm, RoPE, MHA (prior to GQA in LLaMA 2 70B / LLaMA 3), and SwiGLU FFNs. Introduces zero new stateful elements relative to 2017."
+    },
+    {
+      "id": "qwen35-hybrid",
+      "name": "Qwen3-Next / Qwen 3.5",
+      "origin": "Alibaba Qwen, 2025–2026 (e.g., Qwen3.5-397B-A17B)",
+      "formula": "3× [FIR(P1) ∘ Dlt(GDN, P1·W3·R0)] + 1× Sft(GQA, gate) + MLP(MoE, P0)",
+      "coreElementIds": ["delta-rule-fwp", "fir-filter", "full-softmax-attn", "pointwise-mlp"],
+      "summary": "3:1 hybrid interleaving 3 Gated DeltaNet layers (non-abelian affine error-correcting O(1) matrix state with short causal conv) with 1 gated global GQA attention layer, paired with ultra-sparse MoE FFNs."
     }
   ]
 }
