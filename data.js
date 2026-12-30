@@ -568,7 +568,7 @@ window.ATLAS_SCHEMA = {
       "symbol": "WTA",
       "name": "Fixed-Decay Winner-Take-All",
       "mechanism": "LTI Accumulator + Hard Discrete Read",
-      "origin": "McCulloch–Pitts threshold readout on leaky accumulator (1943) · Count-Min Sketch (2005)",
+      "origin": "McCulloch–Pitts threshold readout on leaky accumulator (1943)",
       "period": 1,
       "write": 1,
       "read": 2,
@@ -576,19 +576,19 @@ window.ATLAS_SCHEMA = {
       "retention": "EXP (fixed A)",
       "coupling": "→ Causal",
       "computeCost": "O(n) scan · O(1) decode",
-      "plainSummary": "Updates fixed-size counters or leaky channels with a constant rule, then reads out a hard discrete decision such as argmax, min-count, or a non-resetting threshold spike.",
-      "equation": "Write:  s_t = A s_{t-1} + b(x_t)\nRead:   y_t = argmax(s_t)   or   min_j s_t[h_j(x_t)]",
+      "plainSummary": "Updates fixed-bit leaky channels with a constant decay rule, then reads out a hard discrete decision such as argmax or a non-resetting threshold spike.",
+      "equation": "Write:  s_t = A s_{t-1} + b(x_t)   (fixed b-bit state)\nRead:   y_t = argmax(s_t)   or   1[s_t ≥ θ]",
       "placementReason": [
-        "P1 (Constant): Fixed number of accumulators/sketch cells (independent of n at fixed ε, δ).",
+        "P1 (Constant): Fixed number of finite-bit leaky channels (independent of n).",
         "W1 (Fixed Rule): Purely additive/constant-decay update independent of state values.",
-        "R2 (Discrete / Lookup): Outputs a hard winner index, threshold, or min-over-hashes query."
+        "R2 (Discrete / Lookup): Outputs a hard winner index or threshold decision."
       ],
       "isotopes": [
         "Non-resetting LIF",
         "Winner-Take-All Readout",
-        "Fixed-size Count-Min Sketch (2005)"
+        "Leaky Threshold Detector"
       ],
-      "caveat": "A resetting spiking neuron (LIF with v_t ← 0 after firing) introduces state-dependent reset and moves right to W4.",
+      "caveat": "A resetting spiking neuron (LIF with v_t ← 0 after firing) introduces state-dependent reset and moves right to W4. Exact unbounded-count sketches like Count-Min Sketch need O(log n) bits per counter and sit down in P2·W1·R2 (CMS).",
       "status": "indexed"
     },
     {
@@ -642,10 +642,10 @@ window.ATLAS_SCHEMA = {
       "isotopes": [
         "Normalized Linear Attn (2020)",
         "Performer (FAVOR+)",
-        "AFT (2021)",
+        "AFT-simple (2021)",
         "RWKV-4 WKV (2023)"
       ],
-      "caveat": "Both accumulators are LTI (W1); only the ratio readout moves this from R0 (LTI) to R1. RWKV-5 dropped the denominator (moving back to LTI at R0) and upgraded to a matrix state.",
+      "caveat": "Both accumulators are LTI (W1); only the ratio readout moves this from R0 (LTI) to R1. AFT-full uses an n×n position bias (P4), whereas AFT-simple is P1. RWKV-5 dropped the denominator (moving back to LTI at R0) and upgraded to a matrix state.",
       "status": "indexed"
     },
     {
@@ -673,10 +673,9 @@ window.ATLAS_SCHEMA = {
         "Mamba-2 / SSD (2024)",
         "GLA (2023)",
         "RWKV-6 (2024)",
-        "mLSTM (2024)",
         "HGRN"
       ],
-      "caveat": "By State-Space Duality (SSD), Mamba-2's recurrent scan and masked quadratic matrix form are two allotropes of this single element. Un-gated Linear Attention (a=1) sits left in W1; non-commuting delta erasure sits right in W3 (Dlt).",
+      "caveat": "By State-Space Duality (SSD), Mamba-2's recurrent scan and masked quadratic matrix form are two allotropes of this single element. Un-gated Linear Attention (a=1) sits left in W1; mLSTM uses a normalizer ratio (gNL at R1); non-commuting delta erasure sits right in W3 (Dlt).",
       "status": "indexed"
     },
     {
@@ -700,11 +699,11 @@ window.ATLAS_SCHEMA = {
         "R1 (Normalized / Soft): Divides numerator by denominator at readout."
       ],
       "isotopes": [
+        "mLSTM (xLSTM, 2024)",
         "Gated Normalized Linear Attn",
-        "Gated EMA-Ratio",
-        "Gated AFT-style"
+        "Gated EMA-Ratio"
       ],
-      "caveat": "Combines the input-gating of gLin (W2) with the ratio readout of nLin (R1).",
+      "caveat": "Combines the input-gating of gLin (W2) with the ratio readout of nLin (R1). mLSTM belongs here (not gLin) because it divides C_t q_t by max(|n_t·q_t|, 1); sLSTM sits in nRNN (P1·W4·R0).",
       "status": "indexed"
     },
     {
@@ -911,56 +910,55 @@ window.ATLAS_SCHEMA = {
     {
       "id": "dyadic-buffer",
       "symbol": "Dyd",
-      "name": "Dyadic-Lag History Buffer",
-      "mechanism": "Log-Spaced Positional Summary",
-      "origin": "Datar et al., 2002 (Exponential Histograms) · Dyadic Multi-Scale Banks",
+      "name": "Power-of-Two Snapshot Buffer",
+      "mechanism": "Online O(log n) Absolute Checkpoints",
+      "origin": "Geometric checkpointing / sparse-prefix sampling (online O(log n) W0)",
       "period": 2,
       "write": 0,
       "read": 0,
       "geometry": "f",
-      "retention": "LOG (2^k spacing)",
+      "retention": "LOG (t = 2^k snaps)",
       "coupling": "→ Causal",
       "computeCost": "O(n log n) prefill · O(log n) decode",
-      "plainSummary": "Keeps fine detail for the immediate past and progressively sparser snapshots further back at powers of two (1, 2, 4, 8, ... steps ago), growing only logarithmically with total history length.",
-      "equation": "Write:  keep indices { t − 2^k : 2^k ≤ t }\nRead:   y_t = Σ_k w_k · s_{t,k}",
+      "plainSummary": "Writes a snapshot verbatim only when the step index hits a power of two (1, 2, 4, 8, ...). Because checkpoints never drop future-needed items, it is strictly online in O(log n) space — unlike sliding lags t − 2^k, which would require Ω(n) memory.",
+      "equation": "Write:  if t = 2^k: append x_t   (⌈log₂ n⌉ snapshots)\nRead:   y_t = Σ_k w_k · s_k",
       "placementReason": [
-        "P2 (Logarithmic): Maintains O(log n) slots covering an entire length-n history.",
-        "W0 (No Mixing): Retains entries solely by positional lag schedule.",
-        "R0 (Linear): Combines retained snapshots with a linear weighted sum."
+        "P2 (Logarithmic): Stores strictly O(log n) snapshots covering length n.",
+        "W0 (No Mixing): Write-once positional rule with zero value blending.",
+        "R0 (Linear): Combines retained checkpoints via a linear weighted sum."
       ],
       "isotopes": [
-        "Exponential Histogram (2002)",
-        "Log-Spaced Dilated Bank",
-        "Binary-Bucket Buffer"
+        "Power-of-Two Snapshot Ring",
+        "Geometric Epoch Checkpoints"
       ],
-      "caveat": "Provides multi-scale horizon coverage at tiny O(log n) space, though fine-grained arbitrary recall remains impossible above P4.",
+      "caveat": "Audit correction: exact sliding lags {t − 2^k} cannot be maintained online in o(n) space (they require remembering intermediate values you dropped). True recency-weighted O(log n) summaries use block-carry merging (W1/W4).",
       "status": "indexed"
     },
     {
       "id": "dyadic-softmax",
       "symbol": "LogA",
-      "name": "Dyadic-Lag Softmax Cache",
-      "mechanism": "O(log n) Bucketed Softmax Attention",
-      "origin": "Li et al., 2019 (LogSparse concept adapted to streaming O(log n) buffer)",
+      "name": "Power-of-Two Softmax Cache",
+      "mechanism": "Online O(log n) Checkpoint Softmax",
+      "origin": "Geometric checkpoint KV cache (strictly online O(log n) W0·R1)",
       "period": 2,
       "write": 0,
       "read": 1,
       "geometry": "f",
-      "retention": "LOG (2^k spacing)",
+      "retention": "LOG (t = 2^k snaps)",
       "coupling": "→ Causal",
       "computeCost": "O(n log n) prefill · O(log n) decode",
-      "plainSummary": "Retains only O(log n) exponentially spaced snapshots of past key-value pairs and reads them with standard softmax attention — trading verbatim recall of old detail for dramatic memory savings.",
-      "equation": "Write:  keep K,V at lags { 2^k : 2^k ≤ t }\nRead:   y_t = softmax(q_t K_{log}ᵀ / √d_k) V_{log}",
+      "plainSummary": "Retains key-value checkpoints captured at absolute power-of-two positions (t = 1, 2, 4, 8, ...) and reads them via standard softmax attention — strictly online in O(log n) persistent space.",
+      "equation": "Write:  if t = 2^k: append (k_t, v_t)\nRead:   y_t = softmax(q_t K_{log}ᵀ / √d_k) V_{log}",
       "placementReason": [
-        "P2 (Logarithmic): Only O(log n) entries are kept in persistent state.",
-        "W0 (No Mixing): Position-scheduled retention with no value-dependent eviction.",
-        "R1 (Normalized / Soft): Smooth softmax competition over the logarithmic buffer."
+        "P2 (Logarithmic): Only O(log n) checkpoint entries are ever stored.",
+        "W0 (No Mixing): Write-once positional retention with no value-dependent eviction.",
+        "R1 (Normalized / Soft): Smooth softmax competition over retained checkpoints."
       ],
       "isotopes": [
-        "Streaming Log-Bucket KV",
-        "Pyramid-Lag Softmax"
+        "Geometric Checkpoint KV",
+        "Online O(log n) Anchor Cache"
       ],
-      "caveat": "Classic LogSparse Transformer keeps O(n) total KV storage and only restricts reads to O(log n); this streaming variant restricts persistent state itself to O(log n).",
+      "caveat": "Audit correction: exact sliding lags {t − 2^k} require Ω(n) online storage; classic LogSparse Transformer keeps O(n) total KV and only sparsifies reads. Fixed absolute checkpoints keep persistent state strictly O(log n).",
       "status": "indexed"
     },
     {
@@ -989,6 +987,33 @@ window.ATLAS_SCHEMA = {
         "Token-Length Tracker"
       ],
       "caveat": "The minimal mechanism separating O(1) fixed-bit state (P1) from O(log n) unbounded position tracking (P2). Adding signed +1/−1 input increments yields a 1-counter Dyck-1 recognizer.",
+      "status": "indexed"
+    },
+    {
+      "id": "count-min-sketch",
+      "symbol": "CMS",
+      "name": "Count-Min Sketch",
+      "mechanism": "Fixed-Width Frequency Sketch (O(log n) Bits)",
+      "origin": "Cormode & Muthukrishnan, 2005 (Count-Min Sketch)",
+      "period": 2,
+      "write": 1,
+      "read": 2,
+      "geometry": "p",
+      "retention": "∞ Additive Sketch",
+      "coupling": "→ Causal",
+      "computeCost": "O(n) · O(d_hash) update/query",
+      "plainSummary": "Maintains d rows of w integer counters indexed by independent hash functions. Each token increments its d hashed cells by 1; querying returns the minimum across those d cells to estimate frequency with controlled overcount.",
+      "equation": "Write:  C[j, h_j(x_t)] ← C[j, h_j(x_t)] + 1\nRead:   f̂(x) = min_j C[j, h_j(x)]",
+      "placementReason": [
+        "P2 (Logarithmic): Fixed (ε, δ) gives O(1) counters, each requiring Θ(log n) bits for exact counts up to n.",
+        "W1 (Fixed Rule): Purely additive linear updates independent of existing cell values.",
+        "R2 (Discrete / Lookup): Hash addressing followed by discrete min over the d rows."
+      ],
+      "isotopes": [
+        "Count-Min Sketch (2005)",
+        "Count Sketch (2002, median read)"
+      ],
+      "caveat": "Audit correction: moved here from P1·W1·R2 (WTA) because exact unbounded integer counters up to n strictly take O(log n) bits, not O(1) bits.",
       "status": "indexed"
     },
     {
@@ -1250,37 +1275,36 @@ window.ATLAS_SCHEMA = {
     {
       "id": "indexed-store",
       "symbol": "Idx",
-      "name": "Indexed Store (Tree / HNSW)",
-      "mechanism": "O(n log n)-Bit Hierarchical Search Store",
-      "origin": "Adelson-Velsky & Landis, 1962 (AVL) · Pugh, 1990 (Skip List) · Malkov, 2018 (HNSW)",
+      "name": "Static-Layout Multi-Level Index",
+      "mechanism": "Append-Only O(n log n)-Bit Lookup Store",
+      "origin": "Immutable Radix / Bucketed Prefix Tables · Static Skip/Tree Layouts",
       "period": 5,
       "write": 0,
       "read": 2,
       "geometry": "f",
-      "retention": "∞ Append + Index",
-      "coupling": "⑂ Hierarchical / Graph",
-      "computeCost": "O(n log n) build · O(log n) lookup",
-      "plainSummary": "Stores every past item plus a layered search index (like a balanced tree, skip list, or HNSW graph) whose pointers add a log(n) memory factor — allowing fast O(log n) lookup across giant external stores.",
-      "equation": "Write:  insert(x_t) into store + multi-layer index\nRead:   y_t = approx_or_exact_kNN(index, q_t)",
+      "retention": "∞ Append + Static Index",
+      "coupling": "⑂ Hierarchical",
+      "computeCost": "O(n log n) space · O(log n) lookup",
+      "plainSummary": "Stores all n tokens alongside a fixed-structure multi-level index (where O(log n)-bit pointers per entry yield O(n log n) total bits) without rebalancing or mutating earlier entries.",
+      "equation": "Write:  append x_t to immutable multi-level slots\nRead:   y_t = lookup(index, q_t)",
       "placementReason": [
-        "P5 (Quasilinear): O(n) nodes with O(log n)-bit pointers / multi-level edges occupy O(n log n) total bits.",
-        "W0 (No Mixing): Appends raw entries (index wiring only; stored item values remain unmodified).",
-        "R2 (Discrete / Lookup): Logarithmic discrete traversal returning top-k entries."
+        "P5 (Quasilinear): O(n) entries × O(log n)-bit pointers/levels = O(n log n) total bits.",
+        "W0 (No Mixing): Strictly append-only; never rotates nodes or alters earlier entries.",
+        "R2 (Discrete / Lookup): Logarithmic discrete search returning matching entries."
       ],
       "isotopes": [
-        "AVL / B-Tree (1962)",
-        "Skip List (1990)",
-        "HNSW Vector DB (2018)",
-        "RAG External Store"
+        "Append-Only Radix / Trie",
+        "Sorted Static Block Index",
+        "Frozen RAG / HNSW Snapshot"
       ],
-      "caveat": "Total persistent storage sits in P5 (O(n log n) bits), while active per-query read footprint shrinks to O(log n) (P2).",
+      "caveat": "Audit correction: dynamically rebalanced trees (AVL/RB/Splay) and online HNSW mutate links based on prior state — those sit right in P5·W4·R2 (BST).",
       "status": "indexed"
     },
     {
       "id": "segment-tree",
       "symbol": "Seg",
-      "name": "Segment / Prefix Tree",
-      "mechanism": "Multi-Resolution Additive Tree",
+      "name": "Segment / Merge-Sort Tree",
+      "mechanism": "Multi-Resolution Additive Tree (O(n log n) Bits)",
       "origin": "Bentley, 1977 (Segment Tree) · Fenwick, 1994 (BIT) · Grossi et al., 2003 (Wavelet)",
       "period": 5,
       "write": 1,
@@ -1289,19 +1313,49 @@ window.ATLAS_SCHEMA = {
       "retention": "∞ Multi-res Tree",
       "coupling": "⑂ Tree / Dyadic",
       "computeCost": "O(n log n) · O(log n) range query",
-      "plainSummary": "Maintains a complete binary tree of running sums over every power-of-two interval in the sequence — answering any arbitrary range-sum query in just O(log n) additions.",
+      "plainSummary": "Maintains a complete binary tree of exact running sums (each up to log n bits) or multi-level summaries over every power-of-two interval — answering any range-sum query in O(log n) additions.",
       "equation": "Write:  update leaf t & O(log n) additive ancestors\nRead:   y_{[l,r]} = Σ_{node ∈ cover([l,r])} S[node]",
       "placementReason": [
-        "P5 (Quasilinear): O(n) nodes × O(log n)-bit sums (or log n wavelet levels) = O(n log n) total bits.",
+        "P5 (Quasilinear): O(n) nodes × O(log n)-bit exact sums (or log n wavelet levels) = Θ(n log n) bits.",
         "W1 (Fixed Rule): Fixed binary tree topology with associative additive merge.",
         "R0 (Linear): Returns an exact linear sum over the covering interval nodes."
       ],
       "isotopes": [
-        "Segment Tree (1977)",
-        "Fenwick / Binary Indexed Tree (1994)",
-        "Wavelet Tree (2003)"
+        "Exact-Sum Segment Tree (1977)",
+        "Fenwick / BIT (1994)",
+        "Wavelet Tree (2003)",
+        "Merge-Sort Tree"
       ],
-      "caveat": "Generalizes easily to any fixed associative semigroup (min/max, matrix product, XOR).",
+      "caveat": "With fixed b-bit clipped values, O(n) nodes drop to P4 (O(n) bits). Exact unbounded sums or log n full levels place it strictly in P5 (O(n log n) bits).",
+      "status": "indexed"
+    },
+    {
+      "id": "dynamic-bst",
+      "symbol": "BST",
+      "name": "Self-Balancing Tree / Dynamic HNSW",
+      "mechanism": "Mutable O(n log n)-Bit Search Structure",
+      "origin": "Adelson-Velsky & Landis, 1962 (AVL) · Bayer, 1972 (B-Tree) · Malkov, 2018 (HNSW)",
+      "period": 5,
+      "write": 4,
+      "read": 2,
+      "geometry": "f",
+      "retention": "∞ Dynamic Graph/Tree",
+      "coupling": "⑂ Hierarchical / Graph",
+      "computeCost": "O(n log n) build · O(log n) lookup",
+      "plainSummary": "Maintains a searchable store that actively rebalances rotations or rewires neighbor edges whenever new tokens arrive, guaranteeing fast O(log n) discrete lookup across growing histories.",
+      "equation": "Write:  insert_and_rebalance(T_{t-1}, x_t)\nRead:   y_t = exact_or_ANN_search(T_t, q_t)",
+      "placementReason": [
+        "P5 (Quasilinear): O(n) nodes with O(log n)-bit pointers / multi-layer neighbor lists = Θ(n log n) bits.",
+        "W4 (General Nonlinear): Rotations, splits, and dynamic graph rewiring depend on prior topology (non-affine).",
+        "R2 (Discrete / Lookup): Logarithmic discrete traversal returning top-k or exact keys."
+      ],
+      "isotopes": [
+        "AVL Tree (1962)",
+        "B-Tree / Red-Black Tree",
+        "Splay Tree",
+        "Dynamic HNSW (2018)"
+      ],
+      "caveat": "Split out from Idx (P5·W0·R2) during audit because online rebalancing/rewiring mutates internal links based on prior state — making it strictly W4.",
       "status": "indexed"
     },
     {
