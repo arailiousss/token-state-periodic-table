@@ -1,14 +1,15 @@
-# Token-State & Compute Atlas (`v0.11.0` — 18 Molecules Across 11 Canonical Primitives)
+# Token-State & Compute Atlas (`v0.12.0` — 22 Molecules Across 11 Canonical Primitives)
 
-One unified schema, two linked coordinate systems, and three separated levels of abstraction — **`11 / 124` primitives**, **`20` algorithms**, **`18` molecules**. Covers:
+One unified schema, two linked coordinate systems, and three separated levels of abstraction — **`11 / 124` primitives**, **`20` algorithms**, **`22` molecules**. Covers:
 - *Attention Is All You Need* (Vaswani et al., 2017, `arXiv:1706.03762`)
-- **MQA** (`arXiv:1911.02150`), **GQA** (`arXiv:2305.13245`), **MLA** (`DeepSeek-V2`, `arXiv:2405.04434`), **Gated Attention** (`arXiv:2505.06708`), **iRoPE** (`Llama 4`) — isotopes of **`Sda` (`P4 · W0 · R1`)**
-- **Sliding Window Attention (`Swa`, `P1 · W0 · R1`)** — *Longformer* (`arXiv:2004.05150`), deployed 3:1 in **Meta Muse (2026)**
-- **DeepSeek-V3 / R1** (`arXiv:2412.19437`, `arXiv:2501.12948`), **V3.2** (`arXiv:2512.02556`, **`Dsa` `P4·W0·R2`**), **mHC** (`arXiv:2512.24880`), **Engram** (`arXiv:2601.07372`, **`Eng` `P1·W0·R2`**), **V4** (`arXiv:2606.19348`), **V4.1-Flash** (`arXiv:2609.19969`)
-- **Mamba-1** (`arXiv:2312.00752`), **Mamba-2 / SSD** (`arXiv:2405.21060`), **Mamba-3** (`arXiv:2603.15569`) — **`S6` (`P1 · W2 · R0`)** & **`Conv` (`P1 · W0 · R0`)**
-- **Gated DeltaNet** (`arXiv:2412.06464`) & **Gated DeltaProduct** isotope (`arXiv:2502.10297`) — **`Gdn` (`P1 · W3 · R0`)**
+- **MQA** (`arXiv:1911.02150`), **GQA** (`arXiv:2305.13245`), **MLA** (`DeepSeek-V2`, `arXiv:2405.04434`), **Gated Attention** (`arXiv:2505.06708`), **iRoPE** (`Llama 4`), **KV sharing / K=V** (`Gemma 4`) — isotopes of **`Sda` (`P4 · W0 · R1`)**
+- **Sliding Window Attention (`Swa`, `P1 · W0 · R1`)** — *Longformer* (`arXiv:2004.05150`), used in **Gemma 2/3/4** and **Meta Muse (2026)**
+- **DeepSeek-V3 / R1** (`arXiv:2412.19437`, `2501.12948`), **V3.2** (`2512.02556`, **`Dsa` `P4·W0·R2`**), **mHC** (`2512.24880`), **Engram** (`2601.07372`, **`Eng` `P1·W0·R2`**), **V4** (`2606.19348`), **V4.1-Flash** (`2609.19969`)
+- **Mamba-1** (`arXiv:2312.00752`), **Mamba-2 / SSD** (`2405.21060`), **Mamba-3** (`2603.15569`) — **`S6` (`P1 · W2 · R0`)** & **`Conv` (`P1 · W0 · R0`)**
+- **Gated DeltaNet** (`arXiv:2412.06464`) & **Gated DeltaProduct** isotope (`2502.10297`) — **`Gdn` (`P1 · W3 · R0`)**
 - **Qwen 1–4** (`arXiv:2309.16609`, `2407.10671`, `2412.15115`, `2505.09388`, Qwen 3.5 hybrid, Qwen 4)
-- **Llama 1–4** (`arXiv:2302.13971`, `2307.09288`, `2407.21783`, Llama 4 Scout/Maverick) & **Meta Muse (2026)** (`Muse Spark` / `Muse Glimmer 1.5`)
+- **Llama 1–4** (`arXiv:2302.13971`, `2307.09288`, `2407.21783`, Llama 4) & **Meta Muse (2026)**
+- **Gemma 1–4** (`arXiv:2403.08295`, `2408.00118`, `2503.19786`, `2607.02770`) — single-token PLE (`Emb` isotope), `p-RoPE`, KV sharing, GeGLU & 26B-A4B MoE
 
 The previous 53-entry `v0.2.0` catalog remains preserved in Git at tag `v0.2.0-archive`.
 

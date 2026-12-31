@@ -1640,10 +1640,10 @@
 
     return `
       <div>
-        <div class="insp-kicker">6-Axis Unified Atlas · v0.11.0</div>
-        <h2 class="insp-title">P1·W0 Triad Complete</h2>
+        <div class="insp-kicker">6-Axis Unified Atlas · v0.12.0</div>
+        <h2 class="insp-title">22 Models, 11 Atoms</h2>
         <p class="insp-prose" style="margin-top:8px">
-          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${molecules.length} molecules</strong> — adding <strong>Llama 1–4</strong> and <strong>Meta Muse</strong>, which opens <code>Swa</code> (<code>P1·W0·R1</code>) alongside <code>Conv</code> and <code>Eng</code>.
+          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${molecules.length} molecules</strong> — all of <strong>Gemma 1–4</strong> adds zero new slots, reusing <code>Swa</code>, <code>Sda</code>, <code>Emb</code> (PLE), and <code>Ffn</code> (GeGLU/MoE).
         </p>
       </div>
 
