@@ -2,8 +2,8 @@
 window.ATLAS_SCHEMA = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Unified Computational Atlas",
-  "version": "0.17.0",
-  "stage": "54-molecules-14-primitives",
+  "version": "0.18.0",
+  "stage": "59-molecules-14-primitives",
   "description": "One unified schema, two linked coordinate systems — categorical State Atlas (P × W × R) and quantitative Compute Atlas (A × B × D) — separating Primitives (elements & isotopes), Algorithms (allotropes), and Realizations (measured hardware properties).",
   "mapping": {
     "formula": "M ↦ (P, W, R)_State ⊕ (A, B, D)_Computation",
@@ -521,7 +521,10 @@ window.ATLAS_SCHEMA = {
         "yoco-2024",
         "diff-transformer-2024",
         "phi-4-2025",
-        "mai-thinking-1-2026"
+        "mai-thinking-1-2026",
+        "minimax-01-2025",
+        "minimax-m1-2025",
+        "minimax-m2-series-2026"
       ],
       "algorithms": [
         {
@@ -736,7 +739,12 @@ window.ATLAS_SCHEMA = {
         "samba-2024",
         "diff-transformer-2024",
         "phi-4-2025",
-        "mai-thinking-1-2026"
+        "mai-thinking-1-2026",
+        "lightning-attn-2-2024",
+        "minimax-01-2025",
+        "minimax-m1-2025",
+        "minimax-m2-series-2026",
+        "minimax-m4-2026"
       ],
       "algorithms": [
         {
@@ -845,7 +853,12 @@ window.ATLAS_SCHEMA = {
         "samba-2024",
         "diff-transformer-2024",
         "phi-4-2025",
-        "mai-thinking-1-2026"
+        "mai-thinking-1-2026",
+        "lightning-attn-2-2024",
+        "minimax-01-2025",
+        "minimax-m1-2025",
+        "minimax-m2-series-2026",
+        "minimax-m4-2026"
       ],
       "algorithms": [
         {
@@ -952,7 +965,12 @@ window.ATLAS_SCHEMA = {
         "samba-2024",
         "diff-transformer-2024",
         "phi-4-2025",
-        "mai-thinking-1-2026"
+        "mai-thinking-1-2026",
+        "lightning-attn-2-2024",
+        "minimax-01-2025",
+        "minimax-m1-2025",
+        "minimax-m2-series-2026",
+        "minimax-m4-2026"
       ],
       "algorithms": [
         {
@@ -1059,7 +1077,12 @@ window.ATLAS_SCHEMA = {
         "samba-2024",
         "diff-transformer-2024",
         "phi-4-2025",
-        "mai-thinking-1-2026"
+        "mai-thinking-1-2026",
+        "lightning-attn-2-2024",
+        "minimax-01-2025",
+        "minimax-m1-2025",
+        "minimax-m2-series-2026",
+        "minimax-m4-2026"
       ],
       "algorithms": [
         {
@@ -1412,14 +1435,16 @@ window.ATLAS_SCHEMA = {
         "DSA — DeepSeek-V3.2 (arXiv:2512.02556): Lightning Indexer + Top-K (k=2048) over MLA cache (128k ctx)",
         "CSA & HCA — DeepSeek-V4 (arXiv:2606.19348): Compressed Sparse Attention + Heavily Compressed Attention hybrid (1M ctx)",
         "CSA2 — DeepSeek-V4.1-Flash (arXiv:2609.19969): cross-layer KV reuse (Full/Reindex/Reuse) + FP4 KV cache (890 B/tok global) + SWA Bounded Replay",
-        "QSA — Qwen Sparse Attention (Qwen4, 2026): groups history into 4-token chunks, scores via lightweight indexer, selects top-512 chunks (2,048 tokens) every 4th layer"
+        "QSA — Qwen Sparse Attention (Qwen4, 2026): groups history into 4-token chunks, scores via lightweight indexer, selects top-512 chunks (2,048 tokens) every 4th layer",
+        "MiniMax-M4 MSA2 (arXiv:2612.11484): 4-to-1 pooled indexer selecting 128×16-token blocks over shared-KV MQA + MFlashKV SSD offload"
       ],
       "molecules": [
         "deepseek-v3.2-2025",
         "deepseek-v4-2026",
         "deepseek-v4.1-2026",
         "qwen-4-2026",
-        "glm-5-2026"
+        "glm-5-2026",
+        "minimax-m4-2026"
       ],
       "algorithms": [
         {
@@ -1667,12 +1692,16 @@ window.ATLAS_SCHEMA = {
       "caveat": "Drops RWKV-4 ratio normalization (R1 → R0), staying in W1 (fixed decay). Chronologically, Microsoft RetNet (July 2023, arXiv:2307.08621) reached this exact P1·W1·R0 cell nine months before RWKV-5 Eagle (April 2024). RWKV-6 Finch makes decay data-dependent and moves one column right into S6 (P1·W2·R0).",
       "isotopes": [
         "RetNet Multi-Scale Retention (July 2023, arXiv:2307.08621): prior P1·W1·R0 occupant — S_n = γ S_{n−1} + K_nᵀ V_n, y_n = Q_n S_n (parallel / recurrent / chunkwise duality)",
-        "RWKV-5 Eagle (arXiv:2404.05892): matrix-valued state + fixed learned decay + SiLU receptance gate"
+        "RWKV-5 Eagle (arXiv:2404.05892): matrix-valued state + fixed learned decay + SiLU receptance gate",
+        "Lightning Attention-2 (arXiv:2401.04658): block-tiled intra+inter-block fixed-decay linear attention (no cumsum)"
       ],
       "molecules": [
         "rwkv-5-2024",
         "retnet-2023",
-        "yoco-2024"
+        "yoco-2024",
+        "lightning-attn-2-2024",
+        "minimax-01-2025",
+        "minimax-m1-2025"
       ],
       "algorithms": [
         {
@@ -2654,6 +2683,88 @@ window.ATLAS_SCHEMA = {
         "residual-linear-projection"
       ],
       "notes": "Public release documentation (no standalone arXiv ID asserted)."
+    },
+    {
+      "id": "lightning-attn-2-2024",
+      "name": "Lightning Attention-2",
+      "origin": "Qin et al. (2024), Lightning Attention-2: A Free Lunch for Handling Unlimited Sequence Lengths in Large Language Models (arXiv:2401.04658)",
+      "summary": "Zero new (P, W, R) cells: block-tiled intra- + inter-block linear attention with fixed per-head decay λ (M_ij = λ^{i−j}) — same P1·W1·R0 cell as RetNet and RWKV-5 Eagle, with a major Level 2 SRAM-tiling speedup eliminating cumsum.",
+      "specs": "Fixed decay λ ∈ (0,1] (λ=1 gives undecayed linear attention), Triton block-wise intra-block masked matmul + inter-block KV state recurrence.",
+      "trainingNote": "Textbook Level 2 algorithm innovation (avoiding cumsum bottlenecks in B) inside the existing P1·W1·R0 primitive.",
+      "components": [
+        "rwkv-5-eagle-wkv",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Foundation for MiniMax-01 and MiniMax-M1 hybrid attention."
+    },
+    {
+      "id": "minimax-01-2025",
+      "name": "MiniMax-01 (2025)",
+      "origin": "MiniMax (2025), MiniMax-01: Scaling Foundation Models with Lightning Attention (arXiv:2501.08313)",
+      "summary": "Zero new (P, W, R) cells: 456B / 45.9B active sparse MoE (32 experts) with 80 layers in exact 7:1 ratio — 70 Lightning Attention layers (Wkv5, P1·W1·R0) + 10 Softmax Attention layers (Sda, P4·W0·R1), scaling to 4M tokens.",
+      "specs": "456B total / 45.9B active MoE (32 experts), 80 layers (70 Wkv5/Lightning + 10 Sda), 1M training / 4M inference context; text + VL.",
+      "trainingNote": "Demonstrated that 7:1 fixed-decay linear attention + sparse softmax preserves needle-in-haystack recall at 4M context.",
+      "components": [
+        "rwkv-5-eagle-wkv",
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Flagship open-weight Lightning Attention hybrid."
+    },
+    {
+      "id": "minimax-m1-2025",
+      "name": "MiniMax-M1 (2025)",
+      "origin": "MiniMax (2025), MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention (arXiv:2506.13585)",
+      "summary": "Zero new (P, W, R) cells: open-weight 1M-ctx reasoning model built atop MiniMax-01 (7:1 Lightning + Softmax hybrid MoE, 456B / 45.9B active) trained with CISPO RL (clips importance-sampling weights rather than token updates).",
+      "specs": "456B / 45.9B active, 40k & 80k thinking-budget checkpoints, 1M ctx; full RL run completed on 512 H800 GPUs in 3 weeks.",
+      "trainingNote": "CISPO is an RL policy optimization rule, not a new sequence-state cell; hybrid linear attention slashes long-CoT RL FLOPs.",
+      "components": [
+        "rwkv-5-eagle-wkv",
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Direct reasoning successor to MiniMax-01."
+    },
+    {
+      "id": "minimax-m2-series-2026",
+      "name": "MiniMax-M2 / M2.1–M2.7",
+      "origin": "MiniMax (2026), The MiniMax-M2 Series: Mini Activations Unleashing Max Real-World Intelligence (arXiv:2605.26494)",
+      "summary": "Zero new (P, W, R) cells: pivoted back from 7:1 hybrid to an ultra-sparse full-GQA MoE Transformer (229.9B / 9.8B active, 62 layers, 256 sigmoid-routed experts, MTP) across M2, M2.1, M2.5 (Forge RL), and M2.7.",
+      "specs": "229.9B total / 9.8B active (~4.3%), 62 layers, GQA, 256 fine-grained experts, 192K ctx, 200K vocab, MTP, 29.2T tokens.",
+      "trainingNote": "M2→M2.7 share the exact same base architecture; progress comes from SWE/AppDev data, Forge agentic RL, and self-evolving scaffolding.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "No standalone M3 generation — official lineage jumps from M2.7 to M4."
+    },
+    {
+      "id": "minimax-m4-2026",
+      "name": "MiniMax-M4 (2026)",
+      "origin": "MiniMax (Dec 2026), MiniMax-M4: Scaling Model Intelligence Under Compute Constraints (arXiv:2612.11484)",
+      "summary": "Zero new (P, W, R) cells: 2.74T / 66B active natively multimodal MoE (68 layers: 4 dense + 64 MoE, 4/384 routed + 1 shared) using MiniMax Sparse Attention 2 (MSA2 — Dsa, P4·W0·R2) in ALL 68 layers plus MFlashKV SSD offload.",
+      "specs": "2.74T total / 66B active (~2.4%), 68 layers, MSA2 (4-to-1 pooled index selecting 128×16-token blocks over shared-KV MQA), 1M ctx via YaRN; MOPD RL.",
+      "trainingNote": "MSA2 is a block-sparse dynamic-indexer isotope of Dsa (P4·W0·R2); MFlashKV offloads KV cache to SSD (Level 2/3 systems co-design).",
+      "components": [
+        "deepseek-sparse-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Flagship open-weight sparse-indexed multimodal MoE."
     }
   ]
 };

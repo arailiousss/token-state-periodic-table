@@ -2035,10 +2035,10 @@
 
     return `
       <div>
-        <div class="insp-kicker">6-Axis Unified Atlas · v0.17.0</div>
-        <h2 class="insp-title">54 Models, 14 Atoms</h2>
+        <div class="insp-kicker">6-Axis Unified Atlas · v0.18.0</div>
+        <h2 class="insp-title">59 Models, 14 Atoms</h2>
         <p class="insp-prose" style="margin-top:8px">
-          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${molecules.length} molecules</strong> — adding all of <strong>Microsoft</strong> (DeBERTa, RetNet, LongNet, Phi-1–4, BitNet b1.58, YOCO, Samba, Diff Transformer, MAI-Thinking-1) with zero new slots needed.
+          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${molecules.length} molecules</strong> — adding all of <strong>MiniMax</strong> (Lightning Attention-2, MiniMax-01, M1, M2–M2.7, and M4 MSA2) with zero new slots needed.
         </p>
       </div>
 
