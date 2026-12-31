@@ -1,8 +1,8 @@
 // Generated deterministically from schema.json — do not edit by hand.
 window.ATLAS_SCHEMA = {
   "title": "Unified Computational Atlas",
-  "version": "0.4.0",
-  "stage": "transformer-2017",
+  "version": "0.5.0",
+  "stage": "transformer-2017-plus-gdp",
   "description": "One unified schema, two linked coordinate systems — categorical State Atlas (P × W × R) and quantitative Compute Atlas (A × B × D) — separating Primitives (elements & isotopes), Algorithms (allotropes), and Realizations (measured hardware properties).",
   "mapping": {
     "formula": "M ↦ (P, W, R)_State ⊕ (A, B, D)_Computation",
@@ -744,6 +744,87 @@ window.ATLAS_SCHEMA = {
             "kind": "const"
           },
           "notes": "Compute-bound linear building block with O(1) sequence-length depth."
+        }
+      ]
+    },
+    {
+      "id": "gated-deltaproduct",
+      "symbol": "Gdp",
+      "name": "Gated DeltaProduct",
+      "mechanism": "Gated non-commutative matrix recurrence using products of n_h generalized Householder reflections",
+      "origin": "Siems, Carstensen, Zela, Hutter, Pontil & Grazzi (2025), DeltaProduct: Improving State-Tracking in Linear RNNs via Householder Products, NeurIPS 2025 (arXiv:2502.10297)",
+      "period": 1,
+      "write": 3,
+      "read": 0,
+      "geometry": "p",
+      "equation": "H_{t,j} = I − β_{t,j} k_{t,j} k_{t,j}ᵀ;   A_t = g_t ∏_{j=1}^{n_h} H_{t,j};   S_t = A_t S_{t−1} + B_t;   y_t = S_tᵀ q_t",
+      "plainSummary": "Keeps a fixed-size matrix notepad independent of sequence length, gently fades old memory with a forget gate g_t, then applies n_h order-sensitive linear updates (generalized Householder reflections) per token before reading out with a simple dot product.",
+      "analogy": "Instead of flipping one switch or rotating a Rubik's cube once per word, you fade the slate slightly and perform n_h controlled rotations per word — staying fixed-size while tracking much harder sequences of changes.",
+      "stateProfile": {
+        "scaling": "O(d²) per layer / O(1) in n",
+        "detail": "Fixed-size matrix state S_t ∈ ℝ^{d_h × d_h} per head (2.1 MB total in FP32 at d=2048, h=8 — constant regardless of sequence length n)."
+      },
+      "caveat": "Crosses the Order-Matters boundary (W3) yet stays left of W4 (affine LTV composition still admits WY parallel chunks). Non-commutativity alone is necessary, not sufficient, for non-solvable group tracking — choosing β_{t,j} ∈ (0, 2] and higher n_h supplies negative eigenvalues for permutation/dihedral word problems. Sits above the Lossless Recall Boundary (P1 < P4).",
+      "isotopes": [
+        "n_h = 1, g_t = 1: reduces to DeltaNet (Schlag et al., 2021 / Yang et al., 2024)",
+        "n_h = 1, g_t ∈ [0, 1]: reduces to Gated DeltaNet (Yang et al., 2024)",
+        "n_h > 1, g_t = 1: DeltaProduct (tunable rank-n_h Householder transition)",
+        "n_h > 1, g_t ∈ [0, 1]: Gated DeltaProduct (forget gate + rank-n_h Householder)",
+        "β_{t,j} ∈ [0, 1] (PSD/contractive) vs. β_{t,j} ∈ [0, 2] (reflections, negative eigenvalues)"
+      ],
+      "molecules": [],
+      "algorithms": [
+        {
+          "id": "gdp-seq-2025",
+          "name": "Gdp · Seq",
+          "fullName": "Naive Sequential Recurrence (n_h=2, h=8, FP32)",
+          "strategy": "Applies n_h = 2 generalized Householder updates token-by-token, reloading and writing back the dense d_h × d_h matrix state from HBM at every step.",
+          "origin": "Siems et al. (2025), arXiv:2502.10297 §3",
+          "arithmetic": {
+            "expr": "13nd² (n_h=2, h=8)",
+            "terms": {
+              "nd2": 13
+            }
+          },
+          "bandwidth": {
+            "expr": "2nd² (FP32 state reload)",
+            "terms": {
+              "nd2": 2,
+              "nd": 32
+            }
+          },
+          "depth": {
+            "expr": "O(n)",
+            "kind": "n"
+          },
+          "notes": "Linear O(n) arithmetic and constant state size, yet naive per-token state reload burns 137 GB at (n=16k, d=2048) and runs sequentially in n steps."
+        },
+        {
+          "id": "gdp-chunk-wy-2025",
+          "name": "Gdp · WY",
+          "fullName": "Chunkwise Parallel WY Reduction (C=64, n_h=2, h=8, FP32)",
+          "strategy": "Groups tokens into chunks of C = 64, packs the n_h·C affine Householder updates via the WY representation into dense Tensor-Core GEMMs, and passes state across chunk boundaries only.",
+          "origin": "Siems et al. (2025), arXiv:2502.10297 §3.2 / FLA",
+          "arithmetic": {
+            "expr": "13nd² + 768nd (C=64)",
+            "terms": {
+              "nd2": 13,
+              "nd": 768
+            }
+          },
+          "bandwidth": {
+            "expr": "(1/32)nd² + 32nd (FP32)",
+            "terms": {
+              "nd2": 0.03125,
+              "nd": 32
+            }
+          },
+          "depth": {
+            "expr": "O(n/C)",
+            "kind": "n_over_c",
+            "chunk": 64
+          },
+          "notes": "Same primitive, ~43× less data movement (3.2 GB vs 137 GB at n=16k) and 64× shorter depth (n/C = 256 sequential chunks; full O(log n) prefix scan is also possible via affine monoid composition)."
         }
       ]
     }

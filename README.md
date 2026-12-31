@@ -1,6 +1,6 @@
-# Token-State & Compute Atlas (`v0.4.0` — Transformer 2017)
+# Token-State & Compute Atlas (`v0.5.0` — Transformer 2017 + Gated DeltaProduct)
 
-One unified schema, two linked coordinate systems, and three separated levels of abstraction — now populated strictly with the original *Attention Is All You Need* (Vaswani et al., 2017): **`5 / 124` primitives**, **`6` algorithms**, **`1` molecule** (`Transformer (2017)`). The previous 53-entry `v0.2.0` catalog remains preserved in Git at tag `v0.2.0-archive`.
+One unified schema, two linked coordinate systems, and three separated levels of abstraction — currently populated with the original *Attention Is All You Need* (Vaswani et al., 2017) and *DeltaProduct* / Gated DeltaProduct (Siems et al., NeurIPS 2025, `arXiv:2502.10297`): **`6 / 124` primitives**, **`8` algorithms**, **`1` molecule** (`Transformer (2017)`). The previous 53-entry `v0.2.0` catalog remains preserved in Git at tag `v0.2.0-archive`.
 
 $$M \mapsto \underbrace{(P, W, R)}_{\text{State Atlas (categorical)}} \;\oplus\; \underbrace{(A, B, D)}_{\text{Compute Atlas (quantitative)}}$$
 

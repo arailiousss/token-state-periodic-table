@@ -210,12 +210,14 @@
   function fmtPlainTick(axisId, exp) {
     const val = Math.pow(10, Math.round(exp));
     if (axisId === "B") {
+      if (val >= 1e15) return `${+(val / 1e15).toPrecision(2)} PB`;
       if (val >= 1e12) return `${+(val / 1e12).toPrecision(2)} TB`;
       if (val >= 1e9) return `${+(val / 1e9).toPrecision(2)} GB`;
       if (val >= 1e6) return `${+(val / 1e6).toPrecision(2)} MB`;
       if (val >= 1e3) return `${+(val / 1e3).toPrecision(2)} KB`;
       return `${Math.round(val)} B`;
     }
+    if (val >= 1e15) return `${+(val / 1e15).toPrecision(2)}P`;
     if (val >= 1e12) return `${+(val / 1e12).toPrecision(2)}T`;
     if (val >= 1e9) return `${+(val / 1e9).toPrecision(2)}B`;
     if (val >= 1e6) return `${+(val / 1e6).toPrecision(2)}M`;
@@ -371,6 +373,7 @@
   function evalDepth(depth, n) {
     if (!depth) return 1;
     if (depth.kind === "n") return n;
+    if (depth.kind === "n_over_c") return Math.max(1, Math.ceil(n / (depth.chunk || 64)));
     if (depth.kind === "log2n") return Math.max(1, Math.ceil(Math.log2(n)));
     return 1;
   }
@@ -505,9 +508,9 @@
           }
           if (pts.length >= 2) {
             const last = pts[pts.length - 1].split(",");
-            const insideY = it.ratio === 1 ? Number(last[1]) + 15 : Number(last[1]) - 6;
+            const insideY = Number(last[1]) + 15;
             refSvg += `<polyline points="${pts.join(" ")}" fill="none" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="5 5" opacity="0.72" />`;
-            refSvg += `<text x="${Number(last[0]) - 8}" y="${insideY}" text-anchor="end" font-size="9.5" fill="var(--ink-muted)" font-family="var(--font-mono)">${it.label}</text>`;
+            refSvg += `<text x="${Number(last[0]) - 8}" y="${insideY}" text-anchor="end" font-size="9.5" fill="var(--ink-muted)" font-family="var(--font-mono)" paint-order="stroke" stroke="var(--bg-surface)" stroke-width="3">${it.label}</text>`;
           }
         });
       } else {
@@ -630,21 +633,27 @@
       "ln-post-2017": { dx: 11, dy: 4, anchor: "start" },
       "lin-gemm-2017": { dx: 0, dy: -13, anchor: "middle" },
       "ffn-dense-2017": { dx: 11, dy: 4, anchor: "start" },
-      "sda-prefill-naive-2017": { dx: 0, dy: -14, anchor: "middle" },
-      "sda-decode-kv-2017": { dx: -12, dy: 4, anchor: "end" },
+      "sda-prefill-naive-2017": { dx: 12, dy: 4, anchor: "start" },
+      "sda-decode-kv-2017": { dx: 12, dy: 4, anchor: "start" },
+      "gdp-seq-2025": { dx: -12, dy: 4, anchor: "end" },
+      "gdp-chunk-wy-2025": { dx: -12, dy: 4, anchor: "end" },
     };
     if (pair === "AD" || pair === "BD") {
       labelOffsets["ln-post-2017"] = { dx: 0, dy: -13, anchor: "middle" };
       labelOffsets["ffn-dense-2017"] = { dx: 0, dy: -13, anchor: "middle" };
       labelOffsets["lin-gemm-2017"] = { dx: 0, dy: -26, anchor: "middle" };
       labelOffsets["sda-prefill-naive-2017"] = { dx: 11, dy: 4, anchor: "start" };
-      labelOffsets["sda-decode-kv-2017"] = { dx: -12, dy: 16, anchor: "end" };
+      labelOffsets["sda-decode-kv-2017"] = { dx: -12, dy: -13, anchor: "end" };
+      labelOffsets["gdp-seq-2025"] = { dx: -12, dy: 14, anchor: "end" };
+      labelOffsets["gdp-chunk-wy-2025"] = { dx: -12, dy: 4, anchor: "end" };
     }
     if (pair === "BD") {
       labelOffsets["emb-gather-2017"] = { dx: -14, dy: -14, anchor: "end" };
       labelOffsets["ln-post-2017"] = { dx: -14, dy: -27, anchor: "end" };
       labelOffsets["lin-gemm-2017"] = { dx: 10, dy: -14, anchor: "start" };
       labelOffsets["ffn-dense-2017"] = { dx: 11, dy: -14, anchor: "start" };
+      labelOffsets["gdp-chunk-wy-2025"] = { dx: 12, dy: 4, anchor: "start" };
+      labelOffsets["gdp-seq-2025"] = { dx: -12, dy: 4, anchor: "end" };
     }
 
     pts.forEach((pt) => {
@@ -1445,7 +1454,11 @@
             <div class="insp-block-label">Level 3 · Realization (Measured Properties)</div>
             <div class="level-slot-box">
               <strong>No isolated kernel benchmarks yet</strong>
-              Paper context: 8× NVIDIA P100 GPUs (end-to-end training of the full Transformer molecule, not isolated ${escapeHtml(entry.symbol)} kernel throughput/energy).
+              ${
+                entry.molecules?.includes("transformer-2017")
+                  ? `Paper context: 8× NVIDIA P100 GPUs (end-to-end training of the full Transformer molecule, not isolated ${escapeHtml(entry.symbol)} kernel throughput/energy).`
+                  : `No empirical hardware runs attached yet for ${escapeHtml(entry.symbol)} (throughput, latency, memory, energy across GPUs/accelerators).`
+              }
             </div>
           </div>
         `;
@@ -1583,10 +1596,10 @@
 
     return `
       <div>
-        <div class="insp-kicker">6-Axis Unified Atlas · v0.4.0</div>
-        <h2 class="insp-title">Transformer (2017) Indexed</h2>
+        <div class="insp-kicker">6-Axis Unified Atlas · v0.5.0</div>
+        <h2 class="insp-title">Two Eras, One Map</h2>
         <p class="insp-prose" style="margin-top:8px">
-          All <strong>5 canonical primitives</strong> from <em>Attention Is All You Need</em> are placed in State (<code>P×W×R</code>) and plotted as <strong>6 algorithms</strong> in Compute (<code>A×B×D</code>).
+          <strong>${entries.length} primitives</strong> across <strong>${algorithmCount} algorithms</strong> — comparing <em>Transformer (2017)</em> directly against <strong>Gated DeltaProduct (2025)</strong> at <code>P1 · W3 · R0</code>.
         </p>
       </div>
 
