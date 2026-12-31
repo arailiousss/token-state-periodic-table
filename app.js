@@ -212,6 +212,7 @@
   function fmtPlainTick(axisId, exp) {
     const val = Math.pow(10, Math.round(exp));
     if (axisId === "B") {
+      if (val >= 1e18) return `${+(val / 1e18).toPrecision(2)} EB`;
       if (val >= 1e15) return `${+(val / 1e15).toPrecision(2)} PB`;
       if (val >= 1e12) return `${+(val / 1e12).toPrecision(2)} TB`;
       if (val >= 1e9) return `${+(val / 1e9).toPrecision(2)} GB`;
@@ -219,6 +220,7 @@
       if (val >= 1e3) return `${+(val / 1e3).toPrecision(2)} KB`;
       return `${Math.round(val)} B`;
     }
+    if (val >= 1e18) return `${+(val / 1e18).toPrecision(2)}E`;
     if (val >= 1e15) return `${+(val / 1e15).toPrecision(2)}P`;
     if (val >= 1e12) return `${+(val / 1e12).toPrecision(2)}T`;
     if (val >= 1e9) return `${+(val / 1e9).toPrecision(2)}B`;
@@ -341,6 +343,8 @@
 
   function fmtValHuman(axisId, val) {
     if (axisId === "B") {
+      if (val >= 1e18) return `${(val / 1e18).toFixed(val >= 1e19 ? 0 : 1)} EB`;
+      if (val >= 1e15) return `${(val / 1e15).toFixed(val >= 1e16 ? 0 : 1)} PB`;
       if (val >= 1e12) return `${(val / 1e12).toFixed(val >= 1e13 ? 0 : 1)} TB`;
       if (val >= 1e9) return `${(val / 1e9).toFixed(val >= 1e10 ? 0 : 1)} GB`;
       if (val >= 1e6) return `${(val / 1e6).toFixed(val >= 1e7 ? 0 : 1)} MB`;
@@ -352,6 +356,8 @@
       if (val >= 1e3) return `${(val / 1e3).toFixed(val >= 1e4 ? 0 : 1)}k`;
       return `${Math.round(val)}`;
     }
+    if (val >= 1e18) return `${(val / 1e18).toFixed(val >= 1e19 ? 0 : 1)}E`;
+    if (val >= 1e15) return `${(val / 1e15).toFixed(val >= 1e16 ? 0 : 1)}P`;
     if (val >= 1e12) return `${(val / 1e12).toFixed(val >= 1e13 ? 0 : 2)}T`;
     if (val >= 1e9) return `${(val / 1e9).toFixed(val >= 1e10 ? 0 : 1)}B`;
     if (val >= 1e6) return `${(val / 1e6).toFixed(val >= 1e7 ? 0 : 1)}M`;
@@ -362,6 +368,7 @@
   function evalCostTerms(terms = {}, n, d) {
     const logN = Math.max(1, Math.log2(Math.max(2, n)));
     return (
+      (terms.n3 || 0) * n * n * n +
       (terms.n2d || 0) * n * n * d +
       (terms.nd2 || 0) * n * d * d +
       (terms.n2 || 0) * n * n +
@@ -2109,10 +2116,10 @@
 
     return `
       <div>
-        <div class="insp-kicker">6-Axis Unified Atlas · v0.25.0</div>
-        <h2 class="insp-title">115 Models, 20 Atoms</h2>
+        <div class="insp-kicker">6-Axis Unified Atlas · v0.26.0</div>
+        <h2 class="insp-title">117 Models, 21 Atoms</h2>
         <p class="insp-prose" style="margin-top:8px">
-          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${realizationCount} realizations</strong> · <strong>${molecules.length} molecules</strong> — adding <strong>IBM Granite, AllenAI OLMo/Molmo, Tencent Hunyuan, Cohere, xAI Grok-1, StepFun Step-3/3.5, and Baidu ERNIE 4.5</strong> with zero new cells.
+          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${realizationCount} realizations</strong> · <strong>${molecules.length} molecules</strong> — opening the bottom-right corner <strong>P6·W4·R3 (<code>Tri</code>)</strong> with <strong>AlphaFold 2 Evoformer &amp; AlphaFold 3 Pairformer</strong>!
         </p>
       </div>
 

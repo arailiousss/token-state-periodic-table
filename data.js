@@ -2,8 +2,8 @@
 window.ATLAS_SCHEMA = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Unified Computational Atlas",
-  "version": "0.25.0",
-  "stage": "115-molecules-20-primitives-34-algorithms",
+  "version": "0.26.0",
+  "stage": "117-molecules-21-primitives-35-algorithms",
   "description": "One unified schema, two linked coordinate systems — categorical State Atlas (P × W × R) and quantitative Compute Atlas (A × B × D) — separating Primitives (elements & isotopes), Algorithms (allotropes), and Realizations (measured hardware properties).",
   "mapping": {
     "formula": "M ↦ (P, W, R)_State ⊕ (A, B, D)_Compute",
@@ -562,7 +562,9 @@ window.ATLAS_SCHEMA = {
         "grok-1-2024",
         "step-3-2025",
         "step-3.5-flash-2026",
-        "ernie-4.5-2025"
+        "ernie-4.5-2025",
+        "alphafold2-evoformer-2021",
+        "alphafold3-pairformer-2024"
       ],
       "algorithms": [
         {
@@ -999,7 +1001,9 @@ window.ATLAS_SCHEMA = {
         "grok-1-2024",
         "step-3-2025",
         "step-3.5-flash-2026",
-        "ernie-4.5-2025"
+        "ernie-4.5-2025",
+        "alphafold2-evoformer-2021",
+        "alphafold3-pairformer-2024"
       ],
       "algorithms": [
         {
@@ -1166,7 +1170,9 @@ window.ATLAS_SCHEMA = {
         "grok-1-2024",
         "step-3-2025",
         "step-3.5-flash-2026",
-        "ernie-4.5-2025"
+        "ernie-4.5-2025",
+        "alphafold2-evoformer-2021",
+        "alphafold3-pairformer-2024"
       ],
       "algorithms": [
         {
@@ -1334,7 +1340,9 @@ window.ATLAS_SCHEMA = {
         "grok-1-2024",
         "step-3-2025",
         "step-3.5-flash-2026",
-        "ernie-4.5-2025"
+        "ernie-4.5-2025",
+        "alphafold2-evoformer-2021",
+        "alphafold3-pairformer-2024"
       ],
       "algorithms": [
         {
@@ -1502,7 +1510,9 @@ window.ATLAS_SCHEMA = {
         "grok-1-2024",
         "step-3-2025",
         "step-3.5-flash-2026",
-        "ernie-4.5-2025"
+        "ernie-4.5-2025",
+        "alphafold2-evoformer-2021",
+        "alphafold3-pairformer-2024"
       ],
       "algorithms": [
         {
@@ -2596,6 +2606,60 @@ window.ATLAS_SCHEMA = {
             "kind": "log2n"
           },
           "notes": "Sits just above FA-1/2 in A/B while unlocking full noncommutative W3 dynamics over P4 KV caches."
+        }
+      ]
+    },
+    {
+      "id": "pair-triangle-update",
+      "symbol": "Tri",
+      "name": "Triangle Pair Update",
+      "mechanism": "Persistent O(n²) pair-tensor state updated via gated O(n³) triangular multiplication & attention",
+      "origin": "Jumper et al. (2021, Nature 596:583–589), AlphaFold 2 (doi:10.1038/s41586-021-03819-2); Abramson et al. (2024, Nature), AlphaFold 3 (doi:10.1038/s41586-024-07487-w)",
+      "period": 6,
+      "write": 4,
+      "read": 3,
+      "geometry": "p",
+      "equation": "Z'_{ij} = Z_{ij} + g_{ij} ⊙ LN(W_o Σ_{k=1}^{n} a_{ik} ⊙ b_{jk});   Z_{ij} ∈ ℝ^{c_z} (persistent across all 48 blocks)",
+      "plainSummary": "Instead of throwing away the n×n pairwise table after each attention layer, Evoformer and Pairformer keep the entire n×n grid of residue-pair relationships alive across all 48 blocks — updating every edge (i, j) by reasoning over every third residue k (triangles!).",
+      "analogy": "A living city-to-city mileage and geometry table updated over 48 rounds using the triangle inequality: checking every city k between i and j.",
+      "stateProfile": {
+        "scaling": "O(n² · c_z) / P6 Super-Quasilinear",
+        "detail": "Persistent pair tensor Z ∈ ℝ^{n×n×c_z} (c_z = 128 → 512·n² bytes FP32; ~137 GB at n=16k, 8.8 TB at n=128k!)."
+      },
+      "caveat": "First canonical occupant of row P6 (Super-Quasilinear) AND the maximum-complexity corner P6·W4·R3! Distinct from Sda (P4): in Sda the n×n score matrix is transient workspace, whereas in Tri the n×n pair tensor IS the persistent state updated across layers.",
+      "isotopes": [
+        "AlphaFold 2 Evoformer (Nature 2021, doi:10.1038/s41586-021-03819-2): MSA track + persistent pair tensor + outgoing/incoming triangle mult & attention",
+        "AlphaFold 3 Pairformer (Nature 2024, doi:10.1038/s41586-024-07487-w): streamlined 48-block single+pair trunk feeding all-atom diffusion denoiser"
+      ],
+      "molecules": [
+        "alphafold2-evoformer-2021",
+        "alphafold3-pairformer-2024"
+      ],
+      "algorithms": [
+        {
+          "id": "tri-pair-update-2021",
+          "name": "Tri · 3-Edge",
+          "fullName": "Triangle Multiplicative Update · Persistent Pair Tensor (c_z=128, FP32)",
+          "strategy": "Dense O(n³) 3-index contraction over all residue triangles (i, k, j) updating the persistent n×n×c_z pair state in parallel.",
+          "origin": "Jumper et al. (2021), Supplementary §1.6.5–1.6.7 (doi:10.1038/s41586-021-03819-2)",
+          "arithmetic": {
+            "expr": "2·c_z·n³ + 8·c_z²·n² (c_z=128)",
+            "terms": {
+              "n3": 256,
+              "n2": 131072
+            }
+          },
+          "bandwidth": {
+            "expr": "4·3·c_z·n² = 1536·n² (FP32, c_z=128 pair R/W)",
+            "terms": {
+              "n2": 1536
+            }
+          },
+          "depth": {
+            "expr": "O(log n)",
+            "kind": "log2n"
+          },
+          "notes": "Literally occupies the extreme P6·W4·R3 corner — cubic O(n³) compute explains why protein trunks crop n ≤ ~768–2048 residues!"
         }
       ]
     }
@@ -4508,6 +4572,40 @@ window.ATLAS_SCHEMA = {
         "residual-linear-projection"
       ],
       "notes": "Baidu flagship open-source heterogeneous MoE lineup."
+    },
+    {
+      "id": "alphafold2-evoformer-2021",
+      "name": "AlphaFold 2 Evoformer (2021)",
+      "origin": "Jumper et al. (2021), Highly accurate protein structure prediction with AlphaFold (Nature 596:583–589, doi:10.1038/s41586-021-03819-2)",
+      "summary": "Opens P6·W4·R3 (Tri) — the maximum-complexity corner of the entire atlas! Couples an MSA attention track (Sda) with a persistent O(n²) pair tensor updated via O(n³) triangular multiplication and attention.",
+      "specs": "48 Evoformer blocks; persistent Z ∈ ℝ^{n×n×128} pair tensor + MSA track + Structure Module (IPA).",
+      "trainingNote": "Nobel Prize-winning proof that P6·W4·R3 is essential when geometry demands persistent pairwise edge reasoning.",
+      "components": [
+        "pair-triangle-update",
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "First canonical occupant of row P6 (Super-Quasilinear)!"
+    },
+    {
+      "id": "alphafold3-pairformer-2024",
+      "name": "AlphaFold 3 Pairformer (2024)",
+      "origin": "Abramson et al. (2024), Accurate structure prediction of biomolecular interactions with AlphaFold 3 (Nature, doi:10.1038/s41586-024-07487-w)",
+      "summary": "Zero new (P, W, R) cells: replaces the heavy MSA Evoformer trunk with a streamlined 48-block Pairformer (Tri P6·W4·R3 + pair-biased Sda) conditioning an all-atom Cartesian diffusion module.",
+      "specs": "48 Pairformer blocks over single + persistent O(n²) pair representations, unifying proteins, DNA, RNA, ligands, and ions + diffusion head.",
+      "trainingNote": "Combines P6·W4·R3 pair-geometry reasoning with iterative diffusion coordinate synthesis.",
+      "components": [
+        "pair-triangle-update",
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Second canonical biomolecular architecture occupying P6·W4·R3."
     }
   ]
 };
