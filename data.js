@@ -2,8 +2,8 @@
 window.ATLAS_SCHEMA = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Unified Computational Atlas",
-  "version": "0.24.0",
-  "stage": "100-molecules-20-primitives-34-algorithms",
+  "version": "0.25.0",
+  "stage": "115-molecules-20-primitives-34-algorithms",
   "description": "One unified schema, two linked coordinate systems — categorical State Atlas (P × W × R) and quantitative Compute Atlas (A × B × D) — separating Primitives (elements & isotopes), Algorithms (allotropes), and Realizations (measured hardware properties).",
   "mapping": {
     "formula": "M ↦ (P, W, R)_State ⊕ (A, B, D)_Compute",
@@ -485,7 +485,8 @@ window.ATLAS_SCHEMA = {
         "Diff Transformer (arXiv:2410.05258): (softmax(Q₁K₁ᵀ) − λ softmax(Q₂K₂ᵀ)) V noise-canceling readout",
         "FlashAttention 1–4 (arXiv:2205.14135, 2307.08691, 2407.08608, 2603.05451): exact IO-aware Level 2 algorithms (0 new primitives) with A100/H100/B200 Level 3 realizations",
         "Ring Attention (Liu et al., 2023, arXiv:2310.01889): distributed multi-device ring overlapping KV-block comm with local tiled attention",
-        "Diffusion LLMs / Masked Bidirectional Denoising (arXiv:2107.03006, 2310.16834, 2406.07524, 2502.09992, 2503.09573, 2508.15487, 2512.15745): same Sda (P4·W0·R1) without causal mask, iterated across T denoising steps"
+        "Diffusion LLMs / Masked Bidirectional Denoising (arXiv:2107.03006, 2310.16834, 2406.07524, 2502.09992, 2503.09573, 2508.15487, 2512.15745): same Sda (P4·W0·R1) without causal mask, iterated across T denoising steps",
+        "Step-3 MFA (arXiv:2507.19427): Multi-Matrix Factorization Attention — low-rank KV compression sibling to MLA"
       ],
       "molecules": [
         "transformer-2017",
@@ -546,7 +547,22 @@ window.ATLAS_SCHEMA = {
         "bd3-lm-2025",
         "fast-dllm-dkv-2025",
         "mercury-seed-diff-2025",
-        "dream-llada2-gemini-2025"
+        "dream-llada2-gemini-2025",
+        "granite-3-2024",
+        "granite-4-2025",
+        "olmo-1-2024",
+        "olmoe-2024",
+        "molmo-2024",
+        "olmo-2-2025",
+        "olmo-3-2025",
+        "hunyuan-large-2024",
+        "hunyuan-turbos-2025",
+        "aya-expanse-2024",
+        "command-a-2025",
+        "grok-1-2024",
+        "step-3-2025",
+        "step-3.5-flash-2026",
+        "ernie-4.5-2025"
       ],
       "algorithms": [
         {
@@ -968,7 +984,22 @@ window.ATLAS_SCHEMA = {
         "bd3-lm-2025",
         "fast-dllm-dkv-2025",
         "mercury-seed-diff-2025",
-        "dream-llada2-gemini-2025"
+        "dream-llada2-gemini-2025",
+        "granite-3-2024",
+        "granite-4-2025",
+        "olmo-1-2024",
+        "olmoe-2024",
+        "molmo-2024",
+        "olmo-2-2025",
+        "olmo-3-2025",
+        "hunyuan-large-2024",
+        "hunyuan-turbos-2025",
+        "aya-expanse-2024",
+        "command-a-2025",
+        "grok-1-2024",
+        "step-3-2025",
+        "step-3.5-flash-2026",
+        "ernie-4.5-2025"
       ],
       "algorithms": [
         {
@@ -1120,7 +1151,22 @@ window.ATLAS_SCHEMA = {
         "bd3-lm-2025",
         "fast-dllm-dkv-2025",
         "mercury-seed-diff-2025",
-        "dream-llada2-gemini-2025"
+        "dream-llada2-gemini-2025",
+        "granite-3-2024",
+        "granite-4-2025",
+        "olmo-1-2024",
+        "olmoe-2024",
+        "molmo-2024",
+        "olmo-2-2025",
+        "olmo-3-2025",
+        "hunyuan-large-2024",
+        "hunyuan-turbos-2025",
+        "aya-expanse-2024",
+        "command-a-2025",
+        "grok-1-2024",
+        "step-3-2025",
+        "step-3.5-flash-2026",
+        "ernie-4.5-2025"
       ],
       "algorithms": [
         {
@@ -1273,7 +1319,22 @@ window.ATLAS_SCHEMA = {
         "bd3-lm-2025",
         "fast-dllm-dkv-2025",
         "mercury-seed-diff-2025",
-        "dream-llada2-gemini-2025"
+        "dream-llada2-gemini-2025",
+        "granite-3-2024",
+        "granite-4-2025",
+        "olmo-1-2024",
+        "olmoe-2024",
+        "molmo-2024",
+        "olmo-2-2025",
+        "olmo-3-2025",
+        "hunyuan-large-2024",
+        "hunyuan-turbos-2025",
+        "aya-expanse-2024",
+        "command-a-2025",
+        "grok-1-2024",
+        "step-3-2025",
+        "step-3.5-flash-2026",
+        "ernie-4.5-2025"
       ],
       "algorithms": [
         {
@@ -1426,7 +1487,22 @@ window.ATLAS_SCHEMA = {
         "bd3-lm-2025",
         "fast-dllm-dkv-2025",
         "mercury-seed-diff-2025",
-        "dream-llada2-gemini-2025"
+        "dream-llada2-gemini-2025",
+        "granite-3-2024",
+        "granite-4-2025",
+        "olmo-1-2024",
+        "olmoe-2024",
+        "molmo-2024",
+        "olmo-2-2025",
+        "olmo-3-2025",
+        "hunyuan-large-2024",
+        "hunyuan-turbos-2025",
+        "aya-expanse-2024",
+        "command-a-2025",
+        "grok-1-2024",
+        "step-3-2025",
+        "step-3.5-flash-2026",
+        "ernie-4.5-2025"
       ],
       "algorithms": [
         {
@@ -1629,7 +1705,9 @@ window.ATLAS_SCHEMA = {
         "zamba2-vl-2026",
         "min-rnn-2024",
         "gla-2024",
-        "hgrn2-2024"
+        "hgrn2-2024",
+        "granite-4-2025",
+        "hunyuan-turbos-2025"
       ],
       "algorithms": [
         {
@@ -1762,7 +1840,9 @@ window.ATLAS_SCHEMA = {
         "ttt-2024",
         "titans-2025",
         "deltanet-2024",
-        "comba-mesanet-2025"
+        "comba-mesanet-2025",
+        "granite-4-2025",
+        "hunyuan-turbos-2025"
       ],
       "algorithms": [
         {
@@ -1976,7 +2056,9 @@ window.ATLAS_SCHEMA = {
         "miras-2025",
         "atlas-behrouz-2025",
         "nested-learning-hope-2025",
-        "based-2024"
+        "based-2024",
+        "command-a-2025",
+        "step-3.5-flash-2026"
       ],
       "algorithms": [
         {
@@ -4180,6 +4262,252 @@ window.ATLAS_SCHEMA = {
         "residual-linear-projection"
       ],
       "notes": "Frontier-scale culmination of the 2025 discrete diffusion wave."
+    },
+    {
+      "id": "granite-3-2024",
+      "name": "IBM Granite 3.0–3.2",
+      "origin": "IBM Research (2024–2025 public release, Apache 2.0), Granite 3.0 & 3.2",
+      "summary": "Zero new (P, W, R) cells: enterprise dense (2B/8B) and sparse MoE (1B/3B active) Transformers; Granite 3.2 adds reasoning toggle and vision support.",
+      "specs": "2B/8B dense & 1B/3B-active MoE, 12T+ tokens, Apache 2.0; 3.2 adds thinking toggle & document vision.",
+      "trainingNote": "Public model releases (no standalone arXiv ID asserted).",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Predecessor to IBM Granite 4.0 Mamba-2 hybrid."
+    },
+    {
+      "id": "granite-4-2025",
+      "name": "IBM Granite 4.0 Hybrid",
+      "origin": "IBM Research (2025 public release, Apache 2.0), Granite 4.0 (H-Small / H-Tiny / H-Micro)",
+      "summary": "Zero new (P, W, R) cells: transitions enterprise Granite to a Mamba-2 SSM + Attention hybrid (S6 + Conv + Sda + MoE Ffn), cutting memory >70% and doubling inference speed.",
+      "specs": "Mamba-2 SSD majority layers interleaved with sparse global attention & MoE; evaluated across long contexts (trained to 528K), Apache 2.0.",
+      "trainingNote": "Public model releases (no standalone arXiv ID asserted).",
+      "components": [
+        "selective-state-space-s6",
+        "causal-depthwise-conv1d",
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Major enterprise adoption of the Mamba-2 + Attention hybrid blueprint."
+    },
+    {
+      "id": "olmo-1-2024",
+      "name": "OLMo 1 (2024)",
+      "origin": "Groeneveld et al. (2024), OLMo: Accelerating the Science of Language Models (arXiv:2402.00838)",
+      "summary": "Zero new (P, W, R) cells: fully open dense Transformer releasing weights, Dolma training data, code, and checkpoints for transparent science.",
+      "specs": "1B/7B dense decoder Transformer, SwiGLU, RoPE, non-parametric LayerNorm, fully open recipe.",
+      "trainingNote": "Benchmark for complete open-science reproducibility.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "AllenAI (Ai2) flagship open-science LLM."
+    },
+    {
+      "id": "olmoe-2024",
+      "name": "OLMoE (2024)",
+      "origin": "Muennighoff et al. (2024), OLMoE: Open Mixture-of-Experts Language Models (arXiv:2409.02060)",
+      "summary": "Zero new (P, W, R) cells: fully open sparse MoE Transformer (Ffn isotope, P0·W0·R3) matching larger dense models at a fraction of active FLOPs.",
+      "specs": "6.9B total / 1.3B active MoE (64 experts, top-8), QK-Norm, RoPE, SwiGLU, open data & logs.",
+      "trainingNote": "Open-science reference for sparse MoE routing studies.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "AllenAI sparse Mixture-of-Experts line."
+    },
+    {
+      "id": "molmo-2024",
+      "name": "Molmo & PixMo (2024)",
+      "origin": "Deitke et al. (2024), Molmo and PixMo: Open Weights and Open Data for State-of-the-Art Vision-Language Models (arXiv:2409.17146)",
+      "summary": "Zero new (P, W, R) cells: fully open non-distilled VLM combining vision encoder + dense Transformer LLM (Sda + Ffn + Ln + Emb + Lin) with pointing/grounding.",
+      "specs": "1B–72B VLMs trained on open PixMo dataset (no proprietary teacher distillation).",
+      "trainingNote": "Multimodal visual grounding built on standard Transformer primitives.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "AllenAI open vision-language series."
+    },
+    {
+      "id": "olmo-2-2025",
+      "name": "OLMo 2 (2025)",
+      "origin": "OLMo Team (2025), 2 OLMo 2 Furious (arXiv:2501.00656)",
+      "summary": "Zero new (P, W, R) cells: 7B/13B/32B dense Transformer with post-norm/QK-Norm stability upgrades, Dolmino mix, and fully open RLVR post-training.",
+      "specs": "7B, 13B, 32B dense; RMSNorm + QK-Norm; open checkpoints, logs, and data.",
+      "trainingNote": "Same 5 core primitives as OLMo 1 with refined training stability.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "AllenAI second-generation open LLM."
+    },
+    {
+      "id": "olmo-3-2025",
+      "name": "OLMo 3 (2025)",
+      "origin": "AllenAI (2025), Olmo 3 (arXiv:2512.13961)",
+      "summary": "Zero new (P, W, R) cells: 7B/32B fully open Base, Instruct, Think (long-CoT reasoning), and RL-Zero lifecycle releases over standard Transformer primitives.",
+      "specs": "7B & 32B dense; full model-flow transparency across pre-training, mid-training, SFT, DPO, and RLVR.",
+      "trainingNote": "Advancement is full open lifecycle & RLVR post-training rather than a new state cell.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "AllenAI third-generation open reasoning suite."
+    },
+    {
+      "id": "hunyuan-large-2024",
+      "name": "Hunyuan-Large (2024)",
+      "origin": "Sun et al. (2024), Hunyuan-Large: An Open-Source MoE Model with 52 Billion Activated Parameters by Tencent (arXiv:2411.02265)",
+      "summary": "Zero new (P, W, R) cells: 389B / 52B active sparse MoE Transformer with GQA + Cross-Layer Attention KV sharing and 256K context.",
+      "specs": "389B total / 52B active MoE, GQA + Cross-Layer Attention (KV compression), 256K context.",
+      "trainingNote": "Cross-layer KV sharing is a Level 2 memory-traffic optimization on Sda.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Tencent first-generation massive open MoE."
+    },
+    {
+      "id": "hunyuan-turbos-2025",
+      "name": "Hunyuan-TurboS (2025)",
+      "origin": "Tencent Hunyuan Team (2025), Hunyuan-TurboS: Advancing Large Language Models through Mamba-Transformer Synergy and Adaptive Chain-of-Thought (arXiv:2505.15431)",
+      "summary": "Zero new (P, W, R) cells: flagship 560B / 56B active Mamba-2 + Attention MoE hybrid (128 layers, AMF/MF layout, 16T tokens, 256K ctx) with adaptive long/short CoT.",
+      "specs": "560B total / 56B active MoE, 128 layers interleaving Mamba-2 (S6 + Conv) and Sda + MoE Ffn; powers Hunyuan-T1.",
+      "trainingNote": "One of the largest deployed Mamba-2 hybrid LLMs in production.",
+      "components": [
+        "selective-state-space-s6",
+        "causal-depthwise-conv1d",
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Major industrial validation of S6 + Sda synergy."
+    },
+    {
+      "id": "aya-expanse-2024",
+      "name": "Aya Expanse (2024)",
+      "origin": "Dang et al. (2024), Aya Expanse: Combining Research Breakthroughs for a New Multilingual Frontier (arXiv:2412.04261)",
+      "summary": "Zero new (P, W, R) cells: 8B/32B multilingual dense Transformers (23 languages) built via data arbitrage, multilingual preference training, and model merging.",
+      "specs": "8B & 32B dense decoder Transformers; 23 languages; open weights (Cohere For AI).",
+      "trainingNote": "Multilingual capability leap achieved via data/post-training rather than a new state cell.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Cohere For AI flagship multilingual open-weight line."
+    },
+    {
+      "id": "command-a-2025",
+      "name": "Command A (2025)",
+      "origin": "Cohere (2025 public release), Command A",
+      "summary": "Zero new (P, W, R) cells: 111B enterprise Transformer alternating local sliding-window attention (Swa, P1·W0·R1) with global attention (Sda, P4·W0·R1) up to 256K context.",
+      "specs": "111B dense hybrid Swa+Sda attention, 256K ctx, optimized for RAG/agents on 2 GPUs.",
+      "trainingNote": "Public model release (no standalone arXiv ID asserted).",
+      "components": [
+        "sliding-window-attention",
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Cohere enterprise RAG & agentic flagship."
+    },
+    {
+      "id": "grok-1-2024",
+      "name": "Grok-1 (2024)",
+      "origin": "xAI (March 2024 public release, Apache 2.0), Grok-1",
+      "summary": "Zero new (P, W, R) cells: 314B / ~86B active sparse MoE base model (8 experts, top-2 routed, GQA, RoPE, GeGLU) open-sourced in JAX/Rust.",
+      "specs": "314B total / ~86B active MoE (8 experts, top-2), 64 layers, GQA, Apache 2.0 raw base checkpoint.",
+      "trainingNote": "Public weights release (no standalone arXiv ID asserted).",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "One of the largest early Apache 2.0 open-weight MoE checkpoints."
+    },
+    {
+      "id": "step-3-2025",
+      "name": "Step-3 (2025)",
+      "origin": "StepFun (2025), Step-3 is Large yet Affordable: Model-system Co-design for Cost-effective Decoding (arXiv:2507.19427)",
+      "summary": "Zero new (P, W, R) cells: 321B VLM / 316B LLM (~38B active MoE) introducing Multi-Matrix Factorization Attention (MFA, Sda isotope) + Attention-FFN Disaggregation (AFD).",
+      "specs": "321B VLM / 316B LLM, 48 experts (~38B active), MFA low-rank KV compression, AFD disaggregated serving.",
+      "trainingNote": "MFA is a KV-factorization isotope on Sda (sibling to MLA); AFD is a Level 2/3 serving co-design.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "StepFun flagship model-system co-design release."
+    },
+    {
+      "id": "step-3.5-flash-2026",
+      "name": "Step 3.5 Flash (2026)",
+      "origin": "StepFun (2026), Step 3.5 Flash: Open Frontier-Level Intelligence with 11B Active Parameters (arXiv:2602.10604)",
+      "summary": "Zero new (P, W, R) cells: ultra-sparse 196B / 11B active MoE with interleaved 3:1 Sliding Window (Swa) : Full Attention (Sda) + Multi-Token Prediction (MTP-3).",
+      "specs": "196B total / 11B active (~5.6%) MoE, 3:1 Swa:Sda hybrid attention, MTP-3, RLVR agentic post-training.",
+      "trainingNote": "Same 6 canonical primitives as Mistral 7B / Command A / Gemma 2–4 hybrids.",
+      "components": [
+        "sliding-window-attention",
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "High-speed open-weight agentic reasoning model."
+    },
+    {
+      "id": "ernie-4.5-2025",
+      "name": "ERNIE 4.5 (2025)",
+      "origin": "Baidu (2025 public release, Apache 2.0), ERNIE 4.5 Model Family",
+      "summary": "Zero new (P, W, R) cells: 10-model Apache 2.0 family from 0.3B dense to 300B/47B text MoE and 28B/3B multimodal heterogeneous MoE (shared + modality-specific experts).",
+      "specs": "0.3B dense up to 300B / 47B active text MoE and 28B / 3B active VL MoE; Apache 2.0, PaddlePaddle.",
+      "trainingNote": "Public model release documentation (no standalone arXiv ID asserted).",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Baidu flagship open-source heterogeneous MoE lineup."
     }
   ]
 };

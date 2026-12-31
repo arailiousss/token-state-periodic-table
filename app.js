@@ -2109,10 +2109,10 @@
 
     return `
       <div>
-        <div class="insp-kicker">6-Axis Unified Atlas · v0.24.0</div>
-        <h2 class="insp-title">100 Models, 20 Atoms</h2>
+        <div class="insp-kicker">6-Axis Unified Atlas · v0.25.0</div>
+        <h2 class="insp-title">115 Models, 20 Atoms</h2>
         <p class="insp-prose" style="margin-top:8px">
-          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${realizationCount} realizations</strong> · <strong>${molecules.length} molecules</strong> — adding <strong>all Diffusion LLMs</strong> (D3PM → SEDD/MDLM → LLaDA/Dream/BD3/Mercury/Seed/LLaDA 2.0/Gemini Diffusion) as bidirectional <code>Sda</code> + <code>dLLM · T=32</code>.
+          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${realizationCount} realizations</strong> · <strong>${molecules.length} molecules</strong> — adding <strong>IBM Granite, AllenAI OLMo/Molmo, Tencent Hunyuan, Cohere, xAI Grok-1, StepFun Step-3/3.5, and Baidu ERNIE 4.5</strong> with zero new cells.
         </p>
       </div>
 
