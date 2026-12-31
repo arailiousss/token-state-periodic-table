@@ -567,10 +567,10 @@
 
     // Tier 1+: vertical/radial rings for dense clusters & horizontal D-stacks
     const rings = isHorizontalRow
-      ? [28, 44, 60, 78, 98, 120]
-      : [24, 38, 54, 72, 92, 114];
+      ? [28, 44, 60, 78, 98, 120, 144]
+      : [24, 38, 54, 72, 92, 114, 138];
     rings.forEach((rad, ri) => {
-      const steps = ri < 2 ? 12 : 16;
+      const steps = ri < 2 ? 12 : ri < 5 ? 16 : 20;
       for (let i = 0; i < steps; i++) {
         const ang = (i / steps) * Math.PI * 2;
         const dx = Math.cos(ang) * rad;
@@ -688,8 +688,8 @@
       placements[item.idx] = best;
     }
 
-    // Phase 2: coordinate-descent refinement (3 passes)
-    for (let pass = 0; pass < 3; pass++) {
+    // Phase 2: coordinate-descent refinement (5 passes)
+    for (let pass = 0; pass < 5; pass++) {
       let moved = false;
       for (const item of order) {
         const current = placements[item.idx];
@@ -2111,7 +2111,7 @@
         <div class="insp-kicker">6-Axis Unified Atlas · v0.23.0</div>
         <h2 class="insp-title">90 Models, 20 Atoms</h2>
         <p class="insp-prose" style="margin-top:8px">
-          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${realizationCount} realizations</strong> · <strong>${molecules.length} molecules</strong> — adding <strong>all of FLA</strong>, opening <strong>P2</strong> (<code>LogLa</code>) plus <strong><code>Fox</code> (P4·W2·R1)</strong> and <strong><code>PaTH</code> (P4·W3·R1)</strong>!
+          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${realizationCount} realizations</strong> · <strong>${molecules.length} molecules</strong> across <strong>P0–P2 &amp; P4</strong> and all five Write Algebra columns (<strong>W0–W4</strong>).
         </p>
       </div>
 
