@@ -2,8 +2,8 @@
 window.ATLAS_SCHEMA = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Unified Computational Atlas",
-  "version": "0.18.0",
-  "stage": "59-molecules-14-primitives",
+  "version": "0.19.0",
+  "stage": "66-molecules-14-primitives",
   "description": "One unified schema, two linked coordinate systems — categorical State Atlas (P × W × R) and quantitative Compute Atlas (A × B × D) — separating Primitives (elements & isotopes), Algorithms (allotropes), and Realizations (measured hardware properties).",
   "mapping": {
     "formula": "M ↦ (P, W, R)_State ⊕ (A, B, D)_Computation",
@@ -524,7 +524,14 @@ window.ATLAS_SCHEMA = {
         "mai-thinking-1-2026",
         "minimax-01-2025",
         "minimax-m1-2025",
-        "minimax-m2-series-2026"
+        "minimax-m2-series-2026",
+        "jamba-1.0-2024",
+        "jamba-1.5-2024",
+        "jamba-reasoning-3b-2025",
+        "jamba-2-2025",
+        "zamba-1-2024",
+        "zamba2-2024",
+        "zamba2-vl-2026"
       ],
       "algorithms": [
         {
@@ -744,7 +751,14 @@ window.ATLAS_SCHEMA = {
         "minimax-01-2025",
         "minimax-m1-2025",
         "minimax-m2-series-2026",
-        "minimax-m4-2026"
+        "minimax-m4-2026",
+        "jamba-1.0-2024",
+        "jamba-1.5-2024",
+        "jamba-reasoning-3b-2025",
+        "jamba-2-2025",
+        "zamba-1-2024",
+        "zamba2-2024",
+        "zamba2-vl-2026"
       ],
       "algorithms": [
         {
@@ -858,7 +872,14 @@ window.ATLAS_SCHEMA = {
         "minimax-01-2025",
         "minimax-m1-2025",
         "minimax-m2-series-2026",
-        "minimax-m4-2026"
+        "minimax-m4-2026",
+        "jamba-1.0-2024",
+        "jamba-1.5-2024",
+        "jamba-reasoning-3b-2025",
+        "jamba-2-2025",
+        "zamba-1-2024",
+        "zamba2-2024",
+        "zamba2-vl-2026"
       ],
       "algorithms": [
         {
@@ -970,7 +991,14 @@ window.ATLAS_SCHEMA = {
         "minimax-01-2025",
         "minimax-m1-2025",
         "minimax-m2-series-2026",
-        "minimax-m4-2026"
+        "minimax-m4-2026",
+        "jamba-1.0-2024",
+        "jamba-1.5-2024",
+        "jamba-reasoning-3b-2025",
+        "jamba-2-2025",
+        "zamba-1-2024",
+        "zamba2-2024",
+        "zamba2-vl-2026"
       ],
       "algorithms": [
         {
@@ -1082,7 +1110,14 @@ window.ATLAS_SCHEMA = {
         "minimax-01-2025",
         "minimax-m1-2025",
         "minimax-m2-series-2026",
-        "minimax-m4-2026"
+        "minimax-m4-2026",
+        "jamba-1.0-2024",
+        "jamba-1.5-2024",
+        "jamba-reasoning-3b-2025",
+        "jamba-2-2025",
+        "zamba-1-2024",
+        "zamba2-2024",
+        "zamba2-vl-2026"
       ],
       "algorithms": [
         {
@@ -1262,7 +1297,14 @@ window.ATLAS_SCHEMA = {
         "nemotron-3-nano",
         "nemotron-3-super-ultra",
         "codestral-mamba-2024",
-        "samba-2024"
+        "samba-2024",
+        "jamba-1.0-2024",
+        "jamba-1.5-2024",
+        "jamba-reasoning-3b-2025",
+        "jamba-2-2025",
+        "zamba-1-2024",
+        "zamba2-2024",
+        "zamba2-vl-2026"
       ],
       "algorithms": [
         {
@@ -1383,7 +1425,14 @@ window.ATLAS_SCHEMA = {
         "nemotron-3-nano",
         "nemotron-3-super-ultra",
         "codestral-mamba-2024",
-        "samba-2024"
+        "samba-2024",
+        "jamba-1.0-2024",
+        "jamba-1.5-2024",
+        "jamba-reasoning-3b-2025",
+        "jamba-2-2025",
+        "zamba-1-2024",
+        "zamba2-2024",
+        "zamba2-vl-2026"
       ],
       "algorithms": [
         {
@@ -2765,6 +2814,132 @@ window.ATLAS_SCHEMA = {
         "residual-linear-projection"
       ],
       "notes": "Flagship open-weight sparse-indexed multimodal MoE."
+    },
+    {
+      "id": "jamba-1.0-2024",
+      "name": "Jamba 1.0 (2024)",
+      "origin": "Lieber et al. (2024), Jamba: A Hybrid Transformer-Mamba Language Model (arXiv:2403.19887)",
+      "summary": "Zero new (P, W, R) cells: pioneered production Mamba-Transformer MoE at a 1:7 Attention-to-Mamba ratio (Sda + S6 + Conv + MoE Ffn), 52B total / 12B active.",
+      "specs": "52B total / 12B active MoE, 1:7 Sda:Mamba repeating block layout, 256K ctx, sharp KV-cache reduction vs. pure Transformers.",
+      "trainingNote": "Landmark proof that interleaving 1 global attention layer per 7 Mamba layers preserves in-context recall at scale.",
+      "components": [
+        "selective-state-space-s6",
+        "causal-depthwise-conv1d",
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "AI21 Labs first-generation hybrid SSM-Transformer MoE."
+    },
+    {
+      "id": "jamba-1.5-2024",
+      "name": "Jamba-1.5 Mini / Large",
+      "origin": "AI21 Labs (2024), Jamba-1.5: Hybrid Transformer-Mamba Models at Scale (arXiv:2408.12570)",
+      "summary": "Zero new (P, W, R) cells: scales the 1:7 Mamba-Transformer MoE recipe to Jamba-1.5 Mini (52B/12B) and Large (398B total / 94B active) with 256K effective context.",
+      "specs": "Mini: 52B / 12B active; Large: 398B / 94B active MoE; 256K context window; ExpertsInt8 quantization.",
+      "trainingNote": "Same 7 canonical primitives as Jamba 1.0; scaling + ExpertsInt8 kernel optimization live in Level 2/3.",
+      "components": [
+        "selective-state-space-s6",
+        "causal-depthwise-conv1d",
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Scaled enterprise hybrid SSM-Transformer."
+    },
+    {
+      "id": "jamba-reasoning-3b-2025",
+      "name": "Jamba Reasoning 3B",
+      "origin": "AI21 Labs (2025 public release), Jamba Reasoning 3B",
+      "summary": "Zero new (P, W, R) cells: compact 3B hybrid Mamba-Transformer reasoning model built for efficient long-context edge deployment.",
+      "specs": "3B hybrid Mamba-Transformer, long-context edge reasoning.",
+      "trainingNote": "Public model card release (no standalone arXiv ID asserted).",
+      "components": [
+        "selective-state-space-s6",
+        "causal-depthwise-conv1d",
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Compact reasoning offshoot of the Jamba hybrid family."
+    },
+    {
+      "id": "jamba-2-2025",
+      "name": "Jamba 2 (3B / Mini 52B)",
+      "origin": "AI21 Labs (public release, Apache 2.0), Jamba 2 Family",
+      "summary": "Zero new (P, W, R) cells: open-weight enterprise SSM-Transformer family (3B dense + Mini 52B/12B active MoE, 256K ctx) focused on steerability and reliability.",
+      "specs": "3B dense & Mini 52B total / 12B active MoE, 256K context, Apache 2.0.",
+      "trainingNote": "Public release documentation (no standalone arXiv ID asserted).",
+      "components": [
+        "selective-state-space-s6",
+        "causal-depthwise-conv1d",
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Same 7 canonical hybrid primitives as Jamba 1.0/1.5."
+    },
+    {
+      "id": "zamba-1-2024",
+      "name": "Zamba 1 (7B)",
+      "origin": "Glorioso et al. (2024), Zamba: A Compact 7B SSM Hybrid Model (arXiv:2405.16712)",
+      "summary": "Zero new (P, W, R) cells: pairs a Mamba-1 (S6 + Conv) backbone with ONE weight-shared global attention + MLP block repeated at intervals — cutting parameter and KV-cache overhead sharply.",
+      "specs": "7B hybrid, Mamba-1 backbone + 1 shared Sda/MLP block invoked repeatedly across depth.",
+      "trainingNote": "Weight sharing across depth is a parameter-reuse topology (Level 2), keeping the exact same 7 canonical primitives.",
+      "components": [
+        "selective-state-space-s6",
+        "causal-depthwise-conv1d",
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Zyphra first-generation shared-attention SSM hybrid."
+    },
+    {
+      "id": "zamba2-2024",
+      "name": "Zamba2 (1.2B / 2.7B / 7.4B)",
+      "origin": "Glorioso et al. (2024), The Zamba2 Suite: Technical Report (arXiv:2411.15242)",
+      "summary": "Zero new (P, W, R) cells: upgrades Mamba-1 → Mamba-2 SSD (S6 + Conv) and replaces the single shared block with two alternating shared attention blocks (ABAB) plus per-depth LoRA specialization.",
+      "specs": "1.2B, 2.7B, and 7.4B hybrids; Mamba-2 SSD backbone + ABAB dual shared attention + depth-specific LoRA adapters on shared MLPs/attention.",
+      "trainingNote": "Per-depth LoRA adapters specialize shared weights without altering (P, W, R) state algebra.",
+      "components": [
+        "selective-state-space-s6",
+        "causal-depthwise-conv1d",
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Trained on up to 3T tokens (Zyda-2)."
+    },
+    {
+      "id": "zamba2-vl-2026",
+      "name": "Zamba2-VL (1.2B / 2.7B / 7B)",
+      "origin": "Shapourian et al. (2026), Zamba2-VL Technical Report (arXiv:2606.00390)",
+      "summary": "Zero new (P, W, R) cells: couples a Qwen2.5-VL ViT vision encoder to the Zamba2 Mamba-2 + shared-attention backbone, cutting TTFT roughly an order of magnitude on edge devices.",
+      "specs": "1.2B, 2.7B, 7B VLMs; Qwen2.5-VL ViT + connector + Zamba2 hybrid language backbone.",
+      "trainingNote": "Multimodal edge VLM demonstrating near-constant recurrent state benefits in vision-language prefill.",
+      "components": [
+        "selective-state-space-s6",
+        "causal-depthwise-conv1d",
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Latest multimodal extension of the Zamba2 hybrid suite."
     }
   ]
 };
