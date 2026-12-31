@@ -65,6 +65,8 @@
     sixAxisBar: document.getElementById("sixAxisBar"),
     grid: document.getElementById("atlasGrid"),
     readLegend: document.getElementById("readLegend"),
+    computeReadLegend: document.getElementById("computeReadLegend"),
+    computeActiveMol: document.getElementById("computeActiveMol"),
     moleculeLegend: document.getElementById("moleculeLegend"),
     geoLegend: document.getElementById("geoLegend"),
     clearReadBtn: document.getElementById("btnClearRead"),
@@ -447,6 +449,268 @@
     };
   }
 
+  function estimateMonoWidth(text, fontSize = 10) {
+    let units = 0;
+    for (const ch of String(text)) {
+      if (ch === " ") units += 0.52;
+      else if (ch === "·" || ch === "." || ch === "(" || ch === ")" || ch === "=") units += 0.52;
+      else if (ch === "ₕ") units += 0.45;
+      else if (/[A-Z0-9]/.test(ch)) units += 0.66;
+      else units += 0.62;
+    }
+    return units * fontSize + 5;
+  }
+
+  function rectOverlapArea(a, b, pad = 2) {
+    const ox = Math.min(a.x2 + pad, b.x2 + pad) - Math.max(a.x1 - pad, b.x1 - pad);
+    if (ox <= 0) return 0;
+    const oy = Math.min(a.y2 + pad, b.y2 + pad) - Math.max(a.y1 - pad, b.y1 - pad);
+    return oy > 0 ? ox * oy : 0;
+  }
+
+  function circleToRectDistSq(cx, cy, r) {
+    const nx = Math.max(r.x1, Math.min(cx, r.x2));
+    const ny = Math.max(r.y1, Math.min(cy, r.y2));
+    const dx = cx - nx;
+    const dy = cy - ny;
+    return dx * dx + dy * dy;
+  }
+
+  function orient(ax, ay, bx, by, cx, cy) {
+    return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+  }
+
+  function segmentsIntersect(ax, ay, bx, by, cx, cy, dx, dy) {
+    const o1 = orient(ax, ay, bx, by, cx, cy);
+    const o2 = orient(ax, ay, bx, by, dx, dy);
+    const o3 = orient(cx, cy, dx, dy, ax, ay);
+    const o4 = orient(cx, cy, dx, dy, bx, by);
+    return o1 * o2 < 0 && o3 * o4 < 0;
+  }
+
+  function segmentHitsRect(x1, y1, x2, y2, r) {
+    if (
+      (x1 >= r.x1 && x1 <= r.x2 && y1 >= r.y1 && y1 <= r.y2) ||
+      (x2 >= r.x1 && x2 <= r.x2 && y2 >= r.y1 && y2 <= r.y2)
+    ) {
+      return true;
+    }
+    return (
+      segmentsIntersect(x1, y1, x2, y2, r.x1, r.y1, r.x2, r.y1) ||
+      segmentsIntersect(x1, y1, x2, y2, r.x2, r.y1, r.x2, r.y2) ||
+      segmentsIntersect(x1, y1, x2, y2, r.x2, r.y2, r.x1, r.y2) ||
+      segmentsIntersect(x1, y1, x2, y2, r.x1, r.y2, r.x1, r.y1)
+    );
+  }
+
+  function closestPointOnRect(px, py, r) {
+    return {
+      x: Math.max(r.x1, Math.min(px, r.x2)),
+      y: Math.max(r.y1, Math.min(py, r.y2)),
+    };
+  }
+
+  function makeBoxFromAnchor(ax, ay, w, h, anchor) {
+    const x1 = anchor === "end" ? ax - w : anchor === "middle" ? ax - w / 2 : ax;
+    const y2 = ay + 2.5;
+    const y1 = y2 - h;
+    return { x1, y1, x2: x1 + w, y2, ax, ay, w, h, anchor };
+  }
+
+  function buildLabelCandidates(px, py, w, h, bounds, isHorizontalRow) {
+    const cands = [];
+    const seen = new Set();
+    const push = (dx, dy, anchor, tier) => {
+      const box = makeBoxFromAnchor(px + dx, py + dy, w, h, anchor);
+      // Clamp horizontally/vertically inside plot inner bounds
+      let shiftX = 0;
+      let shiftY = 0;
+      if (box.x1 < bounds.x1) shiftX = bounds.x1 - box.x1;
+      else if (box.x2 > bounds.x2) shiftX = bounds.x2 - box.x2;
+      if (box.y1 < bounds.y1) shiftY = bounds.y1 - box.y1;
+      else if (box.y2 > bounds.y2) shiftY = bounds.y2 - box.y2;
+      const cx1 = box.x1 + shiftX;
+      const cy1 = box.y1 + shiftY;
+      const key = `${Math.round(cx1 / 2)}:${Math.round(cy1 / 2)}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      const ax = anchor === "end" ? cx1 + w : anchor === "middle" ? cx1 + w / 2 : cx1;
+      const ay = cy1 + h - 2.5;
+      const cp = closestPointOnRect(px, py, { x1: cx1, y1: cy1, x2: cx1 + w, y2: cy1 + h });
+      const dist = Math.hypot(cp.x - px, cp.y - py);
+      cands.push({
+        x1: cx1,
+        y1: cy1,
+        x2: cx1 + w,
+        y2: cy1 + h,
+        ax,
+        ay,
+        anchor,
+        w,
+        h,
+        dist,
+        tier,
+      });
+    };
+
+    // Tier 0: tight cardinal & diagonal (clean, no leader needed)
+    push(10, 4, "start", 0);
+    push(-10, 4, "end", 0);
+    push(0, -11, "middle", 0.2);
+    push(0, 17, "middle", 0.3);
+    push(10, -10, "start", 0.5);
+    push(-10, -10, "end", 0.5);
+    push(10, 16, "start", 0.6);
+    push(-10, 16, "end", 0.6);
+
+    // Tier 1+: vertical/radial rings for dense clusters & horizontal D-stacks
+    const rings = isHorizontalRow
+      ? [28, 44, 60, 78, 98, 120]
+      : [24, 38, 54, 72, 92, 114];
+    rings.forEach((rad, ri) => {
+      const steps = ri < 2 ? 12 : 16;
+      for (let i = 0; i < steps; i++) {
+        const ang = (i / steps) * Math.PI * 2;
+        const dx = Math.cos(ang) * rad;
+        const dy = Math.sin(ang) * rad;
+        const anchor = dx > 10 ? "start" : dx < -10 ? "end" : "middle";
+        push(dx, dy + 3.5, anchor, 1 + ri * 0.5);
+      }
+      // Extra vertical stack offsets for horizontal rows (A vs D / B vs D)
+      if (isHorizontalRow) {
+        const stackOffs = [-rad, -rad - 14, rad + 12, rad + 26];
+        stackOffs.forEach((sy) => {
+          push(0, sy, "middle", 1.1 + ri * 0.5);
+          push(22, sy, "start", 1.3 + ri * 0.5);
+          push(-22, sy, "end", 1.3 + ri * 0.5);
+        });
+      }
+    });
+
+    // Wide horizontal fan fallbacks along left/right edges when clusters are extreme
+    [-64, -46, -28, -10, 10, 28, 46, 64].forEach((sy) => {
+      push(-130, sy, "end", 5);
+      push(130, sy, "start", 5);
+    });
+
+    return cands;
+  }
+
+  function layoutComputeLabels(items, bounds, obstacles, isHorizontalRow) {
+    // Sort crowded points first so tight clusters claim clean slots before outliers
+    const indexed = items.map((it, idx) => {
+      let density = 0;
+      items.forEach((other, j) => {
+        if (idx === j) return;
+        const d = Math.hypot(it.px - other.px, it.py - other.py);
+        if (d < 90) density += 1 / Math.max(8, d);
+      });
+      const w = estimateMonoWidth(it.text, 9.8);
+      const h = 14;
+      return {
+        ...it,
+        idx,
+        w,
+        h,
+        density,
+        candidates: buildLabelCandidates(it.px, it.py, w, h, bounds, isHorizontalRow),
+      };
+    });
+
+    const order = [...indexed].sort((a, b) => b.density - a.density || a.py - b.py || a.px - b.px);
+    const placements = new Array(items.length);
+
+    function scoreCandidate(item, cand, skipIdx) {
+      let cost = cand.dist * 1.35 + cand.tier * 3.0;
+      const dotR = 10.5;
+      const dotRSq = dotR * dotR;
+
+      // Avoid crossing any dot (including other points — hard penalty)
+      for (let j = 0; j < indexed.length; j++) {
+        const o = indexed[j];
+        const ds = circleToRectDistSq(o.px, o.py, cand);
+        if (j === item.idx) {
+          if (ds < 58) cost += 16000 + (58 - ds) * 80;
+        } else if (ds < dotRSq) {
+          cost += 18000 + (dotRSq - ds) * 80;
+        } else if (ds < 225) {
+          cost += (225 - ds) * 1.8;
+        }
+      }
+
+      // Avoid fixed reference labels / corner hints (soft priority: always yield to dots & dot labels)
+      for (let k = 0; k < obstacles.length; k++) {
+        const area = rectOverlapArea(cand, obstacles[k], 3);
+        if (area > 0) cost += 900 + area * 8;
+      }
+
+      // Avoid already-placed labels + discourage leader crossings
+      const cpSelf = closestPointOnRect(item.px, item.py, cand);
+      const selfHasLeader = cand.dist > 14;
+      for (let j = 0; j < placements.length; j++) {
+        if (j === skipIdx || !placements[j]) continue;
+        const other = placements[j];
+        const area = rectOverlapArea(cand, other, 3);
+        if (area > 0) cost += 16000 + area * 40;
+
+        if (selfHasLeader && segmentHitsRect(item.px, item.py, cpSelf.x, cpSelf.y, other)) {
+          cost += 650;
+        }
+        const oItem = indexed[j];
+        if (other.dist > 14) {
+          const cpO = closestPointOnRect(oItem.px, oItem.py, other);
+          if (segmentHitsRect(oItem.px, oItem.py, cpO.x, cpO.y, cand)) cost += 650;
+          if (selfHasLeader && segmentsIntersect(item.px, item.py, cpSelf.x, cpSelf.y, oItem.px, oItem.py, cpO.x, cpO.y)) {
+            cost += 480;
+          }
+        }
+      }
+
+      // Strongly discourage runaway leader lines
+      if (cand.dist > 68) cost += (cand.dist - 68) * 6.0;
+      if (cand.dist > 110) cost += (cand.dist - 110) * 12.0;
+      return cost;
+    }
+
+    // Phase 1: greedy density-ordered placement
+    for (const item of order) {
+      let best = item.candidates[0];
+      let bestCost = Infinity;
+      for (const cand of item.candidates) {
+        const c = scoreCandidate(item, cand, item.idx);
+        if (c < bestCost) {
+          bestCost = c;
+          best = cand;
+        }
+      }
+      placements[item.idx] = best;
+    }
+
+    // Phase 2: coordinate-descent refinement (3 passes)
+    for (let pass = 0; pass < 3; pass++) {
+      let moved = false;
+      for (const item of order) {
+        const current = placements[item.idx];
+        let best = current;
+        let bestCost = scoreCandidate(item, current, item.idx);
+        for (const cand of item.candidates) {
+          const c = scoreCandidate(item, cand, item.idx);
+          if (c < bestCost - 0.5) {
+            bestCost = c;
+            best = cand;
+          }
+        }
+        if (best !== current) {
+          placements[item.idx] = best;
+          moved = true;
+        }
+      }
+      if (!moved) break;
+    }
+
+    return placements;
+  }
+
   function renderComputeCanvas() {
     const pair = state.computePair;
     const xId = pair[0];
@@ -459,17 +723,25 @@
     const xDom = getAxisDomain(xId, n, d, pts);
     const yDom = getAxisDomain(yId, n, d, pts);
 
-    const W = 860;
-    const H = 408;
-    const padL = 78;
-    const padR = 32;
-    const padT = 28;
+    const W = 880;
+    const H = 432;
+    const padL = 80;
+    const padR = 34;
+    const padT = 38;
     const padB = 56;
     const pw = W - padL - padR;
     const ph = H - padT - padB;
 
     const mapX = (logVal) => padL + ((logVal - xDom.min) / (xDom.max - xDom.min)) * pw;
     const mapY = (logVal) => padT + ph - ((logVal - yDom.min) / (yDom.max - yDom.min)) * ph;
+
+    // Plot pixel coordinates up front so reference labels & dot labels share obstacle avoidance
+    const pxPts = pts.map((pt) => ({
+      ...pt,
+      px: mapX(Math.log10(pt[xId])),
+      py: mapY(Math.log10(pt[yId])),
+      text: pt.alg.name,
+    }));
 
     // Gridlines & ticks (human SI/bytes in Plain mode, exact 10^k in Math mode)
     const xStep = Math.max(1, Math.ceil((xDom.max - xDom.min) / 8));
@@ -489,29 +761,64 @@
       gridSvg += `<text x="${padL - 10}" y="${(py + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="var(--ink-muted)" font-family="var(--font-mono)">${tick}</text>`;
     }
 
-    // Subtle symbolic reference curves / markers (toggleable)
+    // Subtle symbolic reference curves / markers (toggleable) + obstacle boxes for label placement
     let refSvg = "";
+    const labelObstacles = [];
     if (state.showRefCurves) {
       const lg = (v) => Math.log10(Math.max(1, v));
       if (pair === "AB") {
         const intensities = [
-          { ratio: 1, label: isPlain ? "1 op/byte (memory-limited)" : "1 FLOP/B (mem-bound)" },
-          { ratio: 64, label: isPlain ? "64 ops/byte (math-heavy)" : "64 FLOP/B" },
+          { ratio: 1, label: isPlain ? "1 op/byte · memory-limited" : "1 FLOP/B · mem-bound" },
+          { ratio: 64, label: isPlain ? "64 ops/byte · math-heavy" : "64 FLOP/B · compute-bound" },
         ];
         intensities.forEach((it) => {
-          const pts = [];
+          const linePts = [];
           for (let bExp = yDom.min; bExp <= yDom.max; bExp += 0.25) {
             const aExp = bExp + lg(it.ratio);
             if (aExp >= xDom.min && aExp <= xDom.max) {
-              pts.push(`${mapX(aExp).toFixed(1)},${mapY(bExp).toFixed(1)}`);
+              linePts.push({ x: mapX(aExp), y: mapY(bExp) });
             }
           }
-          if (pts.length >= 2) {
-            const anchorIdx = it.ratio === 64 ? Math.max(1, Math.floor(pts.length * 0.22)) : pts.length - 1;
-            const anchorPt = pts[anchorIdx].split(",");
-            const insideY = Number(anchorPt[1]) + 15;
-            refSvg += `<polyline points="${pts.join(" ")}" fill="none" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="5 5" opacity="0.72" />`;
-            refSvg += `<text x="${Number(anchorPt[0]) - 6}" y="${insideY}" text-anchor="${it.ratio === 64 ? "start" : "end"}" font-size="9.5" fill="var(--ink-muted)" font-family="var(--font-mono)" paint-order="stroke" stroke="var(--bg-surface)" stroke-width="3">${it.label}</text>`;
+          if (linePts.length >= 2) {
+            const ptsStr = linePts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+            refSvg += `<polyline points="${ptsStr}" fill="none" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="5 5" opacity="0.72" />`;
+
+            // Slope-aligned label placed at the quietest interior segment along the diagonal
+            const pFirst = linePts[0];
+            const pLast = linePts[linePts.length - 1];
+            const rad = Math.atan2(pLast.y - pFirst.y, pLast.x - pFirst.x);
+            const angle = (rad * 180) / Math.PI;
+            const tw = estimateMonoWidth(it.label, 9.2);
+            const th = 12;
+            const bbW = Math.abs(tw * Math.cos(rad)) + Math.abs(th * Math.sin(rad));
+            const bbH = Math.abs(tw * Math.sin(rad)) + Math.abs(th * Math.cos(rad));
+            let bestT = it.ratio === 64 ? 0.34 : 0.42;
+            let bestScore = -1;
+            [0.2, 0.28, 0.36, 0.44, 0.52, 0.6, 0.68].forEach((t) => {
+              const mx = pFirst.x + (pLast.x - pFirst.x) * t;
+              const my = pFirst.y + (pLast.y - pFirst.y) * t;
+              if (mx < padL + bbW * 0.55 || mx > padL + pw - bbW * 0.55 || my < padT + bbH * 0.55 + 12 || my > padT + ph - bbH * 0.55 - 24) return;
+              let minD = Infinity;
+              pxPts.forEach((dp) => {
+                const dd = Math.hypot(dp.px - mx, dp.py - my);
+                if (dd < minD) minD = dd;
+              });
+              if (minD > bestScore) {
+                bestScore = minD;
+                bestT = t;
+              }
+            });
+            const lx = pFirst.x + (pLast.x - pFirst.x) * bestT;
+            const ly = pFirst.y + (pLast.y - pFirst.y) * bestT + (it.ratio === 64 ? 13 : -7);
+            refSvg += `<text class="compute-ref-label" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" transform="rotate(${angle.toFixed(1)} ${lx.toFixed(1)} ${ly.toFixed(1)})" font-size="9.2" fill="var(--ink-muted)" font-family="var(--font-mono)" paint-order="stroke" stroke="var(--bg-surface)" stroke-width="3.2" opacity="0.92">${escapeHtml(it.label)}</text>`;
+            // Reserve 3 small guard boxes along the sloped text centerline (avoids oversized rotated AABB)
+            const ux = Math.cos(rad);
+            const uy = Math.sin(rad);
+            [-0.32, 0, 0.32].forEach((f) => {
+              const gx = lx + ux * tw * f;
+              const gy = ly + uy * tw * f - 3;
+              labelObstacles.push({ x1: gx - 16, y1: gy - 7, x2: gx + 16, y2: gy + 7 });
+            });
           }
         });
       } else {
@@ -534,13 +841,17 @@
           if (ln.y >= yDom.min && ln.y <= yDom.max) {
             const py = mapY(ln.y);
             const rightAlign = ln.y === 0;
-            refSvg += `<line x1="${padL}" y1="${py.toFixed(1)}" x2="${padL + pw}" y2="${py.toFixed(1)}" stroke="var(--cd)" stroke-width="1.15" stroke-dasharray="5 5" opacity="0.48" />`;
-            refSvg += `<text x="${rightAlign ? padL + pw - 8 : padL + 8}" y="${Math.max(padT + 12, py - 6).toFixed(1)}" text-anchor="${rightAlign ? "end" : "start"}" font-size="9.5" fill="var(--cd)" font-family="var(--font-mono)" opacity="0.9">${ln.label}</text>`;
+            const ly = ln.y === 0 ? Math.min(padT + ph - 8, py - 6) : Math.max(padT + 13, py - 7);
+            const lw = estimateMonoWidth(ln.label, 9.2);
+            const lx = rightAlign ? padL + pw - 8 : padL + 8;
+            refSvg += `<line x1="${padL}" y1="${py.toFixed(1)}" x2="${padL + pw}" y2="${py.toFixed(1)}" stroke="var(--cd)" stroke-width="1.15" stroke-dasharray="5 5" opacity="0.46" />`;
+            refSvg += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${rightAlign ? "end" : "start"}" font-size="9.2" fill="var(--cd)" font-family="var(--font-mono)" paint-order="stroke" stroke="var(--bg-surface)" stroke-width="3" opacity="0.92">${escapeHtml(ln.label)}</text>`;
+            labelObstacles.push(makeBoxFromAnchor(lx, ly, lw, 12, rightAlign ? "end" : "start"));
           }
         });
       }
 
-      const xRefs =
+      const xRefsRaw =
         xId === "A"
           ? [
               { x: lg(n * d), label: isPlain ? "1× per token" : "O(nd)" },
@@ -552,20 +863,51 @@
               { x: lg(2 * n * n), label: isPlain ? "full pair table" : "O(n²)" },
               { x: lg(2 * n * d * d), label: isPlain ? "width²/token" : "O(nd²)" },
             ];
-      xRefs.forEach((xr) => {
-        if (xr.x >= xDom.min && xr.x <= xDom.max) {
+      // Sort xRefs left-to-right and stagger onto a second row if two top labels would collide
+      const xRefs = xRefsRaw
+        .filter((xr) => xr.x >= xDom.min && xr.x <= xDom.max)
+        .map((xr) => {
           const px = mapX(xr.x);
-          refSvg += `<line x1="${px.toFixed(1)}" y1="${padT}" x2="${px.toFixed(1)}" y2="${padT + ph}" stroke="var(--ca)" stroke-width="1.0" stroke-dasharray="3 4" opacity="0.34" />`;
-          refSvg += `<text x="${px.toFixed(1)}" y="${padT - 8}" text-anchor="middle" font-size="9.5" fill="var(--ca)" font-family="var(--font-mono)" opacity="0.88">${xr.label}</text>`;
+          const w = estimateMonoWidth(xr.label, 9.2);
+          const clampedX = Math.max(padL + w / 2 + 2, Math.min(padL + pw - w / 2 - 2, px));
+          return { ...xr, px, labelX: clampedX, w, row: 0 };
+        })
+        .sort((a, b) => a.labelX - b.labelX);
+      const rowRight = [-Infinity, -Infinity];
+      xRefs.forEach((xr) => {
+        const left = xr.labelX - xr.w / 2 - 4;
+        if (left < rowRight[0]) {
+          xr.row = 1;
+          rowRight[1] = Math.max(rowRight[1], xr.labelX + xr.w / 2 + 4);
+        } else {
+          xr.row = 0;
+          rowRight[0] = xr.labelX + xr.w / 2 + 4;
         }
+        const ly = xr.row === 0 ? padT - 9 : padT - 22;
+        refSvg += `<line x1="${xr.px.toFixed(1)}" y1="${padT}" x2="${xr.px.toFixed(1)}" y2="${padT + ph}" stroke="var(--ca)" stroke-width="1.0" stroke-dasharray="3 4" opacity="0.32" />`;
+        refSvg += `<text x="${xr.labelX.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="9.2" fill="var(--ca)" font-family="var(--font-mono)" opacity="0.9">${escapeHtml(xr.label)}</text>`;
       });
     }
+
+    // Corner Pareto hint (registered as obstacle so dot labels avoid it)
+    const cornerLabel = isPlain
+      ? `↙ Better: lower ${xDom.short.toLowerCase()} & ${yDom.short.toLowerCase()}`
+      : `↙ Pareto optimum (lower ${xId} & lower ${yId})`;
+    const cornerX = padL + 10;
+    const cornerY = padT + ph - 10;
+    const cornerSvg = `
+      <text x="${cornerX}" y="${cornerY}" font-family="var(--font-mono)" font-size="9.3" fill="var(--r1)" font-weight="600" opacity="0.9"
+        paint-order="stroke" stroke="var(--bg-surface)" stroke-width="3.2">
+        ${escapeHtml(cornerLabel)}
+      </text>
+    `;
+    labelObstacles.push(makeBoxFromAnchor(cornerX, cornerY, estimateMonoWidth(cornerLabel, 9.3), 12, "start"));
 
     // Empty state centered cleanly inside the plot frame (only when no algorithms exist)
     const cx = padL + pw / 2;
     const cy = padT + ph / 2;
     const emptySvg =
-      pts.length === 0
+      pxPts.length === 0
         ? `
           <g>
             <rect x="${(cx - 270).toFixed(1)}" y="${(cy - 36).toFixed(1)}" width="540" height="72" rx="10"
@@ -584,10 +926,18 @@
         `
         : "";
 
-    // Allotrope links — link star from canonical prefill/seq anchor so decode variants form clean vertical branches
+    // Filter match helper (Read Algebra and/or Molecule filter shared with State view)
+    const hasFilter = state.readFilter !== null || state.moleculeFilter !== null;
+    const matchesFilter = (entry) => {
+      if (state.readFilter !== null && entry.read !== state.readFilter) return false;
+      if (state.moleculeFilter && !entry.molecules?.includes(state.moleculeFilter)) return false;
+      return true;
+    };
+
+    // Allotrope links — connect algorithms belonging to the same primitive
     let linksSvg = "";
     const byEntry = new Map();
-    pts.forEach((pt) => {
+    pxPts.forEach((pt) => {
       const list = byEntry.get(pt.entry.id) || [];
       list.push(pt);
       byEntry.set(pt.entry.id, list);
@@ -595,22 +945,19 @@
     byEntry.forEach((list) => {
       if (list.length < 2) return;
       const ordered = [...list].sort((a, b) => a[yId] - b[yId] || a[xId] - b[xId]);
+      const dim = hasFilter && !matchesFilter(ordered[0].entry);
+      const clr = READ_COLOR_VARS[ordered[0].entry.read].color;
       for (let i = 0; i < ordered.length - 1; i++) {
         const a = ordered[i];
         const b = ordered[i + 1];
-        const x1 = mapX(Math.log10(a[xId]));
-        const y1 = mapY(Math.log10(a[yId]));
-        const x2 = mapX(Math.log10(b[xId]));
-        const y2 = mapY(Math.log10(b[yId]));
-        const clr = READ_COLOR_VARS[a.entry.read].color;
-        linksSvg += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${clr}" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.65" />`;
+        linksSvg += `<line class="compute-link${dim ? " is-dimmed" : ""}" data-entry-id="${escapeHtml(a.entry.id)}" x1="${a.px.toFixed(1)}" y1="${a.py.toFixed(1)}" x2="${b.px.toFixed(1)}" y2="${b.py.toFixed(1)}" stroke="${clr}" stroke-width="1.4" stroke-dasharray="4 3" opacity="0.62" />`;
       }
     });
 
     // Non-dominated Pareto frontier polyline (lower X & lower Y)
     let paretoSvg = "";
-    if (pts.length >= 2) {
-      const sorted = [...pts].sort((a, b) => a[xId] - b[xId] || a[yId] - b[yId]);
+    if (pxPts.length >= 2) {
+      const sorted = [...pxPts].sort((a, b) => a[xId] - b[xId] || a[yId] - b[yId]);
       const frontier = [];
       let bestY = Infinity;
       sorted.forEach((pt) => {
@@ -620,131 +967,78 @@
         }
       });
       if (frontier.length >= 2) {
-        const fPts = frontier
-          .map((pt) => `${mapX(Math.log10(pt[xId])).toFixed(1)},${mapY(Math.log10(pt[yId])).toFixed(1)}`)
-          .join(" ");
-        paretoSvg = `<polyline points="${fPts}" fill="none" stroke="var(--r1)" stroke-width="1.4" opacity="0.45" />`;
+        const fPts = frontier.map((pt) => `${pt.px.toFixed(1)},${pt.py.toFixed(1)}`).join(" ");
+        paretoSvg = `<polyline points="${fPts}" fill="none" stroke="var(--r1)" stroke-width="1.6" opacity="0.48" />`;
       }
     }
 
-    // Interactive plotted points (two-layer SVG: all circles below, all labels on top so no dot ever masks a label)
+    // Automatic collision-free label placement (works across all 3 pairs × 4 lengths × 3 widths)
+    const plotBounds = {
+      x1: padL + 6,
+      y1: padT + 6,
+      x2: padL + pw - 6,
+      y2: padT + ph - 6,
+    };
+    const isHorizontalRow = pair === "AD" || pair === "BD";
+    const placements = layoutComputeLabels(pxPts, plotBounds, labelObstacles, isHorizontalRow);
+
+    // Three-layer SVG: leader lines → dots → interactive haloed labels on top
+    let leadersSvg = "";
     let ptsSvg = "";
     let labelsSvg = "";
     const sel = state.selection;
-    const labelOffsets = {
-      "emb-gather-2017": { dx: 0, dy: -13, anchor: "middle" },
-      "engram-prefetch-2026": { dx: 0, dy: -15, anchor: "middle" },
-      "ln-post-2017": { dx: 11, dy: -12, anchor: "start" },
-      "conv1d-k4-2023": { dx: 11, dy: 14, anchor: "start" },
-      "lin-gemm-2017": { dx: 0, dy: -13, anchor: "middle" },
-      "ffn-dense-2017": { dx: 11, dy: 4, anchor: "start" },
-      "sda-prefill-naive-2017": { dx: 12, dy: 4, anchor: "start" },
-      "sda-decode-kv-2017": { dx: 12, dy: 4, anchor: "start" },
-      "gqa-decode-2023": { dx: -12, dy: 2, anchor: "end" },
-      "mla-decode-2024": { dx: 12, dy: 2, anchor: "start" },
-      "mqa-decode-2019": { dx: -12, dy: 4, anchor: "end" },
-      "dsa-v32-decode-2025": { dx: -14, dy: -6, anchor: "end" },
-      "csa2-v41-fp4-2026": { dx: -14, dy: 10, anchor: "end" },
-      "gdn-seq-2025": { dx: -14, dy: 2, anchor: "end" },
-      "gdn-chunk-wy-2025": { dx: 12, dy: 40, anchor: "start" },
-      "gdp-chunk-wy-2025": { dx: 14, dy: -8, anchor: "start" },
-      "swa-decode-2020": { dx: 14, dy: 6, anchor: "start" },
-      "mamba1-scan-2023": { dx: -14, dy: 30, anchor: "end" },
-      "mamba2-ssd-2024": { dx: -14, dy: -22, anchor: "end" },
-      "mamba3-mimo-2026": { dx: -14, dy: 2, anchor: "end" },
-      "rwkv4-wkv-2023": { dx: -14, dy: 16, anchor: "end" },
-      "rwkv5-eagle-2024": { dx: 14, dy: -22, anchor: "start" },
-      "rosa-sam-2025": { dx: 12, dy: 4, anchor: "start" },
-    };
-    if (pair === "AD" || pair === "BD") {
-      labelOffsets["engram-prefetch-2026"] = { dx: 0, dy: -27, anchor: "middle" };
-      labelOffsets["ln-post-2017"] = { dx: 0, dy: -14, anchor: "middle" };
-      labelOffsets["conv1d-k4-2023"] = { dx: 0, dy: -40, anchor: "middle" };
-      labelOffsets["ffn-dense-2017"] = { dx: 11, dy: -12, anchor: "start" };
-      labelOffsets["lin-gemm-2017"] = { dx: 0, dy: -14, anchor: "middle" };
-      labelOffsets["sda-prefill-naive-2017"] = { dx: 11, dy: 4, anchor: "start" };
-      labelOffsets["sda-decode-kv-2017"] = { dx: 11, dy: -12, anchor: "start" };
-      labelOffsets["gqa-decode-2023"] = { dx: 12, dy: 6, anchor: "start" };
-      labelOffsets["mla-decode-2024"] = { dx: -12, dy: -14, anchor: "end" };
-      labelOffsets["mqa-decode-2019"] = { dx: -12, dy: 18, anchor: "end" };
-      labelOffsets["dsa-v32-decode-2025"] = { dx: -14, dy: -24, anchor: "end" };
-      labelOffsets["csa2-v41-fp4-2026"] = { dx: -14, dy: 28, anchor: "end" };
-      labelOffsets["gdn-seq-2025"] = { dx: -12, dy: 4, anchor: "end" };
-      labelOffsets["gdn-chunk-wy-2025"] = { dx: 12, dy: 18, anchor: "start" };
-      labelOffsets["gdp-chunk-wy-2025"] = { dx: 12, dy: -4, anchor: "start" };
-      labelOffsets["swa-decode-2020"] = { dx: -14, dy: 28, anchor: "end" };
-      labelOffsets["mamba1-scan-2023"] = { dx: -12, dy: 4, anchor: "end" };
-      labelOffsets["mamba2-ssd-2024"] = { dx: -12, dy: -10, anchor: "end" };
-      labelOffsets["mamba3-mimo-2026"] = { dx: -12, dy: 10, anchor: "end" };
-      labelOffsets["rwkv4-wkv-2023"] = { dx: 12, dy: -10, anchor: "start" };
-      labelOffsets["rwkv5-eagle-2024"] = { dx: 0, dy: -22, anchor: "middle" };
-      labelOffsets["rosa-sam-2025"] = { dx: 14, dy: 4, anchor: "start" };
-    }
-    if (pair === "BD") {
-      labelOffsets["emb-gather-2017"] = { dx: -14, dy: -14, anchor: "end" };
-      labelOffsets["engram-prefetch-2026"] = { dx: -14, dy: -27, anchor: "end" };
-      labelOffsets["ln-post-2017"] = { dx: -14, dy: -40, anchor: "end" };
-      labelOffsets["conv1d-k4-2023"] = { dx: -14, dy: -53, anchor: "end" };
-      labelOffsets["lin-gemm-2017"] = { dx: 10, dy: -14, anchor: "start" };
-      labelOffsets["ffn-dense-2017"] = { dx: 11, dy: -14, anchor: "start" };
-      labelOffsets["sda-decode-kv-2017"] = { dx: 11, dy: -4, anchor: "start" };
-      labelOffsets["gqa-decode-2023"] = { dx: 11, dy: 15, anchor: "start" };
-      labelOffsets["mla-decode-2024"] = { dx: -11, dy: -12, anchor: "end" };
-      labelOffsets["mqa-decode-2019"] = { dx: -11, dy: 14, anchor: "end" };
-      labelOffsets["dsa-v32-decode-2025"] = { dx: 0, dy: -18, anchor: "middle" };
-      labelOffsets["csa2-v41-fp4-2026"] = { dx: -14, dy: 30, anchor: "end" };
-      labelOffsets["gdn-seq-2025"] = { dx: -12, dy: 4, anchor: "end" };
-      labelOffsets["gdn-chunk-wy-2025"] = { dx: 0, dy: 24, anchor: "middle" };
-      labelOffsets["gdp-chunk-wy-2025"] = { dx: 12, dy: -12, anchor: "start" };
-      labelOffsets["swa-decode-2020"] = { dx: -12, dy: 16, anchor: "end" };
-      labelOffsets["mamba1-scan-2023"] = { dx: -12, dy: 4, anchor: "end" };
-      labelOffsets["mamba2-ssd-2024"] = { dx: -12, dy: -10, anchor: "end" };
-      labelOffsets["mamba3-mimo-2026"] = { dx: -12, dy: 10, anchor: "end" };
-      labelOffsets["rwkv4-wkv-2023"] = { dx: 12, dy: -10, anchor: "start" };
-      labelOffsets["rwkv5-eagle-2024"] = { dx: 0, dy: -22, anchor: "middle" };
-      labelOffsets["rosa-sam-2025"] = { dx: 14, dy: 4, anchor: "start" };
-    }
+    const ptMetaByAlg = new Map();
 
-    pts.forEach((pt) => {
-      const px = mapX(Math.log10(pt[xId]));
-      const py = mapY(Math.log10(pt[yId]));
+    pxPts.forEach((pt, idx) => {
+      const pl = placements[idx];
       const clr = READ_COLOR_VARS[pt.entry.read].color;
+      const clrSoft = READ_COLOR_VARS[pt.entry.read].soft;
+      const dim = hasFilter && !matchesFilter(pt.entry);
       const isSelected =
         sel?.kind === "slot" &&
         sel.p === pt.entry.period &&
         sel.w === pt.entry.write &&
         sel.r === pt.entry.read &&
         (!sel.algId || sel.algId === pt.alg.id);
-      const off = labelOffsets[pt.alg.id] || { dx: 11, dy: 4, anchor: "start" };
-      const labelX = Math.max(padL + 8, Math.min(padL + pw - 8, px + off.dx));
-      const labelY = Math.max(padT + 14, Math.min(padT + ph - 16, py + off.dy));
-      const tip = `${pt.alg.fullName}\nA = ${fmtValHuman("A", pt.A)} ops · B = ${fmtValHuman("B", pt.B)} · D = ${fmtValHuman("D", pt.D)} steps`;
+
+      const cp = closestPointOnRect(pt.px, pt.py, pl);
+      const gap = Math.hypot(cp.x - pt.px, cp.y - pt.py);
+      if (gap > 14) {
+        const ux = (cp.x - pt.px) / gap;
+        const uy = (cp.y - pt.py) / gap;
+        const lx1 = pt.px + ux * 7.8;
+        const ly1 = pt.py + uy * 7.8;
+        const lx2 = cp.x - ux * 3.0;
+        const ly2 = cp.y - uy * 3.0;
+        leadersSvg += `<line class="compute-leader${dim ? " is-dimmed" : ""}" data-entry-id="${escapeHtml(pt.entry.id)}" data-alg-id="${escapeHtml(pt.alg.id)}" x1="${lx1.toFixed(1)}" y1="${ly1.toFixed(1)}" x2="${lx2.toFixed(1)}" y2="${ly2.toFixed(1)}" stroke="var(--ink-faint)" stroke-width="0.95" opacity="0.62" />`;
+      }
+
+      const ariaDesc = `${pt.alg.fullName}. A = ${fmtValHuman("A", pt.A)} ops, B = ${fmtValHuman("B", pt.B)}, D = ${fmtValHuman("D", pt.D)} steps`;
       ptsSvg += `
-        <g class="compute-pt${isSelected ? " selected" : ""}" data-entry-id="${escapeHtml(pt.entry.id)}" data-alg-id="${escapeHtml(pt.alg.id)}" role="button" tabindex="0" aria-label="${escapeHtml(pt.alg.fullName)}">
-          <title>${escapeHtml(tip)}</title>
-          <circle class="pt-ring" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="12" fill="${clr}" opacity="0.16" />
-          <circle class="pt-core" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6" fill="${clr}" stroke="var(--bg-surface)" stroke-width="1.8" />
+        <g class="compute-pt${isSelected ? " selected" : ""}${dim ? " is-dimmed" : ""}" data-entry-id="${escapeHtml(pt.entry.id)}" data-alg-id="${escapeHtml(pt.alg.id)}" role="button" tabindex="0" aria-label="${escapeHtml(ariaDesc)}">
+          <circle class="pt-ring" cx="${pt.px.toFixed(1)}" cy="${pt.py.toFixed(1)}" r="11" fill="${clr}" opacity="0.16" />
+          <circle class="pt-core" cx="${pt.px.toFixed(1)}" cy="${pt.py.toFixed(1)}" r="5.5" fill="${clr}" stroke="var(--bg-surface)" stroke-width="1.8" />
         </g>
       `;
       labelsSvg += `
-        <text x="${labelX.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="${off.anchor}"
-          font-family="var(--font-mono)" font-size="10.2" font-weight="700" fill="var(--ink-primary)"
-          paint-order="stroke" stroke="var(--bg-surface)" stroke-width="3.2" stroke-linejoin="round" style="pointer-events:none">
+        <text class="compute-label${isSelected ? " selected" : ""}${dim ? " is-dimmed" : ""}"
+          data-entry-id="${escapeHtml(pt.entry.id)}" data-alg-id="${escapeHtml(pt.alg.id)}"
+          x="${pl.ax.toFixed(1)}" y="${pl.ay.toFixed(1)}" text-anchor="${pl.anchor}"
+          font-family="var(--font-mono)" font-size="9.8" font-weight="700" fill="var(--ink-primary)"
+          paint-order="stroke" stroke="var(--bg-surface)" stroke-width="3.4" stroke-linejoin="round"
+          tabindex="-1">
           ${escapeHtml(pt.alg.name)}
         </text>
       `;
-    });
 
-    const cornerLabel = isPlain
-      ? `↙ Better: lower ${xDom.short.toLowerCase()} & ${yDom.short.toLowerCase()}`
-      : `↙ Pareto optimum (lower ${xId} & lower ${yId})`;
-    const cornerY = pair === "AB" ? padT + ph - 10 : padT + ph - 64;
-    const cornerSvg = `
-      <text x="${padL + 10}" y="${cornerY}" font-family="var(--font-mono)" font-size="9.5" fill="var(--r1)" font-weight="600" opacity="0.88"
-        paint-order="stroke" stroke="var(--bg-surface)" stroke-width="3">
-        ${escapeHtml(cornerLabel)}
-      </text>
-    `;
+      ptMetaByAlg.set(pt.alg.id, {
+        pt,
+        clr,
+        clrSoft,
+        coord: `P${pt.entry.period}·W${pt.entry.write}·R${pt.entry.read}`,
+        intensity: pt.A / Math.max(1, pt.B),
+      });
+    });
 
     dom.computeCanvasWrap.innerHTML = `
       <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Quantitative log-log compute plot: ${escapeHtml(xDom.label)} versus ${escapeHtml(yDom.label)}">
@@ -753,6 +1047,7 @@
         ${refSvg}
         ${paretoSvg}
         ${linksSvg}
+        ${leadersSvg}
         ${cornerSvg}
         ${emptySvg}
         ${ptsSvg}
@@ -766,9 +1061,85 @@
           ${escapeHtml(yDom.label)}
         </text>
       </svg>
+      <div class="compute-tooltip" id="computeTooltip" role="tooltip" aria-hidden="true"></div>
     `;
 
-    dom.computeCanvasWrap.querySelectorAll(".compute-pt").forEach((el) => {
+    const svgEl = dom.computeCanvasWrap.querySelector("svg");
+    const tooltip = dom.computeCanvasWrap.querySelector("#computeTooltip");
+
+    const showHover = (entryId, algId, targetEl) => {
+      const meta = ptMetaByAlg.get(algId);
+      if (!meta || !tooltip) return;
+      dom.computeCanvasWrap.querySelectorAll(".compute-pt, .compute-label, .compute-leader").forEach((el) => {
+        const sameAlg = el.dataset.algId === algId;
+        const sameEntry = el.dataset.entryId === entryId;
+        el.classList.toggle("is-hovered", sameAlg);
+        el.classList.toggle("is-dimmed", !sameEntry);
+      });
+      dom.computeCanvasWrap.querySelectorAll(".compute-link").forEach((el) => {
+        const sameEntry = el.dataset.entryId === entryId;
+        el.classList.toggle("is-sibling", sameEntry);
+        el.classList.toggle("is-dimmed", !sameEntry);
+      });
+
+      const { pt, clr, clrSoft, coord, intensity } = meta;
+      const aiText = intensity >= 100 ? `${Math.round(intensity)}` : intensity >= 10 ? intensity.toFixed(1) : intensity.toFixed(2);
+      tooltip.innerHTML = `
+        <div class="ct-head">
+          <span class="ct-title">${escapeHtml(pt.alg.name)}</span>
+          <span class="ct-badge" style="color:${clr};background:${clrSoft}">${escapeHtml(pt.entry.symbol)} · ${coord}</span>
+        </div>
+        <div class="ct-sub">${escapeHtml(pt.alg.fullName)}</div>
+        <div class="ct-grid">
+          <div class="ct-metric"><span>Math (A)</span><code>${fmtValHuman("A", pt.A)}</code></div>
+          <div class="ct-metric"><span>Bytes (B)</span><code>${fmtValHuman("B", pt.B)}</code></div>
+          <div class="ct-metric"><span>Depth (D)</span><code>${fmtValHuman("D", pt.D)}</code></div>
+          <div class="ct-metric"><span>A / B</span><code>${aiText} op/B</code></div>
+        </div>
+        <div class="ct-hint">Click to inspect · same-primitive allotropes highlighted</div>
+      `;
+      tooltip.classList.add("visible");
+      tooltip.setAttribute("aria-hidden", "false");
+
+      // Position tooltip opposite the label/cluster so both the dot and its own label stay visible
+      const wrapRect = dom.computeCanvasWrap.getBoundingClientRect();
+      const svgRect = svgEl.getBoundingClientRect();
+      const dotX = (pt.px / W) * svgRect.width + (svgRect.left - wrapRect.left);
+      const dotY = (pt.py / H) * svgRect.height + (svgRect.top - wrapRect.top);
+      const tw = tooltip.offsetWidth || 240;
+      const th = tooltip.offsetHeight || 110;
+      const pl = placements[pxPts.findIndex((item) => item.alg.id === algId)];
+      const preferRight = pl ? pl.ax < pt.px : dotX < wrapRect.width * 0.5;
+      let left = preferRight ? dotX + 20 : dotX - tw - 20;
+      if (left + tw > wrapRect.width - 8) left = dotX - tw - 20;
+      if (left < 8) left = dotX + 20;
+      left = Math.max(8, Math.min(wrapRect.width - tw - 8, left));
+      // Vertically nudge away from dot cluster row when space allows
+      let top = dotY > wrapRect.height * 0.52 ? dotY - th - 16 : dotY + 18;
+      if (top < 8) top = dotY + 18;
+      if (top + th > wrapRect.height - 8) top = dotY - th - 16;
+      top = Math.max(8, Math.min(wrapRect.height - th - 8, top));
+      tooltip.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`;
+    };
+
+    const clearHover = () => {
+      if (tooltip) {
+        tooltip.classList.remove("visible");
+        tooltip.setAttribute("aria-hidden", "true");
+      }
+      dom.computeCanvasWrap.querySelectorAll(".compute-pt, .compute-label, .compute-leader").forEach((el) => {
+        el.classList.remove("is-hovered");
+        const e = entries.find((item) => item.id === el.dataset.entryId);
+        el.classList.toggle("is-dimmed", hasFilter && (!e || !matchesFilter(e)));
+      });
+      dom.computeCanvasWrap.querySelectorAll(".compute-link").forEach((el) => {
+        el.classList.remove("is-sibling");
+        const e = entries.find((item) => item.id === el.dataset.entryId);
+        el.classList.toggle("is-dimmed", hasFilter && (!e || !matchesFilter(e)));
+      });
+    };
+
+    const bindInteractive = (el) => {
       const open = () => {
         const e = entries.find((item) => item.id === el.dataset.entryId);
         if (!e) return;
@@ -781,6 +1152,10 @@
         };
         syncUI();
       };
+      el.addEventListener("mouseenter", () => showHover(el.dataset.entryId, el.dataset.algId, el));
+      el.addEventListener("mouseleave", clearHover);
+      el.addEventListener("focus", () => showHover(el.dataset.entryId, el.dataset.algId, el));
+      el.addEventListener("blur", clearHover);
       el.addEventListener("click", open);
       el.addEventListener("keydown", (ev) => {
         if (ev.key === "Enter" || ev.key === " ") {
@@ -788,11 +1163,16 @@
           open();
         }
       });
-    });
+    };
+
+    dom.computeCanvasWrap.querySelectorAll(".compute-pt, .compute-label").forEach(bindInteractive);
 
     if (dom.computeSummary) {
       const mWord = molecules.length === 1 ? "molecule" : "molecules";
-      dom.computeSummary.textContent = `${pts.length} algorithms across ${entries.length} primitives (${molecules.length} ${mWord}):`;
+      const shownCount = hasFilter ? pxPts.filter((p) => matchesFilter(p.entry)).length : pxPts.length;
+      dom.computeSummary.textContent = hasFilter
+        ? `Showing ${shownCount} / ${pxPts.length} algorithms across ${entries.length} primitives:`
+        : `${pxPts.length} algorithms across ${entries.length} primitives (${molecules.length} ${mWord}):`;
     }
   }
 
@@ -871,8 +1251,9 @@
     });
   }
 
-  function renderReadLegend() {
-    dom.readLegend.innerHTML = "";
+  function renderReadLegendInto(container, toggleSelection) {
+    if (!container) return;
+    container.innerHTML = "";
     reads.forEach((r) => {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -889,11 +1270,16 @@
       `;
       btn.addEventListener("click", () => {
         state.readFilter = state.readFilter === r.index ? null : r.index;
-        state.selection = { kind: "read", index: r.index };
+        if (toggleSelection) state.selection = { kind: "read", index: r.index };
         syncUI();
       });
-      dom.readLegend.appendChild(btn);
+      container.appendChild(btn);
     });
+  }
+
+  function renderReadLegend() {
+    renderReadLegendInto(dom.readLegend, true);
+    renderReadLegendInto(dom.computeReadLegend, false);
   }
 
   function renderMoleculeLegend() {
@@ -1726,24 +2112,41 @@
 
     // Active compute toolbar buttons
     document.querySelectorAll("[data-pair]").forEach((b) => {
-      b.classList.toggle("active", b.dataset.pair === state.computePair);
+      const active = b.dataset.pair === state.computePair;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", String(active));
     });
     document.querySelectorAll("[data-n]").forEach((b) => {
-      b.classList.toggle("active", Number(b.dataset.n) === state.n);
+      const active = Number(b.dataset.n) === state.n;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", String(active));
     });
     document.querySelectorAll("[data-d]").forEach((b) => {
-      b.classList.toggle("active", Number(b.dataset.d) === state.d);
+      const active = Number(b.dataset.d) === state.d;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", String(active));
     });
 
-    // Read filter state
+    // Read filter state (synced across State & Compute legends)
     dom.grid.classList.toggle("filter-read", state.readFilter !== null);
     dom.clearReadBtn.hidden = state.readFilter === null;
-    dom.readLegend.querySelectorAll(".read-chip").forEach((chip) => {
-      const idx = Number(chip.dataset.readIndex);
-      const active = state.readFilter === idx;
-      chip.classList.toggle("active", active);
-      chip.setAttribute("aria-pressed", String(active));
+    [dom.readLegend, dom.computeReadLegend].forEach((container) => {
+      container?.querySelectorAll(".read-chip").forEach((chip) => {
+        const idx = Number(chip.dataset.readIndex);
+        const active = state.readFilter === idx;
+        chip.classList.toggle("active", active);
+        chip.setAttribute("aria-pressed", String(active));
+      });
     });
+
+    // Active molecule filter pill on Compute view
+    if (dom.computeActiveMol) {
+      const mol = state.moleculeFilter ? molecules.find((m) => m.id === state.moleculeFilter) : null;
+      dom.computeActiveMol.hidden = !mol;
+      if (mol) {
+        dom.computeActiveMol.textContent = `● ${mol.name} ×`;
+      }
+    }
     dom.grid.querySelectorAll(".micro-slot").forEach((slot) => {
       const idx = Number(slot.dataset.read);
       slot.classList.toggle("match-read", state.readFilter === idx);
@@ -1921,6 +2324,12 @@
       syncUI();
     });
 
+    dom.computeActiveMol?.addEventListener("click", () => {
+      state.moleculeFilter = null;
+      if (state.selection?.kind === "molecule") state.selection = null;
+      syncUI();
+    });
+
     function openGuide() {
       dom.guideModal.hidden = false;
       dom.btnCloseGuide.focus();
@@ -1945,6 +2354,7 @@
           return;
         }
         state.readFilter = null;
+        state.moleculeFilter = null;
         state.selection = null;
         syncUI();
         return;

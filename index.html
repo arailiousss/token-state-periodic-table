@@ -124,6 +124,19 @@
             </button>
           </div>
 
+          <div class="compute-legend" id="computeLegend" aria-label="Compute plot legend">
+            <div class="compute-legend-group">
+              <span class="ctrl-label">Color = Read</span>
+              <div class="read-chips compact" id="computeReadLegend" role="group" aria-label="Highlight readout class on compute plot"></div>
+            </div>
+            <div class="compute-legend-group compute-key-group" aria-hidden="true">
+              <span class="compute-key-item"><span class="key-line pareto"></span>Pareto</span>
+              <span class="compute-key-item"><span class="key-line allotrope"></span>Same primitive</span>
+              <span class="compute-key-item"><span class="key-line leader"></span>Leader</span>
+            </div>
+            <button type="button" class="compute-mol-pill" id="computeActiveMol" hidden title="Clear molecule filter"></button>
+          </div>
+
           <div class="compute-canvas-wrap" id="computeCanvasWrap"></div>
         </div>
 
@@ -133,7 +146,7 @@
         <footer class="chart-footer" aria-label="Compute atlas summary">
           <div class="footer-group">
             <span class="footer-label" id="computeSummary"></span>
-            <span id="computeNote" style="color:var(--ink-muted)">Click any dot to open the exact same primitive in the unified inspector.</span>
+            <span id="computeNote" style="color:var(--ink-muted)">Hover any dot or label for exact (A, B, D) &amp; intensity · Click to inspect.</span>
           </div>
           <div class="footer-hint">
             <kbd>V</kbd> State view · <kbd>M</kbd> Plain/Math · <kbd>?</kbd> guide

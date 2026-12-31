@@ -1127,6 +1127,91 @@ body:not(.show-boundaries) .v-boundary-bar {
   white-space: nowrap;
 }
 
+.compute-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 0 2px;
+}
+
+.compute-legend-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 10px;
+}
+
+.read-chips.compact .read-chip {
+  padding: 2px 7px;
+  gap: 4px;
+}
+
+.read-chips.compact .read-chip .chip-name {
+  font-size: 11px;
+}
+
+.read-chips.compact .read-chip .chip-cue {
+  display: none;
+}
+
+.compute-key-group {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.compute-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.key-line {
+  display: inline-block;
+  width: 16px;
+  height: 0;
+  border-top-width: 2px;
+}
+
+.key-line.pareto {
+  border-top: 2px solid var(--r1);
+  opacity: 0.72;
+}
+
+.key-line.allotrope {
+  border-top: 1.6px dashed var(--ink-muted);
+  opacity: 0.78;
+}
+
+.key-line.leader {
+  border-top: 1px solid var(--ink-faint);
+}
+
+.compute-mol-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--r1);
+  background: var(--r1-soft);
+  border: 1px solid color-mix(in srgb, var(--r1) 42%, transparent);
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.compute-mol-pill:hover {
+  border-color: var(--r1);
+  background: color-mix(in srgb, var(--r1) 20%, transparent);
+}
+
+.compute-mol-pill[hidden] {
+  display: none;
+}
+
 .compute-canvas-wrap {
   position: relative;
   width: 100%;
@@ -1134,6 +1219,101 @@ body:not(.show-boundaries) .v-boundary-bar {
   border: 1px solid var(--border-hair);
   border-radius: var(--radius-md);
   padding: 8px;
+}
+
+.compute-canvas-wrap svg {
+  display: block;
+}
+
+.compute-tooltip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 12;
+  pointer-events: none;
+  min-width: 210px;
+  max-width: 280px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--bg-surface) 96%, transparent);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 8px 24px rgba(15, 18, 22, 0.14);
+  font-size: 11.5px;
+  color: var(--ink-primary);
+  opacity: 0;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 90ms ease;
+}
+
+[data-theme="dark"] .compute-tooltip {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+.compute-tooltip.visible {
+  opacity: 1;
+}
+
+.ct-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.ct-title {
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--ink-primary);
+  line-height: 1.25;
+}
+
+.ct-badge {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.ct-sub {
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+  line-height: 1.3;
+}
+
+.ct-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 8px;
+  padding-top: 5px;
+  border-top: 1px solid var(--border-hair);
+}
+
+.ct-metric {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 10.5px;
+}
+
+.ct-metric span {
+  color: var(--ink-muted);
+}
+
+.ct-metric code {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.ct-hint {
+  margin-top: 5px;
+  font-size: 9.5px;
+  color: var(--ink-faint);
 }
 
 .levels-strip {
@@ -1280,8 +1460,33 @@ body:not(.show-boundaries) .v-boundary-bar {
   box-shadow: inset 0 0 0 2px var(--r1), 0 0 0 1px color-mix(in srgb, var(--r1) 45%, transparent);
 }
 
-.compute-pt {
+.compute-pt,
+.compute-label {
   cursor: pointer;
+}
+
+.compute-pt,
+.compute-label,
+.compute-leader,
+.compute-link {
+  transition: opacity 130ms ease;
+}
+
+.compute-pt.is-dimmed,
+.compute-label.is-dimmed,
+.compute-leader.is-dimmed,
+.compute-link.is-dimmed {
+  opacity: 0.14;
+}
+
+.compute-link.is-sibling {
+  opacity: 0.95;
+  stroke-width: 2;
+}
+
+.compute-leader.is-hovered {
+  opacity: 0.95;
+  stroke-width: 1.3;
 }
 
 .compute-pt .pt-ring {
@@ -1291,14 +1496,25 @@ body:not(.show-boundaries) .v-boundary-bar {
 }
 
 .compute-pt:hover .pt-ring,
+.compute-pt.is-hovered .pt-ring,
 .compute-pt.selected .pt-ring {
-  opacity: 0.28;
-  transform: scale(1.25);
+  opacity: 0.3;
+  transform: scale(1.28);
 }
 
+.compute-pt.is-hovered .pt-core,
 .compute-pt.selected .pt-core {
   stroke: var(--ink-primary);
   stroke-width: 2.2;
+}
+
+.compute-label.is-hovered {
+  font-weight: 800;
+}
+
+.compute-label:focus-visible {
+  outline: none;
+  text-decoration: underline;
 }
 
 .alg-card {
