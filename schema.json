@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Unified Computational Atlas",
-  "version": "0.21.0",
-  "stage": "79-molecules-17-primitives",
+  "version": "0.22.0",
+  "stage": "79-molecules-17-primitives-30-algorithms",
   "description": "One unified schema, two linked coordinate systems — categorical State Atlas (P × W × R) and quantitative Compute Atlas (A × B × D) — separating Primitives (elements & isotopes), Algorithms (allotropes), and Realizations (measured hardware properties).",
   "mapping": {
     "formula": "M ↦ (P, W, R)_State ⊕ (A, B, D)_Computation",
@@ -480,7 +480,9 @@
         "Gated Attention (Qwen Team, NeurIPS 2025, arXiv:2505.06708): head-specific sigmoid gate SDPA(Q,K,V) ⊙ σ(XW_g) — adds non-linearity, sparsity & removes attention sinks (Qwen3-Next / 3.5)",
         "DeBERTa Disentangled Attention (arXiv:2006.03654): separate content & relative-position projections inside Sda",
         "LongNet Dilated Attention (arXiv:2307.02486): exponentially dilated sparse masks for 1B-token training",
-        "Diff Transformer (arXiv:2410.05258): (softmax(Q₁K₁ᵀ) − λ softmax(Q₂K₂ᵀ)) V noise-canceling readout"
+        "Diff Transformer (arXiv:2410.05258): (softmax(Q₁K₁ᵀ) − λ softmax(Q₂K₂ᵀ)) V noise-canceling readout",
+        "FlashAttention 1–4 (arXiv:2205.14135, 2307.08691, 2407.08608, 2603.05451): exact IO-aware Level 2 algorithms (0 new primitives) with A100/H100/B200 Level 3 realizations",
+        "Ring Attention (Liu et al., 2023, arXiv:2310.01889): distributed multi-device ring overlapping KV-block comm with local tiled attention"
       ],
       "molecules": [
         "transformer-2017",
@@ -663,6 +665,144 @@
             "kind": "n"
           },
           "notes": "Same P4·W0·R1 element, 8× lower KV data movement than MHA (275 GB vs 2.20 TB at n=16k) — extreme bandwidth saving with slight quality tradeoff."
+        },
+        {
+          "id": "fa12-tiled-2022",
+          "name": "FA-1/2 · Tiled",
+          "fullName": "FlashAttention-1/2 · IO-Aware Tiled Online Softmax (FP32 HBM ref)",
+          "strategy": "Tiles Q/K/V into on-chip SRAM with online softmax rescaling — zero materialized h×n×n matrix in HBM. FA-2 improves warp partitioning & sequence parallelism.",
+          "origin": "Dao et al. (2022), arXiv:2205.14135; Dao (2023), FlashAttention-2, arXiv:2307.08691",
+          "arithmetic": {
+            "expr": "4n²d + 8nd² + 8n²",
+            "terms": {
+              "n2d": 4,
+              "nd2": 8,
+              "n2": 8
+            }
+          },
+          "bandwidth": {
+            "expr": "16nd (FP32 ideal Q,K,V,O; worst-case Θ(n²d²/M))",
+            "terms": {
+              "nd": 16
+            }
+          },
+          "depth": {
+            "expr": "O(log n)",
+            "kind": "log2n"
+          },
+          "notes": "Identical exact math to Sda · Prefill — drops HBM traffic from O(n²) straight down to O(nd) without changing A or (P, W, R)!",
+          "realizations": [
+            {
+              "hardware": "NVIDIA A100",
+              "precision": "BF16/FP16",
+              "throughput": "225 TFLOPs/s",
+              "notes": "50–73% theoretical peak FLOPs/s (~2× over FA-1) in end-to-end GPT training.",
+              "source": "arXiv:2307.08691"
+            }
+          ]
+        },
+        {
+          "id": "fa3-hopper-fp8-2024",
+          "name": "FA-3 · FP8",
+          "fullName": "FlashAttention-3 · Hopper Async TMA/WGMMA + Incoherent FP8",
+          "strategy": "Warp-specialized asynchronous TMA prefetch + WGMMA interleaved with softmax + block-quantized Hadamard FP8 (2.6× lower numerical error vs naive FP8).",
+          "origin": "Shah et al. (2024), FlashAttention-3, arXiv:2407.08608",
+          "arithmetic": {
+            "expr": "4n²d + 8nd² + 8n²",
+            "terms": {
+              "n2d": 4,
+              "nd2": 8,
+              "n2": 8
+            }
+          },
+          "bandwidth": {
+            "expr": "4nd (FP8, 1 B/elem Q,K,V,O)",
+            "terms": {
+              "nd": 4
+            }
+          },
+          "depth": {
+            "expr": "O(log n)",
+            "kind": "log2n"
+          },
+          "notes": "4× lower HBM byte traffic than FP32 FA-1/2 while keeping identical exact Sda math structure.",
+          "realizations": [
+            {
+              "hardware": "NVIDIA H100",
+              "precision": "BF16",
+              "throughput": "740–840 TFLOPs/s",
+              "notes": "75–85% theoretical peak (1.5–2.0× over FA-2).",
+              "source": "arXiv:2407.08608"
+            },
+            {
+              "hardware": "NVIDIA H100",
+              "precision": "FP8",
+              "throughput": "1.2–1.3 PFLOPs/s",
+              "notes": "2.6× lower numerical error via block quant + incoherent Hadamard processing.",
+              "source": "arXiv:2407.08608"
+            }
+          ]
+        },
+        {
+          "id": "fa4-blackwell-2026",
+          "name": "FA-4 · B200",
+          "fullName": "FlashAttention-4 · Blackwell TCGEN05 / TMEM / 2-CTA (CuTe-DSL)",
+          "strategy": "Co-designed for asymmetric Blackwell scaling: 256 KB TMEM + 2-CTA MMA + software-emulated polynomial exp() + conditional softmax rescaling in Python CuTe-DSL.",
+          "origin": "Zadouri et al. (2026), FlashAttention-4, arXiv:2603.05451",
+          "arithmetic": {
+            "expr": "4n²d + 8nd² + 4n²",
+            "terms": {
+              "n2d": 4,
+              "nd2": 8,
+              "n2": 4
+            }
+          },
+          "bandwidth": {
+            "expr": "8nd (BF16, 2 B/elem Q,K,V,O; TMEM cuts SMEM traffic)",
+            "terms": {
+              "nd": 8
+            }
+          },
+          "depth": {
+            "expr": "O(log n)",
+            "kind": "log2n"
+          },
+          "notes": "20–30× faster compile times via CuTe-DSL; halves non-matmul rescaling overhead on doubled Tensor Core throughput.",
+          "realizations": [
+            {
+              "hardware": "NVIDIA B200",
+              "precision": "BF16",
+              "throughput": "1,613 TFLOPs/s",
+              "notes": "~71% theoretical peak (1.3× vs cuDNN 9.13, 2.7× vs Triton).",
+              "source": "arXiv:2603.05451"
+            }
+          ]
+        },
+        {
+          "id": "flash-decoding-2023",
+          "name": "Flash · Dec",
+          "fullName": "Flash-Decoding · Split-KV Parallel Decode Reduction (FP32)",
+          "strategy": "Splits the KV cache into parallel chunks across SMs during autoregressive decode, then combines partial online-softmax outputs with a log-depth reduction.",
+          "origin": "Dao et al. (2023 public release, Together AI / Stanford CRFM — no standalone arXiv ID asserted)",
+          "arithmetic": {
+            "expr": "2n²d + 8nd²",
+            "terms": {
+              "n2d": 2,
+              "nd2": 8
+            }
+          },
+          "bandwidth": {
+            "expr": "4n²d + 16nd (FP32, same KV reads as MHA · Dec)",
+            "terms": {
+              "n2d": 4,
+              "nd": 16
+            }
+          },
+          "depth": {
+            "expr": "O(log n)",
+            "kind": "log2n"
+          },
+          "notes": "Identical A and B to MHA · Dec — drops critical-path depth D from O(n) down to O(log n) (up to 8× decode speedup at long context)."
         }
       ]
     },

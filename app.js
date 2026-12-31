@@ -1837,6 +1837,32 @@
             <p class="insp-caveat"><strong>State profile:</strong> ${escapeHtml(entry.stateProfile.scaling)} — ${escapeHtml(entry.stateProfile.detail)}</p>
             ${entry.caveat ? `<p class="insp-caveat">${escapeHtml(entry.caveat)}</p>` : ""}
           </div>`;
+        const realizations = algs.flatMap((a) =>
+          (a.realizations || []).map((rz) => ({ algName: a.name, ...rz }))
+        );
+        const level3Html = realizations.length
+          ? `<div class="realization-list">
+               ${realizations
+                 .map(
+                   (rz) => `
+                 <div class="realization-card">
+                   <div class="realization-head">
+                     <strong>${escapeHtml(rz.hardware)} · ${escapeHtml(rz.precision)}</strong>
+                     <span class="realization-metric">${escapeHtml(rz.throughput)}</span>
+                   </div>
+                   <div class="realization-meta"><code>${escapeHtml(rz.algName)}</code> · ${escapeHtml(rz.notes)} <em>(${escapeHtml(rz.source)})</em></div>
+                 </div>`
+                 )
+                 .join("")}
+             </div>`
+          : `<div class="level-slot-box">
+               <strong>No isolated kernel benchmarks yet</strong>
+               ${
+                 entry.molecules?.includes("transformer-2017")
+                   ? `Paper context: 8× NVIDIA P100 GPUs (end-to-end training of the full Transformer molecule, not isolated ${escapeHtml(entry.symbol)} kernel throughput/energy).`
+                   : `No empirical hardware runs attached yet for ${escapeHtml(entry.symbol)} (throughput, latency, memory, energy across GPUs/accelerators).`
+               }
+             </div>`;
         dom.inspectorBody.innerHTML = `
           ${inspBackHeader()}
           <div>
@@ -1890,15 +1916,8 @@
           </div>
 
           <div class="insp-block">
-            <div class="insp-block-label">Level 3 · Realization (Measured Properties)</div>
-            <div class="level-slot-box">
-              <strong>No isolated kernel benchmarks yet</strong>
-              ${
-                entry.molecules?.includes("transformer-2017")
-                  ? `Paper context: 8× NVIDIA P100 GPUs (end-to-end training of the full Transformer molecule, not isolated ${escapeHtml(entry.symbol)} kernel throughput/energy).`
-                  : `No empirical hardware runs attached yet for ${escapeHtml(entry.symbol)} (throughput, latency, memory, energy across GPUs/accelerators).`
-              }
-            </div>
+            <div class="insp-block-label">Level 3 · Realization (Measured Properties${realizations.length ? ` · ${realizations.length}` : ""})</div>
+            ${level3Html}
           </div>
         `;
         wireInspBack();
@@ -1920,6 +1939,32 @@
       }
 
       if (isCollapsed) {
+        const realizations = algs.flatMap((a) =>
+          (a.realizations || []).map((rz) => ({ algName: a.name, ...rz }))
+        );
+        const level3Html = realizations.length
+          ? `<div class="realization-list">
+               ${realizations
+                 .map(
+                   (rz) => `
+                 <div class="realization-card">
+                   <div class="realization-head">
+                     <strong>${escapeHtml(rz.hardware)} · ${escapeHtml(rz.precision)}</strong>
+                     <span class="realization-metric">${escapeHtml(rz.throughput)}</span>
+                   </div>
+                   <div class="realization-meta"><code>${escapeHtml(rz.algName)}</code> · ${escapeHtml(rz.notes)} <em>(${escapeHtml(rz.source)})</em></div>
+                 </div>`
+                 )
+                 .join("")}
+             </div>`
+          : `<div class="level-slot-box">
+               <strong>No isolated kernel benchmarks yet</strong>
+               ${
+                 entry.molecules?.includes("transformer-2017")
+                   ? `Paper context: 8× NVIDIA P100 GPUs (end-to-end training of the full Transformer molecule, not isolated ${escapeHtml(entry.symbol)} kernel throughput/energy).`
+                   : `No empirical hardware runs attached yet for ${escapeHtml(entry.symbol)} (throughput, latency, memory, energy across GPUs/accelerators).`
+               }
+             </div>`;
         dom.inspectorBody.innerHTML = `
           ${inspBackHeader()}
           <div>
@@ -1940,6 +1985,32 @@
       }
 
       if (isImpossible) {
+        const realizations = algs.flatMap((a) =>
+          (a.realizations || []).map((rz) => ({ algName: a.name, ...rz }))
+        );
+        const level3Html = realizations.length
+          ? `<div class="realization-list">
+               ${realizations
+                 .map(
+                   (rz) => `
+                 <div class="realization-card">
+                   <div class="realization-head">
+                     <strong>${escapeHtml(rz.hardware)} · ${escapeHtml(rz.precision)}</strong>
+                     <span class="realization-metric">${escapeHtml(rz.throughput)}</span>
+                   </div>
+                   <div class="realization-meta"><code>${escapeHtml(rz.algName)}</code> · ${escapeHtml(rz.notes)} <em>(${escapeHtml(rz.source)})</em></div>
+                 </div>`
+                 )
+                 .join("")}
+             </div>`
+          : `<div class="level-slot-box">
+               <strong>No isolated kernel benchmarks yet</strong>
+               ${
+                 entry.molecules?.includes("transformer-2017")
+                   ? `Paper context: 8× NVIDIA P100 GPUs (end-to-end training of the full Transformer molecule, not isolated ${escapeHtml(entry.symbol)} kernel throughput/energy).`
+                   : `No empirical hardware runs attached yet for ${escapeHtml(entry.symbol)} (throughput, latency, memory, energy across GPUs/accelerators).`
+               }
+             </div>`;
         dom.inspectorBody.innerHTML = `
           ${inspBackHeader()}
           <div>
@@ -2035,10 +2106,10 @@
 
     return `
       <div>
-        <div class="insp-kicker">6-Axis Unified Atlas · v0.21.0</div>
+        <div class="insp-kicker">6-Axis Unified Atlas · v0.22.0</div>
         <h2 class="insp-title">79 Models, 17 Atoms</h2>
         <p class="insp-prose" style="margin-top:8px">
-          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${molecules.length} molecules</strong> — adding all of <strong>TTT</strong> (TTT, Video, LaCT, E2E) and <strong>Titans</strong> (MAC/MAG/MAL, MIRAS, ATLAS, Nested Learning / Hope) with zero new slots needed.
+          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${realizationCount} realizations</strong> · <strong>${molecules.length} molecules</strong> — adding <strong>FlashAttention 1–4 + Flash-Decoding + Ring Attention</strong> directly as Level 2/3 allotropes on <code>Sda</code> (0 new cells).
         </p>
       </div>
 

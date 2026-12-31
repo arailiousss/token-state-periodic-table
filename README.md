@@ -1,7 +1,7 @@
-# Token-State & Compute Atlas (`v0.21.0` — 79 Molecules, 17 Primitives, W0–W4 Live)
+# Token-State & Compute Atlas (`v0.22.0` — 79 Molecules, 17 Primitives, 30 Algorithms, 4 Level 3 Realizations)
 
-One unified schema, two linked coordinate systems, and three separated levels of abstraction — **`17 / 124` primitives**, **`26` algorithms**, **`79` molecules** covering **every Write Algebra column (`W0–W4`)**!
-- **Attention:** *Transformer* (`arXiv:1706.03762`), **MQA** (`1911.02150`), **GQA** (`2305.13245`), **MLA** (`2405.04434`), **Gated Attention** (`2505.06708`), **SWA** (`2004.05150`), **DSA/CSA2/QSA** (`2512.02556`, `2606.19348`, `2609.19969`, Qwen4, GLM-5)
+One unified schema, two linked coordinate systems, and three separated levels of abstraction — **`17 / 124` primitives**, **`30` algorithms**, **`4` measured hardware realizations**, **`79` molecules** covering **every Write Algebra column (`W0–W4`)**!
+- **Attention & Level 2/3 FlashAttention:** *Transformer* (`arXiv:1706.03762`), **MQA** (`1911.02150`), **GQA** (`2305.13245`), **MLA** (`2405.04434`), **FlashAttention 1–4** (`2205.14135`, `2307.08691`, `2407.08608`, `2603.05451` — Level 2 allotropes + A100/H100/B200 Level 3 realizations!), **Flash-Decoding** (2023), **Ring Attention** (`2310.01889`), **Gated Attention** (`2505.06708`), **SWA** (`2004.05150`), **DSA/CSA2/MSA2** (`2512.02556`, `2606.19348`, `2609.19969`, `2612.11484`)
 - **Mamba 1–3:** `arXiv:2312.00752`, `2405.21060`, `2603.15569` (`S6`, `P1·W2·R0` & `Conv`, `P1·W0·R0`)
 - **Delta / Householder:** **Gated DeltaNet** (`2412.06464`), **DeltaProduct** (`2502.10297`), **Kimi Linear / KDA** (`2510.26692`), **RWKV-7 Goose** (`2503.14456`) — all in **`Gdn` (`P1·W3·R0`)**!
 - **RWKV 4–8:** **RWKV-4** (`2305.13048`), **RWKV-5** (`2404.05892`), **RWKV-6**, **RWKV-7**, **RWKV-8 ROSA** (`2602.02499`)
