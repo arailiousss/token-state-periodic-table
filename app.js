@@ -95,7 +95,7 @@
       "keeps a memory that grows slower than the input",
       "keeps memory proportional to the input length",
       "keeps full history plus slow-growing index memory",
-      "keeps memory that grows quadratically (or faster) with input length",
+      "keeps memory that grows faster than n polylog n (e.g., n^1.5, n², or 2^n)",
     ];
     const writePhrases = [
       "stores entries without mixing them",
@@ -552,7 +552,7 @@
         </div>
 
         <div class="insp-block">
-          <div class="insp-block-label">Formal Definition</div>
+          <div class="insp-block-label">Formal Definition (Pᵢ = Cᵢ \ Cᵢ₋₁)</div>
           <pre class="insp-math">${escapeHtml(p.mathDefinition)}</pre>
         </div>
 
@@ -603,7 +603,7 @@
             </div>
             <div class="law-row">
               <span class="law-key">Order-sensitive (non-abelian)</span>
-              <span class="law-val neutral">${w.nonCommutative ? "Yes" : "No"}</span>
+              <span class="law-val neutral">${w.nonCommutative ? "Yes (necessary, not sufficient for non-solvable)" : "No"}</span>
             </div>
           </div>
         </div>

@@ -87,14 +87,14 @@
       <div class="modal-header">
         <div>
           <div class="eyebrow">Orientation Guide</div>
-          <h2 id="guideTitle" class="modal-title">How to Read This Empty Table</h2>
+          <h2 id="guideTitle" class="modal-title">How to Read This Periodic Table</h2>
         </div>
         <button type="button" class="tool-btn icon-only" id="btnCloseGuide" aria-label="Close guide">✕</button>
       </div>
 
       <div class="modal-body" id="guideBody">
         <p class="guide-lead">
-          Just like the periodic table of elements leaves room to classify every atom by shells and valence, this chart gives every sequence-memory mechanism a single, unambiguous home using <strong>three simple questions</strong>.
+          Like a periodic table that leaves room to classify mechanisms by memory growth and update algebra, this chart assigns every finite-precision sequence-memory mechanism to a unique coordinate using <strong>three questions</strong>.
         </p>
 
         <div class="guide-steps">
@@ -102,7 +102,7 @@
             <span class="step-num">1</span>
             <div>
               <strong>How big does memory get? (Rows · <code>P0–P6</code>)</strong>
-              <p>Move downward as memory grows faster with input length <em>n</em> — from stateless (<code>O(0)</code>) and fixed-size (<code>O(1)</code>) to one-slot-per-token (<code>O(n)</code>) and pair grids (<code>O(n²)+</code>).</p>
+              <p>Move downward as memory grows faster with input length <em>n</em> — from stateless (<code>O(0)</code>) and fixed-size (<code>O(1)</code>) to linear (<code>O(n)</code>) and super-quasilinear (<code>n<sup>1.5</sup></code>, <code>n²</code>, <code>2<sup>n</sup></code>, …).</p>
             </div>
           </div>
           <div class="guide-step">
@@ -122,12 +122,12 @@
         </div>
 
         <div class="guide-section">
-          <h3>Why this grid can hold every finite-precision mechanism</h3>
+          <h3>Why the coordinate assignment is total and unique</h3>
           <ul class="guide-list" id="guideProofList"></ul>
         </div>
 
         <div class="guide-section">
-          <h3>Honest limits (what no finite table can remove)</h3>
+          <h3>Honest limits (coordinate completeness ≠ 124 irreducible primitives)</h3>
           <ul class="guide-list muted" id="guideLimitsList"></ul>
         </div>
 

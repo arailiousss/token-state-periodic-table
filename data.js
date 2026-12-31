@@ -2,9 +2,9 @@
 // both via direct file:// double-click and over any static HTTP server.
 window.ATLAS_SCHEMA = {
   "title": "Token-State Atlas",
-  "version": "0.1.0",
-  "stage": "empty-canonical-grid",
-  "description": "A mathematically complete, finite-precision coordinate system for indexing every mechanism that stores, updates, and reads memory across a sequence of tokens.",
+  "version": "0.2.0",
+  "stage": "populated-canonical-atlas",
+  "description": "A finite-precision coordinate taxonomy for mechanisms that store, update, and read memory across a sequence of tokens. Total and unique as a partition of S(n) × W × R; not a claim that all 124 valid cells are distinct irreducible primitives.",
   "coordinates": {
     "tuple": [
       "period",
@@ -16,7 +16,48 @@ window.ATLAS_SCHEMA = {
     "statefulSlots": 120,
     "collapsedSlots": 8,
     "impossibleSlots": 8,
-    "formula": "Φ(M) = (π(M), ω(M), ρ(M)) ∈ {0..6} × {0..4} × {0..3}"
+    "formula": "Φ(M) = (π(M), ω(M), ρ(M)) ∈ {0..6} × {0..4} × {0..3}",
+    "periodFiltration": {
+      "definition": "Define strictly nested cumulative classes of monotone non-decreasing bit-growth functions S(n) (with upper envelope S̄(n) = max_{m ≤ n} S(m)), then partition by successive set differences Pᵢ = Cᵢ \\ Cᵢ₋₁ (with P₀ = C₀).",
+      "cumulativeClasses": [
+        {
+          "id": "C0",
+          "set": "{0}",
+          "note": "Identically zero cross-token state"
+        },
+        {
+          "id": "C1",
+          "set": "O(1)",
+          "note": "Constant-bounded bit-length"
+        },
+        {
+          "id": "C2",
+          "set": "O(polylog n)",
+          "note": "At most (log n)^k bits for some constant k"
+        },
+        {
+          "id": "C3",
+          "set": "o(n)",
+          "note": "Strictly sublinear (lim S(n)/n = 0)"
+        },
+        {
+          "id": "C4",
+          "set": "O(n)",
+          "note": "At most linear in n"
+        },
+        {
+          "id": "C5",
+          "set": "O(n polylog n)",
+          "note": "At most n · (log n)^k bits for some constant k"
+        },
+        {
+          "id": "C6",
+          "set": "ℕ^ℕ",
+          "note": "All non-negative growth functions (includes n^1.5, n², n^k, 2^n, …)"
+        }
+      ],
+      "partitionRule": "π(M) = min { i ∈ {0..6} : S_M ∈ Cᵢ }, so Pᵢ = Cᵢ \\ Cᵢ₋₁ is pairwise disjoint and exhaustive."
+    }
   },
   "axes": {
     "periods": [
@@ -25,11 +66,11 @@ window.ATLAS_SCHEMA = {
         "index": 0,
         "name": "Stateless",
         "notation": "O(0)",
-        "interval": "S(n) = 0",
+        "interval": "P₀ = C₀ = {0}",
         "shortCue": "No memory between tokens",
         "plainSummary": "Each token is processed completely on its own, without remembering anything that came before it.",
         "analogy": "Answering each question with total amnesia about the previous question.",
-        "mathDefinition": "I₀ = {0}. The output y_t depends only on the current input x_t; state bit-length is identically zero.",
+        "mathDefinition": "P₀ = C₀ = {0}. Output y_t depends only on current input x_t; persistent cross-token state bit-length is identically zero.",
         "losslessRecall": false,
         "curveKey": "zero",
         "separated": true
@@ -39,11 +80,11 @@ window.ATLAS_SCHEMA = {
         "index": 1,
         "name": "Constant",
         "notation": "O(1)",
-        "interval": "S(n) ∈ O(1)",
+        "interval": "P₁ = C₁ \\ C₀",
         "shortCue": "Fixed-size notepad",
         "plainSummary": "Memory stays the exact same size no matter how long the conversation gets — old details must be compressed, blended, or forgotten.",
         "analogy": "A single sticky note or whiteboard that never grows bigger; to write something new, you summarize or erase.",
-        "mathDefinition": "I₁ = O(1). Persistent state bit-length |s_t| is bounded by a constant independent of sequence length n (at fixed bit precision b).",
+        "mathDefinition": "P₁ = C₁ \\ C₀ = O(1) \\ {0}. Positive persistent state bit-length |s_t| bounded by a constant independent of sequence length n (at fixed bit precision b).",
         "losslessRecall": false,
         "curveKey": "const"
       },
@@ -52,11 +93,11 @@ window.ATLAS_SCHEMA = {
         "index": 2,
         "name": "Logarithmic",
         "notation": "O(log n)",
-        "interval": "ω(1) ⊆ S(n) ⊆ O(polylog n)",
+        "interval": "P₂ = C₂ \\ C₁",
         "shortCue": "Tiny, slow-growing summary",
         "plainSummary": "Memory grows extremely slowly — doubling the input length adds only a tiny fixed amount of extra space, typically by keeping coarser summaries of older history.",
         "analogy": "Keeping a detailed page for today, one summary for last week, one for last month, and one for last year.",
-        "mathDefinition": "I₂ = O(polylog n) \\ I₁. Captures log log n, log n, and log^k n growth rates under fixed precision.",
+        "mathDefinition": "P₂ = C₂ \\ C₁ = O(polylog n) \\ O(1). Strictly disjoint from P₁; captures log log n, log n, and (log n)^k bit growth.",
         "losslessRecall": false,
         "curveKey": "log"
       },
@@ -65,11 +106,11 @@ window.ATLAS_SCHEMA = {
         "index": 3,
         "name": "Sublinear",
         "notation": "O(√n)",
-        "interval": "ω(polylog n) ⊆ S(n) ⊆ o(n)",
+        "interval": "P₃ = C₃ \\ C₂",
         "shortCue": "Grows slower than the input",
         "plainSummary": "Memory does grow meaningfully as history gets longer, but always lags strictly behind the total number of tokens.",
         "analogy": "Keeping one index card per chapter instead of copying every single sentence in the book.",
-        "mathDefinition": "I₃ = o(n) \\ I₂. Captures n^α (0 < α < 1), 2^√(log n), and n / log n. Every rate strictly below Ω(n) sits here.",
+        "mathDefinition": "P₃ = C₃ \\ C₂ = o(n) \\ O(polylog n). Strictly disjoint from P₂; captures n^α (0 < α < 1), 2^√(log n), n / log n, and every rate strictly below Ω(n).",
         "losslessRecall": false,
         "curveKey": "sqrt"
       },
@@ -78,11 +119,11 @@ window.ATLAS_SCHEMA = {
         "index": 4,
         "name": "Linear",
         "notation": "O(n)",
-        "interval": "S(n) ∈ O(n) \\ o(n)",
+        "interval": "P₄ = C₄ \\ C₃",
         "shortCue": "One slot per token",
         "plainSummary": "Memory grows in direct proportion to the input length — doubling the text doubles the memory. This is the minimum tier that can remember every token verbatim.",
         "analogy": "A full transcript that copies down every word as it is spoken.",
-        "mathDefinition": "I₄ = O(n) \\ I₃. Meets the Pigeonhole lower bound Ω(n log |X|) bits required for worst-case lossless recall of arbitrary sequences.",
+        "mathDefinition": "P₄ = C₄ \\ C₃ = O(n) \\ o(n). Strictly disjoint from P₃; captures functions bounded by O(n) that are not o(n) (e.g., Θ(n) and monotone envelopes touching linear infinitely often). Meets the Pigeonhole lower bound Ω(n log |X|) for worst-case lossless recall.",
         "losslessRecall": true,
         "curveKey": "linear"
       },
@@ -91,24 +132,24 @@ window.ATLAS_SCHEMA = {
         "index": 5,
         "name": "Quasilinear",
         "notation": "O(n log n)",
-        "interval": "ω(n) ⊆ S(n) ⊆ O(n polylog n)",
+        "interval": "P₅ = C₅ \\ C₄",
         "shortCue": "Transcript plus smart indexes",
         "plainSummary": "Memory is slightly larger than the raw input — typically because it stores both the tokens and multi-level search trees or lookup indexes over them.",
         "analogy": "A complete transcript with a layered table of contents and cross-reference index.",
-        "mathDefinition": "I₅ = O(n polylog n) \\ I₄. Typical of full-history storage paired with log(n)-level hierarchical trees or multi-resolution structures.",
+        "mathDefinition": "P₅ = C₅ \\ C₄ = O(n polylog n) \\ O(n). Strictly disjoint from P₄; captures n log log n, n log n, and n (log n)^k bit growth.",
         "losslessRecall": true,
         "curveKey": "nlogn"
       },
       {
         "id": "P6",
         "index": 6,
-        "name": "Quadratic & Above",
-        "notation": "O(n²)+",
-        "interval": "S(n) ∈ ω(n polylog n)",
-        "shortCue": "Tracks relationships between pairs",
-        "plainSummary": "Memory grows much faster than the input — usually because it stores an explicit note for every pair of tokens (or higher-order groups of tokens).",
-        "analogy": "Drawing a grid comparing every person in a room to every other person in the room.",
-        "mathDefinition": "I₆ = ℕ^ℕ \\ I₅. Sub-bands: P6a Θ(n²) pairwise tensors, P6b O(n^k) for k > 2, and P6c super-polynomial / exponential ω(poly n).",
+        "name": "Super-Quasilinear",
+        "notation": "ω(n·log^k n)",
+        "interval": "P₆ = C₆ \\ C₅",
+        "shortCue": "Faster than n polylog n",
+        "plainSummary": "Memory grows strictly faster than n times any power of log n — including intermediate rates like n^{1.5}, quadratic n², higher polynomials n^k, and exponential growth 2^n.",
+        "analogy": "More than a transcript plus an index — e.g., storing dense cross-references across chunks, every pair of tokens, or exponentially many configurations.",
+        "mathDefinition": "P₆ = C₆ \\ C₅ = ℕ^ℕ \\ O(n polylog n) = ω(n polylog n). Includes sub-quadratic rates such as Θ(n^{1.5}), quadratic Θ(n²), higher polynomials Θ(n^k) (k > 2), and super-polynomial/exponential rates ω(poly n).",
         "losslessRecall": true,
         "curveKey": "quad"
       }
@@ -156,9 +197,9 @@ window.ATLAS_SCHEMA = {
         "name": "Non-Commutative",
         "groupLabel": "Parallelizable Affine Math",
         "shortCue": "Order matters, still linear",
-        "plainSummary": "Each token can rotate, overwrite, or cancel parts of existing memory in an order-sensitive way — yet the update stays linear in the old state, so chunks can still be computed in parallel.",
+        "plainSummary": "Each token applies an order-sensitive linear transformation to memory — necessary (though not by itself sufficient) for tracking non-solvable groups, since the specific generated algebra matters. Because updates stay affine in the old state, chunks still compose in parallel.",
         "analogy": "Rotating a Rubik's cube: doing turn A then turn B gives a different result than B then A, yet sequences of turns can still be composed cleanly.",
-        "mathDefinition": "W₃: Non-abelian LTV affine. s_t = A(x_t) s_{t-1} + b(x_t) with [A(x), A(x')] ≠ 0. Subsumes orthogonal/unitary actions and rank-r delta/Householder erasure.",
+        "mathDefinition": "W₃: Non-abelian LTV affine. s_t = A(x_t) s_{t-1} + b(x_t) with [A(x), A(x')] ≠ 0 for some x, x'. Non-commutativity enables non-solvable group tracking but does not guarantee it: non-abelian nilpotent/solvable algebras (e.g., Heisenberg H₃, dihedral D_n) remain solvable. Subsumes orthogonal/unitary actions and rank-r delta/Householder erasure.",
         "associativeScan": true,
         "nonCommutative": true
       },
@@ -230,8 +271,8 @@ window.ATLAS_SCHEMA = {
       "afterCol": "W2",
       "name": "Order-Matters Boundary",
       "shortLabel": "Left: commuting updates · Right: order matters",
-      "plainSummary": "To the left, transition matrices commute — swapping two update steps gives the same transition matrix. To the right, order truly matters, enabling exact tracking of flips, permutations, and nested state machines.",
-      "mathDefinition": "Separates commutative/solvable transition semigroups (W₀–W₂) from non-abelian transitions (W₃–W₄) capable of tracking non-solvable finite groups under Krohn–Rhodes decomposition."
+      "plainSummary": "To the left, transition matrices commute — swapping two update steps gives the same transition matrix. To the right, order matters, which is necessary (but not sufficient) for tracking non-solvable permutations: whether it can depends on the specific algebra generated.",
+      "mathDefinition": "Separates commutative transition semigroups (W₀–W₂) from non-abelian transitions (W₃–W₄). Non-commutativity is necessary, not sufficient, for non-solvable group tracking under Krohn–Rhodes decomposition — non-abelian nilpotent or solvable groups (e.g., Heisenberg H₃, D_n, Aff(1, 𝔽_p)) stay solvable; non-solvable tracking requires generating a non-solvable simple group such as A₅ ⊂ S₅."
     },
     {
       "id": "parallel-scan",
@@ -277,14 +318,15 @@ window.ATLAS_SCHEMA = {
   ],
   "completenessNotes": {
     "proof": [
-      "Rows (P0–P6) form a strictly nested chain ending in all possible growth functions ℕ^ℕ, so every mechanism has a unique first matching row.",
-      "Columns (W0–W4) define W4 as the complement of W0–W3 among all computable update maps, so every mechanism has a unique first matching column.",
-      "Readouts (R0–R3) define R3 as the catch-all outside R0–R2, guaranteeing total coverage across all 7 × 5 × 4 = 140 coordinate slots."
+      "Rows (P0–P6) are defined as pairwise-disjoint set differences Pᵢ = Cᵢ \\ Cᵢ₋₁ of a strictly nested cumulative filtration C₀ ⊂ C₁ ⊂ … ⊂ C₆ = ℕ^ℕ, so every monotone bit-growth envelope falls in strictly one row.",
+      "Columns (W0–W4) define W4 as the complement of W0–W3 among all computable update maps, assigning each declared mechanism to its first matching column.",
+      "Readouts (R0–R3) define R3 as the catch-all outside R0–R2, guaranteeing total, unique coordinate assignment across the 7 × 5 × 4 = 140 lattice (124 valid, 8 ≡W0 collapsed, 8 ∅ impossible)."
     ],
     "limits": [
+      "Coordinate completeness ≠ 124 irreducible primitives: Total partition guarantees every finite-precision mechanism lands in a slot, NOT that all 124 valid cells represent distinct, non-redundant, or irreducible computational primitives.",
       "Undecidability (Rice's Theorem): Given an arbitrary program, automatically finding its absolute smallest class is undecidable in general — entries use their canonical declared representation.",
       "Many-to-one quotient: Infinitely many constant-factor variants (like MHA, GQA, and MLA) intentionally share one cell as isotopes.",
-      "Representation gauge (Koopman): Nonlinearity can sometimes be traded for a much larger state dimension, so mechanisms are placed at their minimal-state realization.",
+      "Representation gauge & bit precision: Nonlinearity can sometimes be traded for larger state dimension (Koopman lifting), and exact vs. fixed-width arithmetic can move a data structure between rows (e.g., fixed-alphabet implicit segment trees are O(n) in P4, while merge-sort trees are Θ(n log n) in P5).",
       "Composition: Real architectures combine multiple cells as molecules (series, parallel, hierarchical, dual-timescale, or external scratchpad tape)."
     ]
   },
@@ -846,7 +888,7 @@ window.ATLAS_SCHEMA = {
         "Linear Permutation Automaton (S_5)",
         "Non-Abelian Group Word Decoder"
       ],
-      "caveat": "Minimal algebraic primitive capable of exact parallel O(log n)-depth recognition of non-solvable group word problems.",
+      "caveat": "Non-commutativity alone is necessary, not sufficient: a WFA achieves exact parallel O(log n)-depth recognition of non-solvable group word problems only when the specific generated transition monoid contains a non-solvable simple group (e.g., A₅ ⊂ S₅). Nilpotent/solvable non-abelian generators (e.g., H₃, D_n) stay solvable.",
       "status": "indexed"
     },
     {
@@ -1122,7 +1164,7 @@ window.ATLAS_SCHEMA = {
         "Bentley–Saxe Dynamization (1980)",
         "Binary-Carry KV Compression"
       ],
-      "caveat": "Unlike write-once LogA checkpoints (W0), binary-carry merging integrates every single past token into at least one block.",
+      "caveat": "Unlike write-once LogA checkpoints (W0), binary-carry merging integrates every past token into at least one block. Fixed-bit block means take Θ(log n) bits; exact unrounded sums take Σ_{k=0}^{log n} (k+c) = Θ(log² n) bits — both strictly in P2 = O(polylog n) \\ O(1).",
       "status": "indexed"
     },
     {
@@ -1177,7 +1219,7 @@ window.ATLAS_SCHEMA = {
         "Algorithm R (Vitter, 1985)",
         "Weighted Reservoir (Chao 1982)"
       ],
-      "caveat": "Guarantees exact uniform marginal distribution over history in logarithmic memory (for fixed k it sits in P1; for √n in P3).",
+      "caveat": "Guarantees exact uniform marginal distribution over history. Storing k = ⌈log₂ n⌉ fixed-alphabet items takes Θ(log n) bits (or Θ(log² n) bits with log n-bit IDs/timestamps) — both strictly in P2. Fixed k sits in P1; √n sits in P3.",
       "status": "indexed"
     },
     {
@@ -1277,7 +1319,7 @@ window.ATLAS_SCHEMA = {
       "plainSummary": "Tracks up to √n candidate heavy-hitter tokens. When a new token arrives and the table is full, every counter decrements by 1 and zeros are evicted — guaranteeing all sufficiently frequent tokens survive.",
       "equation": "Write:  inc(k) if k∈M; else insert; else dec all & drop 0\nRead:   y_t = M.get(k_t, 0)",
       "placementReason": [
-        "P3 (Sublinear): With threshold ε = 1/√n, stores √n entries (O(√n log n) bits ∈ o(n)).",
+        "P3 (Sublinear): With threshold ε = 1/√n, stores √n counters up to n → Θ(√n log n) bits ∈ o(n) \\ O(polylog n) = P₃.",
         "W4 (General Nonlinear): Decrement-and-evict depends on full current counter state.",
         "R2 (Discrete / Lookup): Exact discrete key lookup returning estimated frequency."
       ],
@@ -1435,8 +1477,8 @@ window.ATLAS_SCHEMA = {
     {
       "id": "prefix-sum-array",
       "symbol": "Pfx",
-      "name": "Exact Prefix-Sum Array",
-      "mechanism": "Stored Cumulative Scan History",
+      "name": "Prefix-Sum Array (Fixed-Width)",
+      "mechanism": "Stored Cumulative Scan History (O(n) Bits)",
       "origin": "Iverson, 1962 (APL scan) · Blelloch, 1990 (\"Prefix Sums and Their Applications\")",
       "period": 4,
       "write": 1,
@@ -1446,17 +1488,19 @@ window.ATLAS_SCHEMA = {
       "coupling": "→ Causal",
       "computeCost": "O(n) scan · O(1) range diff",
       "plainSummary": "Stores the entire running total at every step t so any arbitrary window sum [l, r] can be recovered instantly with a single subtraction s_r − s_{l−1}.",
-      "equation": "Write:  s_t = s_{t-1} + x_t   (keep full array s_{1..t})\nRead:   y_{[l,r]} = s_r − s_{l−1}",
+      "equation": "Write:  s_t = s_{t-1} + x_t   (fixed b-bit / mod 2^b; keep s_{1..t})\nRead:   y_{[l,r]} = s_r − s_{l−1}",
       "placementReason": [
-        "P4 (Linear): Stores all n cumulative prefix values (O(n)).",
+        "P4 (Linear): Stores n prefix slots of fixed b bits (Θ(n) bits). Exact unbounded integer sums over [0, σ−1] grow to log n bits per slot → Θ(n log n) bits (P5).",
         "W1 (Fixed Rule): Constant additive recurrence s_t = s_{t-1} + x_t.",
         "R0 (Linear): Linear range difference readout."
       ],
       "isotopes": [
-        "Integral Image / Summed-Area Table",
-        "Parallel Scan History (1990)"
+        "Fixed-Bit / Modular Prefix Array",
+        "Integral Image / Summed-Area Table (fixed width)",
+        "Implicit Variable-Width Segment Tree (fixed σ, O(n) bits)",
+        "Implicit Variable-Width Fenwick / BIT (fixed σ, O(n) bits)"
       ],
-      "caveat": "Because addition is invertible, persisting the linear running-sum array preserves all past information in O(n) space.",
+      "caveat": "Bit-complexity precision: ordinary fixed-alphabet Segment Trees and Fenwick Trees with implicit heap indexing and variable-width nodes (d + c bits at height d) use Σ_{d=0}^{log n} (n/2^d)(d + c) = O(n) total bits (P4), not P5! Only unbounded-width sums stored uniformly, explicit pointers, or log n full levels enter P5.",
       "status": "indexed"
     },
     {
@@ -1596,15 +1640,15 @@ window.ATLAS_SCHEMA = {
         "Sorted Static Block Index",
         "Frozen RAG / HNSW Snapshot"
       ],
-      "caveat": "Audit correction: dynamically rebalanced trees (AVL/RB/Splay) and online HNSW mutate links based on prior state — those sit right in P5·W4·R2 (BST).",
+      "caveat": "Assumes explicit O(log n)-bit pointers or multi-level links across n entries (Θ(n log n) bits). Implicit/succinct static sorted arrays over a fixed alphabet remove pointer overhead and drop to P4 (O(n) bits). Dynamic rebalancing/rewiring mutates links based on prior state (BST at P5·W4·R2).",
       "status": "indexed"
     },
     {
       "id": "segment-tree",
-      "symbol": "Seg",
-      "name": "Segment / Merge-Sort Tree",
-      "mechanism": "Multi-Resolution Additive Tree (O(n log n) Bits)",
-      "origin": "Bentley, 1977 (CMU report, Segment Tree) · Fenwick, 1994 (BIT) · Grossi, Gupta, & Vitter, 2003 (SODA, Wavelet Tree)",
+      "symbol": "MSrt",
+      "name": "Merge-Sort / Pointer Segment Tree",
+      "mechanism": "Explicit Multi-Level Range Tree (Θ(n log n) Bits)",
+      "origin": "Bentley, 1977 (CMU report, Segment Tree) · Chazelle, 1988 (Fractional Cascading / Merge-Sort Tree) · Grossi, Gupta, & Vitter, 2003 (SODA, Wavelet Tree, σ = poly(n))",
       "period": 5,
       "write": 1,
       "read": 0,
@@ -1612,20 +1656,20 @@ window.ATLAS_SCHEMA = {
       "retention": "∞ Multi-res Tree",
       "coupling": "⑂ Tree / Dyadic",
       "computeCost": "O(n log n) · O(log n) range query",
-      "plainSummary": "Maintains a complete binary tree of exact running sums (each up to log n bits) or multi-level summaries over every power-of-two interval — answering any range-sum query in O(log n) additions.",
-      "equation": "Write:  update leaf t & O(log n) additive ancestors\nRead:   y_{[l,r]} = Σ_{node ∈ cover([l,r])} S[node]",
+      "plainSummary": "Stores a full copy of sequence elements (or O(log n)-bit pointers / wide sums) across all log₂ n levels of a binary tree — requiring genuinely Θ(n log n) bits even for a fixed input alphabet and implicit indexing.",
+      "equation": "Write:  store each token in leaf & all ⌈log₂ n⌉ ancestor lists\nRead:   y_{[l,r]} = combine_{node ∈ cover([l,r])} S[node]",
       "placementReason": [
-        "P5 (Quasilinear): O(n) nodes × O(log n)-bit exact sums (or log n wavelet levels) = Θ(n log n) bits.",
-        "W1 (Fixed Rule): Fixed binary tree topology with associative additive merge.",
-        "R0 (Linear): Returns an exact linear sum over the covering interval nodes."
+        "P5 (Quasilinear): Θ(log n) levels each storing Θ(n) entries (or explicit O(log n)-bit pointers / path-copying persistent nodes) = Θ(n log n) bits.",
+        "W1 (Fixed Rule): Fixed binary tree topology with associative merge.",
+        "R0 (Linear): Linear combination / sum over O(log n) canonical cover nodes."
       ],
       "isotopes": [
-        "Exact-Sum Segment Tree (1977)",
-        "Fenwick / BIT (1994)",
-        "Wavelet Tree (2003)",
-        "Merge-Sort Tree"
+        "Merge-Sort Tree (Θ(n log n) words)",
+        "Pointer-Based / Persistent Segment Tree",
+        "Uniform-Width Exact-Sum Segment Tree",
+        "Wavelet Tree for σ = poly(n) (O(n log σ) bits)"
       ],
-      "caveat": "With fixed b-bit clipped values, O(n) nodes drop to P4 (O(n) bits). Exact unbounded sums or log n full levels place it strictly in P5 (O(n log n) bits).",
+      "caveat": "Ordinary fixed-alphabet Segment Trees and Fenwick Trees with implicit indexing and variable-width nodes take Σ (n/2^d)(d+c) = O(n) bits — they belong in P4 (see Pfx), NOT P5. Wavelet Trees take O(n log σ) bits: P4 for fixed σ, P5 for σ = poly(n).",
       "status": "indexed"
     },
     {
@@ -1673,7 +1717,7 @@ window.ATLAS_SCHEMA = {
       "plainSummary": "Explicitly stores a full n × n table recording the inner product or kernel similarity between every pair of tokens, enabling direct linear readouts over all pairwise relations.",
       "equation": "Write:  K_{i,j} = k(x_i, x_j)   ∀ i, j ≤ t\nRead:   y_t = Σ_j α_j K_{t,j}",
       "placementReason": [
-        "P6 (Quadratic & Above): Stores Θ(n²) explicit pairwise entries (sub-band P6a).",
+        "P6 (Super-Quasilinear): Stores Θ(n²) explicit pairwise entries (sub-band P6a).",
         "W0 (No Mixing): Entries are appended as new rows/columns without modifying earlier pairs.",
         "R0 (Linear): Direct linear combination of kernel entries."
       ],
@@ -1701,7 +1745,7 @@ window.ATLAS_SCHEMA = {
       "plainSummary": "Persists an explicit n × n table of pairwise relation vectors or edge biases without overwriting them, and injects those pairwise values directly into softmax attention.",
       "equation": "Write:  store edge tensor E_{i,j}   ∀ i, j ≤ t\nRead:   y_i = softmax_j(q_i·k_j + b(E_{i,j})) v_j",
       "placementReason": [
-        "P6 (Quadratic & Above): Stores Θ(n²) explicit edge/relation entries (sub-band P6a).",
+        "P6 (Super-Quasilinear): Stores Θ(n²) explicit edge/relation entries (sub-band P6a).",
         "W0 (No Mixing): Appends pairwise relations verbatim without mutating earlier entries.",
         "R1 (Normalized / Soft): Smooth softmax attention biased by the stored edge table."
       ],
@@ -1729,7 +1773,7 @@ window.ATLAS_SCHEMA = {
       "plainSummary": "Tracks an exact classical simulation of n entangled qubits — requiring 2^n complex amplitudes — evolves them with non-commuting unitary gates, and outputs measurement probabilities via Born's rule.",
       "equation": "Write:  |ψ_t⟩ = U_t |ψ_{t-1}⟩   ∈ ℂ^{2^n}\nRead:   p(b) = |⟨b | ψ_t⟩|²",
       "placementReason": [
-        "P6 (Quadratic & Above): Sub-band P6c — Θ(2^n) exponential state space.",
+        "P6 (Super-Quasilinear): Sub-band P6c — Θ(2^n) exponential state space.",
         "W3 (Non-Commutative): Unitary gate evolution is linear yet non-abelian (exact norm preservation).",
         "R1 (Normalized / Soft): Born-rule probability normalization summing to 1."
       ],
@@ -1756,7 +1800,7 @@ window.ATLAS_SCHEMA = {
       "plainSummary": "Maintains a living n × n grid describing every pair of tokens (such as amino-acid residues) and repeatedly refines each cell using nonlinear triangular updates through third tokens — powering 3D structure prediction.",
       "equation": "Write:  Z_{ij} ← Z_{ij} + TriUpdate_k(Z_{ik}, Z_{kj})\nRead:   y_i = softmax_j(q_i·k_j + b(Z_{ij})) v_j",
       "placementReason": [
-        "P6 (Quadratic & Above): Persistent Θ(n²) pair/edge tensor Z (sub-band P6a).",
+        "P6 (Super-Quasilinear): Persistent Θ(n²) pair/edge tensor Z (sub-band P6a).",
         "W4 (General Nonlinear): Nonlinear triangular multiplicative & gated updates mutate Z in place.",
         "R1 (Normalized / Soft): Feeds learned pair biases into softmax attention."
       ],
@@ -1784,7 +1828,7 @@ window.ATLAS_SCHEMA = {
       "plainSummary": "Maintains a full n × n distance matrix over all pairs of nodes, updating every entry by checking whether going through each newly added node offers a shorter path — yielding O(1) exact shortest-path lookup.",
       "equation": "Write:  D_{ij} ← min(D_{ij}, D_{ik} + D_{kj})\nRead:   y_{(i,j)} = D_{ij}",
       "placementReason": [
-        "P6 (Quadratic & Above): Mutable Θ(n²) pairwise distance matrix (sub-band P6a).",
+        "P6 (Super-Quasilinear): Mutable Θ(n²) pairwise distance matrix (sub-band P6a).",
         "W4 (General Nonlinear): Tropical min-plus relaxation depends on existing matrix entries.",
         "R2 (Discrete / Lookup): Direct exact lookup of shortest path or reachability between (i, j)."
       ],
