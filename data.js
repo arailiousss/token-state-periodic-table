@@ -2,8 +2,8 @@
 window.ATLAS_SCHEMA = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Unified Computational Atlas",
-  "version": "0.28.0",
-  "stage": "125-molecules-23-primitives-39-algorithms",
+  "version": "0.29.0",
+  "stage": "125-molecules-23-primitives-40-algorithms-rigor",
   "description": "One unified schema, two linked coordinate systems — categorical State Atlas (P × W × R) and quantitative Compute Atlas (A × B × D) — separating Primitives (elements & isotopes), Algorithms (allotropes), and Realizations (measured hardware properties).",
   "mapping": {
     "formula": "M ↦ (P, W, R)_State ⊕ (A, B, D)_Compute",
@@ -581,17 +581,17 @@ window.ATLAS_SCHEMA = {
             }
           },
           "bandwidth": {
-            "expr": "4·(4nd + 2hn²), h=8 (FP32)",
+            "expr": "16nd + 128n² (FP32, h=8: R/W both S & P)",
             "terms": {
               "nd": 16,
-              "n2": 64
+              "n2": 128
             }
           },
           "depth": {
             "expr": "O(log n)",
             "kind": "log2n"
           },
-          "notes": "Computes Q, K, V, O projections (8nd²) plus QKᵀ and PV (4n²d). Parallelizes across sequence positions; depth comes from softmax reduction over n keys."
+          "notes": "Computes Q, K, V, O projections (8nd²) plus QKᵀ and PV (4n²d). Writes+reads BOTH S and P (h=8, FP32 → 4·8·4n² = 128n² B); softmax reduction gives O(log n) depth."
         },
         {
           "id": "sda-decode-kv-2017",
@@ -607,7 +607,7 @@ window.ATLAS_SCHEMA = {
             }
           },
           "bandwidth": {
-            "expr": "4·(n²d + 4nd) (FP32)",
+            "expr": "4n²d + 16nd (FP32)",
             "terms": {
               "n2d": 4,
               "nd": 16
@@ -652,14 +652,14 @@ window.ATLAS_SCHEMA = {
           "strategy": "DeepSeek-V2 weight absorption: caches only compressed latent c_t^{KV} (d_c=512) + decoupled RoPE key k_t^R (d_R=64) = 576 floats/token instead of 2d = 4096 floats.",
           "origin": "DeepSeek-AI (2024), DeepSeek-V2 (arXiv:2405.04434 §2.1)",
           "arithmetic": {
-            "expr": "n²·(h·d_c + d_R) + 8nd² (absorbed, h=8)",
+            "expr": "4160n² + 8nd² (absorbed, h=8, d_c=512, d_R=64)",
             "terms": {
               "n2": 4160,
               "nd2": 8
             }
           },
           "bandwidth": {
-            "expr": "4·(288n² + 4nd) (FP32, causal avg 576/2 floats/tok)",
+            "expr": "1152n² + 16nd (FP32, causal avg 576/2 floats/tok)",
             "terms": {
               "n2": 1152,
               "nd": 16
@@ -712,16 +712,17 @@ window.ATLAS_SCHEMA = {
             }
           },
           "bandwidth": {
-            "expr": "16nd (FP32 ideal Q,K,V,O; worst-case Θ(n²d²/M))",
+            "expr": "8nd + 0.03125n²d (BF16, B_r=128 HBM)",
             "terms": {
-              "nd": 16
+              "nd": 8,
+              "n2d": 0.03125
             }
           },
           "depth": {
             "expr": "O(log n)",
             "kind": "log2n"
           },
-          "notes": "Identical exact math to Sda · Prefill — drops HBM traffic from O(n²) straight down to O(nd) without changing A or (P, W, R)!",
+          "notes": "Exact Sda math with zero n×n HBM materialization. Includes Dao (2022) Thm 2 worst-case K,V re-read term (4/B_r)·n²d (B_r=128, BF16; ideal L2-resident lower bound is 8nd).",
           "realizations": [
             {
               "hardware": "NVIDIA A100",
@@ -747,16 +748,17 @@ window.ATLAS_SCHEMA = {
             }
           },
           "bandwidth": {
-            "expr": "4nd (FP8, 1 B/elem Q,K,V,O)",
+            "expr": "4nd + 0.0078125n²d (FP8, B_r=256 HBM)",
             "terms": {
-              "nd": 4
+              "nd": 4,
+              "n2d": 0.0078125
             }
           },
           "depth": {
             "expr": "O(log n)",
             "kind": "log2n"
           },
-          "notes": "4× lower HBM byte traffic than FP32 FA-1/2 while keeping identical exact Sda math structure.",
+          "notes": "FP8 (1 B/elem) Q,K,V,O + worst-case K,V tile re-read (2/B_r)·n²d (B_r=256; ideal L2-resident lower bound is 4nd).",
           "realizations": [
             {
               "hardware": "NVIDIA H100",
@@ -789,16 +791,17 @@ window.ATLAS_SCHEMA = {
             }
           },
           "bandwidth": {
-            "expr": "8nd (BF16, 2 B/elem Q,K,V,O; TMEM cuts SMEM traffic)",
+            "expr": "8nd + 0.015625n²d (BF16, 2-CTA B_r=256)",
             "terms": {
-              "nd": 8
+              "nd": 8,
+              "n2d": 0.015625
             }
           },
           "depth": {
             "expr": "O(log n)",
             "kind": "log2n"
           },
-          "notes": "20–30× faster compile times via CuTe-DSL; halves non-matmul rescaling overhead on doubled Tensor Core throughput.",
+          "notes": "Blackwell 2-CTA + 256 KB TMEM halves SMEM traffic & non-matmul rescaling; includes (4/B_r)·n²d BF16 HBM re-read term (B_r=256).",
           "realizations": [
             {
               "hardware": "NVIDIA B200",
@@ -842,16 +845,17 @@ window.ATLAS_SCHEMA = {
           "strategy": "Executes T=32 full non-causal tiled Sda passes over all n tokens in parallel, refining masked tokens iteratively rather than left-to-right token-by-token.",
           "origin": "Nie et al. (2025), LLaDA (arXiv:2502.09992); Ye et al. (2025), Dream 7B (arXiv:2508.15487)",
           "arithmetic": {
-            "expr": "T·(4n²d + 8nd²), T=32",
+            "expr": "128n²d + 256nd² (T=32 passes)",
             "terms": {
               "n2d": 128,
               "nd2": 256
             }
           },
           "bandwidth": {
-            "expr": "T·16nd, T=32 (FP32 Q,K,V,O; no AR KV cache)",
+            "expr": "256nd + 0.5n²d (T=32, BF16 B_r=256)",
             "terms": {
-              "nd": 512
+              "nd": 256,
+              "n2d": 0.5
             }
           },
           "depth": {
@@ -859,7 +863,7 @@ window.ATLAS_SCHEMA = {
             "kind": "t_log2n",
             "steps": 32
           },
-          "notes": "Same Sda (P4·W0·R1) primitive — trades T× higher parallel FLOPs for O(T log n) generation depth (36× shallower than O(n) AR decode at n=16k!)."
+          "notes": "32× FA-4-class bidirectional tiled passes (no AR KV cache) — trades T× parallel FLOPs & HBM traffic for O(T log n) depth (~36× shallower than O(n) AR decode at n=16k)."
         }
       ]
     },
@@ -1025,7 +1029,7 @@ window.ATLAS_SCHEMA = {
             }
           },
           "bandwidth": {
-            "expr": "4·(6nd + 8d²) (FP32)",
+            "expr": "24nd + 32d² (FP32)",
             "terms": {
               "nd": 24,
               "d2": 32
@@ -1198,7 +1202,7 @@ window.ATLAS_SCHEMA = {
             }
           },
           "bandwidth": {
-            "expr": "4·(2nd + 2d) (FP32)",
+            "expr": "8nd + 8d (FP32)",
             "terms": {
               "nd": 8,
               "d": 8
@@ -1374,7 +1378,7 @@ window.ATLAS_SCHEMA = {
             }
           },
           "bandwidth": {
-            "expr": "4·(2nd) (FP32)",
+            "expr": "8nd (FP32)",
             "terms": {
               "nd": 8
             }
@@ -1551,7 +1555,7 @@ window.ATLAS_SCHEMA = {
             }
           },
           "bandwidth": {
-            "expr": "4·(3nd + d²) (FP32)",
+            "expr": "12nd + 4d² (FP32)",
             "terms": {
               "nd": 12,
               "d2": 4
@@ -1649,7 +1653,7 @@ window.ATLAS_SCHEMA = {
             }
           },
           "bandwidth": {
-            "expr": "(1/64)nd² + 32nd (FP32)",
+            "expr": "0.015625nd² + 32nd (C=64, FP32)",
             "terms": {
               "nd2": 0.015625,
               "nd": 32
@@ -1676,7 +1680,7 @@ window.ATLAS_SCHEMA = {
             }
           },
           "bandwidth": {
-            "expr": "(1/32)nd² + 32nd (FP32)",
+            "expr": "0.03125nd² + 32nd (C=64, n_h=2, FP32)",
             "terms": {
               "nd2": 0.03125,
               "nd": 32
@@ -1890,7 +1894,7 @@ window.ATLAS_SCHEMA = {
             }
           },
           "bandwidth": {
-            "expr": "4·(2nd + 4d) (FP32)",
+            "expr": "8nd + 16d (FP32)",
             "terms": {
               "nd": 8,
               "d": 16
@@ -1955,7 +1959,7 @@ window.ATLAS_SCHEMA = {
             }
           },
           "bandwidth": {
-            "expr": "4·(k·576 + 4d)·n (FP32, k=2048)",
+            "expr": "4718592n + 16nd (FP32, k=2048, 576 floats/tok)",
             "terms": {
               "nd": 16,
               "n": 4718592
@@ -1982,7 +1986,7 @@ window.ATLAS_SCHEMA = {
             }
           },
           "bandwidth": {
-            "expr": "890·k·n + 4nd (FP4 global, 1/4 V4-Flash)",
+            "expr": "1822720n + 4nd (FP4 global, 890 B×k, 1/4 V4-Flash)",
             "terms": {
               "n": 1822720,
               "nd": 4
@@ -2037,7 +2041,7 @@ window.ATLAS_SCHEMA = {
             }
           },
           "bandwidth": {
-            "expr": "4·(2nd) (FP32 row gather)",
+            "expr": "8nd (FP32 row gather)",
             "terms": {
               "nd": 8
             }
@@ -2101,7 +2105,7 @@ window.ATLAS_SCHEMA = {
           "strategy": "Streams only the fixed w = 2048-token KV ring buffer at every autoregressive decode step — constant per-token work and traffic once n ≥ w.",
           "origin": "Beltagy et al. (2020), arXiv:2004.05150; Muse Glimmer 1.5 (2026)",
           "arithmetic": {
-            "expr": "8nd² + 4nwd (w=2048)",
+            "expr": "8nd² + 8192nd (w=2048, 4nwd)",
             "terms": {
               "nd2": 8,
               "nd": 8192
@@ -2124,7 +2128,7 @@ window.ATLAS_SCHEMA = {
     {
       "id": "rwkv-4-wkv",
       "symbol": "Wkv4",
-      "name": "RWKV-4 Time-Decay WKV",
+      "name": "LTI Normalized Memory (LinAttn / RWKV-4)",
       "mechanism": "Time-invariant exponential decay vector state with ratio-normalized readout",
       "origin": "Katharopoulos et al. (2020), Linear Attention (ICML 2020, arXiv:2006.16236, prior P1·W1·R1); Peng et al. (2023, EMNLP 2023), RWKV-4 (arXiv:2305.13048)",
       "period": 1,
@@ -2138,7 +2142,7 @@ window.ATLAS_SCHEMA = {
         "scaling": "O(d) / O(1) in n",
         "detail": "Constant vector state (numerator a_t, denominator b_t): 16 KB FP32 per layer at d=2048."
       },
-      "caveat": "Opens column W1 (Fixed Rule / LTI): decay is time-invariant (does not depend on x_t). Chronologically, Katharopoulos Linear Attention (ICML 2020, arXiv:2006.16236, undecayed λ=1 + running normalizer) reached P1·W1·R1 three years before RWKV-4 (May 2023). Pair with Token Shift (Conv k=2 isotope) and ReLU² channel mix (Ffn isotope).",
+      "caveat": "Time-invariant normalized recurrence (W1·R1). Note width-d difference: Linear Attention (2020, arXiv:2006.16236, prior occupant) uses O(d²) matrix state, whereas RWKV-4 (2023, arXiv:2305.13048) uses O(d) vector state. Both stay O(1) in n (P1).",
       "isotopes": [
         "RWKV-4 WKV with current-token bonus u (EMNLP 2023, arXiv:2305.13048)",
         "Classic exponential moving average (EMA) / linear attention with fixed decay",
@@ -2182,7 +2186,7 @@ window.ATLAS_SCHEMA = {
     {
       "id": "rwkv-5-eagle-wkv",
       "symbol": "Wkv5",
-      "name": "RWKV-5 Matrix WKV",
+      "name": "LTI Linear SSM / Retention (S4 / RetNet / WKV5)",
       "mechanism": "Time-invariant exponential decay over multi-head matrix-valued state with linear readout",
       "origin": "Gu et al. (2020), HiPPO (arXiv:2008.07669) → S4 (arXiv:2111.00396) → S4D (arXiv:2206.11893) → S5 (arXiv:2208.04933) → Hyena (arXiv:2302.10866) → RetNet (arXiv:2307.08621) → Lightning Attn-2 (arXiv:2401.04658) → RWKV-5 Eagle (arXiv:2404.05892)",
       "period": 1,
@@ -2196,7 +2200,7 @@ window.ATLAS_SCHEMA = {
         "scaling": "O(d²) / O(1) in n",
         "detail": "Multi-head matrix state S_t ∈ ℝ^{d_h × d_h} per head (2.1 MB FP32 at d=2048, h=8 — constant in n)."
       },
-      "caveat": "Time-invariant linear state-space / retention family (W1: fixed A/γ/w, P1: O(1) in n, R0: linear readout). Chronologically spans HiPPO (2020) → S4/S4D/S5 (2021–22) → Hyena (2023) → RetNet (Jul 2023) → Lightning Attn-2 (Jan 2024) → RWKV-5 Eagle (Apr 2024). Making A/B/C input-dependent crosses one column right into S6 (P1·W2·R0).",
+      "caveat": "Time-invariant linear state-space / retention family (W1·R0, P1: O(1) in n). Chronologically: HiPPO-LegS (2020; time-varying ODE until fixed-Δ discretization) → S4/S4D/S5 (2021–22) → Hyena (2023; fixed filter, O(n) FFT activation history) → RetNet (Jul 2023) → Lightning Attn-2 (Jan 2024) → RWKV-5 Eagle (Apr 2024). Making A/B/C input-dependent crosses into S6 (P1·W2·R0).",
       "isotopes": [
         "HiPPO (Gu et al., NeurIPS 2020, arXiv:2008.07669): orthogonal polynomial projection ODE defining optimal fixed state matrix A",
         "S4D (Gu et al., NeurIPS 2022, arXiv:2206.11893): purely diagonal complex SSM with HiPPO-approximating initializations (LegS/Inv/Lin)",
@@ -2234,7 +2238,7 @@ window.ATLAS_SCHEMA = {
             }
           },
           "bandwidth": {
-            "expr": "(1/64)nd² + 24nd (FP32)",
+            "expr": "0.015625nd² + 24nd (C=64, FP32)",
             "terms": {
               "nd2": 0.015625,
               "nd": 24
@@ -2340,7 +2344,7 @@ window.ATLAS_SCHEMA = {
             }
           },
           "bandwidth": {
-            "expr": "40n bytes (CPU graph)",
+            "expr": "40n (bytes, CPU graph)",
             "terms": {
               "n": 40
             }
@@ -2410,7 +2414,7 @@ window.ATLAS_SCHEMA = {
     {
       "id": "lstm-cell",
       "symbol": "Lstm",
-      "name": "Long Short-Term Memory (LSTM)",
+      "name": "Nonlinear State Cell (LSTM / MLP-TTT)",
       "mechanism": "Hidden-state-dependent input/forget/output gates over constant error carousel with nonlinear tanh readout",
       "origin": "Hochreiter & Schmidhuber (1997), Neural Computation 9(8):1735–1780 (doi:10.1162/neco.1997.9.8.1735); forget gate: Gers et al. (2000), doi:10.1162/089976600300015015",
       "period": 1,
@@ -2518,7 +2522,7 @@ window.ATLAS_SCHEMA = {
             }
           },
           "bandwidth": {
-            "expr": "(1/64)nd² + 28nd (FP32)",
+            "expr": "0.015625nd² + 28nd (C=64, FP32)",
             "terms": {
               "nd2": 0.015625,
               "nd": 28
@@ -2572,10 +2576,11 @@ window.ATLAS_SCHEMA = {
             }
           },
           "bandwidth": {
-            "expr": "(1/64)nd² + 32nd (per-chunk agg; O(n log n·d) worst-case)",
+            "expr": "0.015625nd² + 16 n log₂(n) · d + 16nd (FP32, Fenwick)",
             "terms": {
               "nd2": 0.015625,
-              "nd": 32
+              "nlognd": 16,
+              "nd": 16
             }
           },
           "depth": {
@@ -2583,7 +2588,7 @@ window.ATLAS_SCHEMA = {
             "kind": "n_over_c",
             "chunk": 64
           },
-          "notes": "Scales in O(n log n) compute via Fenwick buckets; chunk scan depth O(n/C) dominates O(log n) bucket-merge depth at typical n."
+          "notes": "Explicitly plots O(n log₂(n)·d) Fenwick-bucket HBM traffic alongside O(nd²/C) chunk-state R/W. Chunk depth O(n/C) dominates O(log n) bucket-merge depth at typical n."
         }
       ]
     },
@@ -2722,19 +2727,19 @@ window.ATLAS_SCHEMA = {
       "algorithms": [
         {
           "id": "tri-pair-update-2021",
-          "name": "Tri · 3-Edge",
+          "name": "Tri · Mult",
           "fullName": "Triangle Multiplicative Update · Persistent Pair Tensor (c_z=128, FP32)",
           "strategy": "Dense O(n³) 3-index contraction over all residue triangles (i, k, j) updating the persistent n×n×c_z pair state in parallel.",
           "origin": "Jumper et al. (2021), Supplementary §1.6.5–1.6.7 (doi:10.1038/s41586-021-03819-2)",
           "arithmetic": {
-            "expr": "2·c_z·n³ + 8·c_z²·n² (c_z=128)",
+            "expr": "256n³ + 131072n² (c_z=128)",
             "terms": {
               "n3": 256,
               "n2": 131072
             }
           },
           "bandwidth": {
-            "expr": "4·3·c_z·n² = 1536·n² (FP32, c_z=128 pair R/W)",
+            "expr": "1536n² (FP32, c_z=128 pair R/W)",
             "terms": {
               "n2": 1536
             }
@@ -2744,6 +2749,31 @@ window.ATLAS_SCHEMA = {
             "kind": "log2n"
           },
           "notes": "Literally occupies the extreme P6·W4·R3 corner — cubic O(n³) compute explains why protein trunks crop n ≤ ~768–2048 residues!"
+        },
+        {
+          "id": "tri-attn-2021",
+          "name": "Tri · Attn",
+          "fullName": "Triangle Self-Attention (Row/Col) · Persistent Pair Tensor (c_z=128, FP32)",
+          "strategy": "Applies n independent length-n self-attention layers across rows and columns of the pair tensor Z ∈ ℝ^{n×n×c_z} with pair bias (tiled over k).",
+          "origin": "Jumper et al. (2021), Supplementary §1.6.3–1.6.4 (doi:10.1038/s41586-021-03819-2)",
+          "arithmetic": {
+            "expr": "512n³ + 131072n² (c_z=128, 4c_z n³ + 8c_z² n²)",
+            "terms": {
+              "n3": 512,
+              "n2": 131072
+            }
+          },
+          "bandwidth": {
+            "expr": "2048n² (FP32, tiled row/col Q,K,V,O)",
+            "terms": {
+              "n2": 2048
+            }
+          },
+          "depth": {
+            "expr": "O(log n)",
+            "kind": "log2n"
+          },
+          "notes": "Completes AlphaFold 2/3 pair-track compute profile alongside Tri · Mult — explains why both triangle modules scale cubically O(n³)."
         }
       ]
     },
@@ -2779,13 +2809,13 @@ window.ATLAS_SCHEMA = {
           "strategy": "Maintains s = O(n^{2/3}) uniform reservoir samples with per-sample repeat counters; outputs median-of-means estimator F̂_k.",
           "origin": "Alon, Matias & Szegedy (1999), §2 (doi:10.1006/jcss.1997.1545)",
           "arithmetic": {
-            "expr": "32n (amortized hash + counter update)",
+            "expr": "32n (pre-scheduled samples)",
             "terms": {
               "n": 32
             }
           },
           "bandwidth": {
-            "expr": "64n bytes (stream + sample updates)",
+            "expr": "64n (FP32/int, pre-scheduled)",
             "terms": {
               "n": 64
             }
@@ -2794,7 +2824,7 @@ window.ATLAS_SCHEMA = {
             "expr": "O(n)",
             "kind": "n"
           },
-          "notes": "Sits near ROSA in A/B as a ultra-lean streaming algorithm, while provably proving P3 Sublinear state exists!"
+          "notes": "Amortized O(n) assumes pre-scheduled uniform random sample positions (e.g., geometric jumps); a naive per-element scan across all s = Õ(n^{1−1/k}) counters costs O(n·n^{1−1/k}). Provably establishes P3 Sublinear state."
         }
       ]
     },
@@ -2832,13 +2862,13 @@ window.ATLAS_SCHEMA = {
           "strategy": "Hierarchical greedy graph search + neighbor-list insertion per token in O(log n · d) average work (O(n log n · d) over stream).",
           "origin": "Malkov & Yashunin (2016), arXiv:1603.09320 §4",
           "arithmetic": {
-            "expr": "32 n log₂(n) · d (insert + kNN search)",
+            "expr": "32 n log₂(n) · d (avg insert+kNN)",
             "terms": {
               "nlognd": 32
             }
           },
           "bandwidth": {
-            "expr": "64 n log₂(n) · d (irregular graph hops, FP32)",
+            "expr": "64 n log₂(n) · d (avg irregular hops)",
             "terms": {
               "nlognd": 64
             }
@@ -2847,7 +2877,7 @@ window.ATLAS_SCHEMA = {
             "expr": "O(n)",
             "kind": "n"
           },
-          "notes": "Sits clearly above linear-time P1 models in irregular graph I/O while avoiding O(n²) attention scans!"
+          "notes": "Average-case empirical O(n log₂(n)·d) scaling on navigable small-world graphs; worst-case greedy search has no strict O(log n) upper bound."
         }
       ]
     }
@@ -4840,7 +4870,7 @@ window.ATLAS_SCHEMA = {
       "id": "hippo-2020",
       "name": "HiPPO (2020)",
       "origin": "Gu, Dao, Ermon, Rudra & Ré (2020, NeurIPS 2020), HiPPO: Recurrent Memory with Optimal Polynomial Projections (arXiv:2008.07669)",
-      "summary": "Zero new (P, W, R) cells: mathematical theory formulating continuous history compression as online projection onto orthogonal polynomials (HiPPO-LegS) — yielding the fixed LTI transition matrix A inside Wkv5 (P1·W1·R0).",
+      "summary": "Zero new (P, W, R) cells: mathematical theory formulating continuous history compression as online projection onto orthogonal polynomials. Note: HiPPO-LegS uses a time-varying ODE x'(t) = −(1/t)Ax(t) + (1/t)Bu(t), becoming fixed LTI (W1) only under fixed discretization step Δ.",
       "specs": "Continuous ODE x'(t) = A(t)x(t) + B(t)u(t) projecting signal history onto shifted Legendre / Laguerre polynomial bases.",
       "trainingNote": "Direct mathematical foundation for S4, S4D, S5, and Mamba.",
       "components": [
@@ -4902,7 +4932,7 @@ window.ATLAS_SCHEMA = {
       "id": "hyena-2023",
       "name": "Hyena (2023)",
       "origin": "Poli et al. (2023, ICML 2023), Hyena Hierarchy: Towards Larger Convolutional Language Models (arXiv:2302.10866)",
-      "summary": "Zero new (P, W, R) cells: attention-free drop-in replacement interleaving implicitly parameterized global FFT convolutions (Wkv5 / S4 · FFT, P1·W1·R0) with token-wise data-controlled gating (2× faster at 8K, 100× at 64K).",
+      "summary": "Zero new (P, W, R) cells: attention-free operator interleaving implicitly parameterized global FFT convolutions (Wkv5 / S4 · FFT, P1·W1·R0) with token-wise gating. Filter parameters are fixed across positions (W1), though FFT training materializes O(n) activation history.",
       "specs": "Order-N recurrence of implicit neural-filter long convolutions (FFT, O(n log n)) + element-wise multiplicative gating.",
       "trainingNote": "Filter remains fixed across positions (W1); token-wise gates modulate outputs without input-dependent state forgetting (W2).",
       "components": [

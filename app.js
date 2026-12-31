@@ -2116,10 +2116,10 @@
 
     return `
       <div>
-        <div class="insp-kicker">6-Axis Unified Atlas · v0.28.0</div>
+        <div class="insp-kicker">6-Axis Unified Atlas · v0.29.0</div>
         <h2 class="insp-title">125 Models, 23 Atoms</h2>
         <p class="insp-prose" style="margin-top:8px">
-          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${realizationCount} realizations</strong> · <strong>${molecules.length} molecules</strong> — adding <strong>HiPPO, S4, S4D, S5, and Hyena</strong> (with <code>S4 · FFT</code> &amp; <code>S5 · Scan</code> Level 2 algorithms on <code>Wkv5</code>) across all 7 rows (<strong>P0–P6</strong>) and all 5 columns (<strong>W0–W4</strong>)!
+          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${realizationCount} realizations</strong> · <strong>${molecules.length} molecules</strong> — mathematical-rigor pass: added <code>Tri · Attn</code> alongside <code>Tri · Mult</code>, explicit HBM tile re-read terms on <code>FA-1/2/3/4</code> &amp; <code>dLLM</code>, exact FP32 <code>S+P</code> traffic on <code>Sda · Prefill</code>, explicit <code>O(n log n·d)</code> bandwidth on <code>LogLA</code>, ODE/FFT/amortized caveats, and disambiguated <code>P1</code> cell names.
         </p>
       </div>
 
