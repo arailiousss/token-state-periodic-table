@@ -1,8 +1,7 @@
-// Deterministic client-side copy of schema.json so index.html works seamlessly
-// both via direct file:// double-click and over any static HTTP server.
+// Generated deterministically from schema.json — do not edit by hand.
 window.ATLAS_SCHEMA = {
   "title": "Unified Computational Atlas",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "stage": "blank-dual-atlas-frame",
   "description": "One unified schema, two linked coordinate systems — categorical State Atlas (P × W × R) and quantitative Compute Atlas (A × B × D) — separating Primitives (elements & isotopes), Algorithms (allotropes), and Realizations (measured hardware properties).",
   "mapping": {
@@ -347,9 +346,9 @@ window.ATLAS_SCHEMA = {
   "computeAxes": [
     {
       "id": "A",
-      "name": "Arithmetic (Work)",
+      "name": "Arithmetic Work",
       "unit": "FLOPs / ops",
-      "shortCue": "How much math it performs",
+      "shortCue": "How much math it runs",
       "plainSummary": "Total scalar arithmetic operations executed by a specific algorithmic realization (allotrope) to process a sequence of length n at width d.",
       "analogy": "The total number of calculator button presses needed to finish the job.",
       "mathDefinition": "A(n, d; alg): Total operational work over sequence length n (e.g., O(nd²) recurrent vs. O(n²d) dense attention prefill).",
@@ -357,7 +356,7 @@ window.ATLAS_SCHEMA = {
     },
     {
       "id": "B",
-      "name": "Bandwidth (Traffic)",
+      "name": "Data Movement",
       "unit": "Bytes moved",
       "shortCue": "How much data moves",
       "plainSummary": "Total bytes read from and written to slow memory (HBM / DRAM / state buffers). Separates algorithms that do the same math very differently — such as naive softmax attention vs. tiled FlashAttention.",
@@ -367,9 +366,9 @@ window.ATLAS_SCHEMA = {
     },
     {
       "id": "D",
-      "name": "Depth (Dependency)",
+      "name": "Dependency Depth",
       "unit": "Sequential steps",
-      "shortCue": "How long the critical path is",
+      "shortCue": "Longest wait chain",
       "plainSummary": "Length of the longest chain of steps that must run one after another, even with infinitely many parallel processors.",
       "analogy": "The minimum time to bake a cake with a thousand chefs — some steps simply have to wait for the previous step.",
       "mathDefinition": "D(n; alg): Parallel circuit / critical-path depth (e.g., O(1) pointwise, O(log n) associative affine scan / tree reduction, O(n) strictly sequential recurrence).",

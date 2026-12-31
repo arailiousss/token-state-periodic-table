@@ -61,9 +61,9 @@
   const dom = {
     html: document.documentElement,
     body: document.body,
+    sixAxisBar: document.getElementById("sixAxisBar"),
     grid: document.getElementById("atlasGrid"),
     readLegend: document.getElementById("readLegend"),
-    computeLegend: document.getElementById("computeLegend"),
     geoLegend: document.getElementById("geoLegend"),
     clearReadBtn: document.getElementById("btnClearRead"),
     computeCanvasWrap: document.getElementById("computeCanvasWrap"),
@@ -80,12 +80,82 @@
     btnTheme: document.getElementById("btnTheme"),
     themeIcon: document.getElementById("themeIcon"),
     guideModal: document.getElementById("guideModal"),
+    guideSixAxesBody: document.querySelector("#guideSixAxesTable tbody"),
     guideLevelsList: document.getElementById("guideLevelsList"),
     guideChemBody: document.querySelector("#guideChemTable tbody"),
     guideProofList: document.getElementById("guideProofList"),
     guideLimitsList: document.getElementById("guideLimitsList"),
     slotCounter: document.getElementById("slotCounter"),
   };
+
+  const SIX_AXES = [
+    {
+      id: "P",
+      group: "state",
+      name: "State Growth",
+      plainSub: "How much memory it keeps",
+      mathSub: "Pᵢ = Cᵢ \\ Cᵢ₋₁",
+      question: "How fast does memory grow as the input gets longer?",
+      color: "var(--r0)",
+      soft: "var(--r0-soft)",
+      jump: { kind: "period", index: 1 },
+    },
+    {
+      id: "W",
+      group: "state",
+      name: "Write Algebra",
+      plainSub: "How new tokens update it",
+      mathSub: "sₜ = W(sₜ₋₁, xₜ)",
+      question: "What kind of rule updates memory when each new token arrives?",
+      color: "var(--r2)",
+      soft: "var(--r2-soft)",
+      jump: { kind: "write", index: 3 },
+    },
+    {
+      id: "R",
+      group: "state",
+      name: "Read Algebra",
+      plainSub: "How answers are read out",
+      mathSub: "yₜ = R(sₜ, qₜ)",
+      question: "How does the model pull information back out of memory?",
+      color: "var(--r1)",
+      soft: "var(--r1-soft)",
+      jump: { kind: "read", index: 0 },
+    },
+    {
+      id: "A",
+      group: "compute",
+      name: "Arithmetic Work",
+      plainSub: "How much math it runs",
+      mathSub: "A(n, d; alg)",
+      question: "How many total math operations does an algorithm perform?",
+      color: "var(--ca)",
+      soft: "var(--ca-soft)",
+      jump: { kind: "computeAxis", id: "A" },
+    },
+    {
+      id: "B",
+      group: "compute",
+      name: "Data Movement",
+      plainSub: "How many bytes move",
+      mathSub: "B(n, d, b; alg)",
+      question: "How much data must travel between slow memory and compute?",
+      color: "var(--cb)",
+      soft: "var(--cb-soft)",
+      jump: { kind: "computeAxis", id: "B" },
+    },
+    {
+      id: "D",
+      group: "compute",
+      name: "Dependency Depth",
+      plainSub: "Longest wait chain",
+      mathSub: "D(n; alg)",
+      question: "How many steps must wait in line even with infinite hardware?",
+      color: "var(--cd)",
+      soft: "var(--cd-soft)",
+      jump: { kind: "computeAxis", id: "D" },
+    },
+  ];
 
   function loadPref(key, fallback) {
     try {
@@ -132,6 +202,22 @@
       .map((ch) => sup[ch] || ch)
       .join("");
     return `10${str}`;
+  }
+
+  function fmtPlainTick(axisId, exp) {
+    const val = Math.pow(10, Math.round(exp));
+    if (axisId === "B") {
+      if (val >= 1e12) return `${+(val / 1e12).toPrecision(2)} TB`;
+      if (val >= 1e9) return `${+(val / 1e9).toPrecision(2)} GB`;
+      if (val >= 1e6) return `${+(val / 1e6).toPrecision(2)} MB`;
+      if (val >= 1e3) return `${+(val / 1e3).toPrecision(2)} KB`;
+      return `${Math.round(val)} B`;
+    }
+    if (val >= 1e12) return `${+(val / 1e12).toPrecision(2)}T`;
+    if (val >= 1e9) return `${+(val / 1e9).toPrecision(2)}B`;
+    if (val >= 1e6) return `${+(val / 1e6).toPrecision(2)}M`;
+    if (val >= 1e3) return `${+(val / 1e3).toPrecision(2)}k`;
+    return `${Math.round(val)}`;
   }
 
   function fmtHumanN(n) {
@@ -250,22 +336,41 @@
   function getAxisDomain(axisId, n, d) {
     const logN = Math.log10(n);
     const logD = Math.log10(d);
+    const isPlain = state.mode === "plain";
     if (axisId === "A") {
-      // Total arithmetic FLOPs: roughly from n*d to n^2*d + buffer
       const min = Math.floor(Math.max(4, logN + logD - 0.5));
       const max = Math.ceil(Math.max(min + 6, 2 * logN + logD + 0.5));
-      return { min, max, label: "Arithmetic A · FLOPs / ops (log₁₀)", short: "A (FLOPs)" };
+      return {
+        min,
+        max,
+        label: isPlain
+          ? "Arithmetic Work · Total math operations (log scale)"
+          : "Arithmetic Work A · FLOPs / ops (log₁₀)",
+        short: "Arithmetic Work",
+      };
     }
     if (axisId === "B") {
-      // Data movement bytes (BF16 = 2 bytes baseline): roughly n*d*2 to n^2*2
       const min = Math.floor(Math.max(3, logN + logD - 0.5));
       const max = Math.ceil(Math.max(min + 6, 2 * logN + logD + 0.5));
-      return { min, max, label: "Bandwidth B · Bytes moved (log₁₀)", short: "B (Bytes)" };
+      return {
+        min,
+        max,
+        label: isPlain
+          ? "Data Movement · Total bytes moved (log scale)"
+          : "Data Movement B · Bytes moved (log₁₀)",
+        short: "Data Movement",
+      };
     }
-    // Depth D: 1 .. n sequential steps
     const min = 0;
     const max = Math.ceil(logN + 0.3);
-    return { min, max, label: "Depth D · Sequential steps (log₁₀)", short: "D (Depth)" };
+    return {
+      min,
+      max,
+      label: isPlain
+        ? "Dependency Depth · Sequential wait steps (log scale)"
+        : "Dependency Depth D · Critical-path steps (log₁₀)",
+      short: "Dependency Depth",
+    };
   }
 
   function renderComputeCanvas() {
@@ -274,13 +379,14 @@
     const yId = pair[1];
     const n = state.n;
     const d = state.d;
+    const isPlain = state.mode === "plain";
 
     const xDom = getAxisDomain(xId, n, d);
     const yDom = getAxisDomain(yId, n, d);
 
     const W = 860;
     const H = 408;
-    const padL = 74;
+    const padL = 78;
     const padR = 32;
     const padT = 28;
     const padB = 56;
@@ -290,20 +396,22 @@
     const mapX = (logVal) => padL + ((logVal - xDom.min) / (xDom.max - xDom.min)) * pw;
     const mapY = (logVal) => padT + ph - ((logVal - yDom.min) / (yDom.max - yDom.min)) * ph;
 
-    // Gridlines
+    // Gridlines & ticks (human SI/bytes in Plain mode, exact 10^k in Math mode)
     const xStep = Math.max(1, Math.ceil((xDom.max - xDom.min) / 8));
     const yStep = Math.max(1, Math.ceil((yDom.max - yDom.min) / 7));
 
     let gridSvg = "";
     for (let x = xDom.min; x <= xDom.max; x += xStep) {
       const px = mapX(x);
+      const tick = isPlain ? fmtPlainTick(xId, x) : fmtPow10(x);
       gridSvg += `<line x1="${px.toFixed(1)}" y1="${padT}" x2="${px.toFixed(1)}" y2="${padT + ph}" stroke="var(--border-hair)" stroke-width="1" />`;
-      gridSvg += `<text x="${px.toFixed(1)}" y="${padT + ph + 18}" text-anchor="middle" font-size="10.5" fill="var(--ink-muted)" font-family="var(--font-mono)">${fmtPow10(x)}</text>`;
+      gridSvg += `<text x="${px.toFixed(1)}" y="${padT + ph + 18}" text-anchor="middle" font-size="10.5" fill="var(--ink-muted)" font-family="var(--font-mono)">${tick}</text>`;
     }
     for (let y = yDom.min; y <= yDom.max; y += yStep) {
       const py = mapY(y);
+      const tick = isPlain ? fmtPlainTick(yId, y) : fmtPow10(y);
       gridSvg += `<line x1="${padL}" y1="${py.toFixed(1)}" x2="${padL + pw}" y2="${py.toFixed(1)}" stroke="var(--border-hair)" stroke-width="1" />`;
-      gridSvg += `<text x="${padL - 10}" y="${(py + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="var(--ink-muted)" font-family="var(--font-mono)">${fmtPow10(y)}</text>`;
+      gridSvg += `<text x="${padL - 10}" y="${(py + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="var(--ink-muted)" font-family="var(--font-mono)">${tick}</text>`;
     }
 
     // Subtle symbolic reference curves / markers (toggleable)
@@ -311,10 +419,9 @@
     if (state.showRefCurves) {
       const lg = (v) => Math.log10(Math.max(1, v));
       if (pair === "AB") {
-        // Constant arithmetic intensity diagonals: A / B = 1, 16, 256 FLOP/byte
         const intensities = [
-          { ratio: 1, label: "1 FLOP/B (mem-bound)" },
-          { ratio: 64, label: "64 FLOP/B" },
+          { ratio: 1, label: isPlain ? "1 op/byte (memory-limited)" : "1 FLOP/B (mem-bound)" },
+          { ratio: 64, label: isPlain ? "64 ops/byte (math-heavy)" : "64 FLOP/B" },
         ];
         intensities.forEach((it) => {
           const pts = [];
@@ -326,45 +433,54 @@
           }
           if (pts.length >= 2) {
             const last = pts[pts.length - 1].split(",");
-            refSvg += `<polyline points="${pts.join(" ")}" fill="none" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="5 5" opacity="0.7" />`;
-            refSvg += `<text x="${Number(last[0]) - 6}" y="${Number(last[1]) - 6}" text-anchor="end" font-size="9.5" fill="var(--ink-muted)" font-family="var(--font-mono)">${it.label}</text>`;
+            const insideY = it.ratio === 1 ? Number(last[1]) + 15 : Number(last[1]) - 6;
+            refSvg += `<polyline points="${pts.join(" ")}" fill="none" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="5 5" opacity="0.72" />`;
+            refSvg += `<text x="${Number(last[0]) - 8}" y="${insideY}" text-anchor="end" font-size="9.5" fill="var(--ink-muted)" font-family="var(--font-mono)">${it.label}</text>`;
           }
         });
       } else {
-        // Horizontal reference depths: D = O(1), O(log2 n), O(n)
         const lines = [
-          { y: 0, label: "D = O(1) pointwise" },
-          { y: lg(Math.log2(n)), label: `D = O(log₂ n) ≈ ${Math.round(Math.log2(n))} steps` },
-          { y: lg(n), label: `D = O(n) = ${fmtHumanN(n)} seq steps` },
+          { y: 0, label: isPlain ? "Instant (1 step)" : "D = O(1) pointwise" },
+          {
+            y: lg(Math.log2(n)),
+            label: isPlain
+              ? `Parallel tree (~${Math.round(Math.log2(n))} steps)`
+              : `D = O(log₂ n) ≈ ${Math.round(Math.log2(n))} steps`,
+          },
+          {
+            y: lg(n),
+            label: isPlain
+              ? `One-by-one (${fmtHumanN(n)} steps)`
+              : `D = O(n) = ${fmtHumanN(n)} seq steps`,
+          },
         ];
         lines.forEach((ln) => {
           if (ln.y >= yDom.min && ln.y <= yDom.max) {
             const py = mapY(ln.y);
             const rightAlign = ln.y === 0;
             refSvg += `<line x1="${padL}" y1="${py.toFixed(1)}" x2="${padL + pw}" y2="${py.toFixed(1)}" stroke="var(--cd)" stroke-width="1.15" stroke-dasharray="5 5" opacity="0.48" />`;
-            refSvg += `<text x="${rightAlign ? padL + pw - 8 : padL + 8}" y="${Math.max(padT + 12, py - 6).toFixed(1)}" text-anchor="${rightAlign ? "end" : "start"}" font-size="9.5" fill="var(--cd)" font-family="var(--font-mono)" opacity="0.88">${ln.label}</text>`;
+            refSvg += `<text x="${rightAlign ? padL + pw - 8 : padL + 8}" y="${Math.max(padT + 12, py - 6).toFixed(1)}" text-anchor="${rightAlign ? "end" : "start"}" font-size="9.5" fill="var(--cd)" font-family="var(--font-mono)" opacity="0.9">${ln.label}</text>`;
           }
         });
       }
 
-      // Vertical reference markers for O(n·d²), O(n²·d) when A or B is X-axis
       const xRefs =
         xId === "A"
           ? [
-              { x: lg(n * d), label: "O(nd)" },
-              { x: lg(n * d * d), label: "O(nd²)" },
-              { x: lg(n * n * d), label: "O(n²d)" },
+              { x: lg(n * d), label: isPlain ? "1× per token" : "O(nd)" },
+              { x: lg(n * d * d), label: isPlain ? "width²/token" : "O(nd²)" },
+              { x: lg(n * n * d), label: isPlain ? "all token pairs" : "O(n²d)" },
             ]
           : [
-              { x: lg(2 * n * d), label: "O(nd)" },
-              { x: lg(2 * n * n), label: "O(n²)" },
-              { x: lg(2 * n * d * d), label: "O(nd²)" },
+              { x: lg(2 * n * d), label: isPlain ? "stream tokens" : "O(nd)" },
+              { x: lg(2 * n * n), label: isPlain ? "full pair table" : "O(n²)" },
+              { x: lg(2 * n * d * d), label: isPlain ? "width²/token" : "O(nd²)" },
             ];
       xRefs.forEach((xr) => {
         if (xr.x >= xDom.min && xr.x <= xDom.max) {
           const px = mapX(xr.x);
           refSvg += `<line x1="${px.toFixed(1)}" y1="${padT}" x2="${px.toFixed(1)}" y2="${padT + ph}" stroke="var(--ca)" stroke-width="1.0" stroke-dasharray="3 4" opacity="0.34" />`;
-          refSvg += `<text x="${px.toFixed(1)}" y="${padT - 8}" text-anchor="middle" font-size="9.5" fill="var(--ca)" font-family="var(--font-mono)" opacity="0.82">${xr.label}</text>`;
+          refSvg += `<text x="${px.toFixed(1)}" y="${padT - 8}" text-anchor="middle" font-size="9.5" fill="var(--ca)" font-family="var(--font-mono)" opacity="0.88">${xr.label}</text>`;
         }
       });
     }
@@ -384,16 +500,20 @@
             </text>
             <text x="${cx.toFixed(1)}" y="${(cy + 15).toFixed(1)}" text-anchor="middle"
               font-family="var(--font-sans)" font-size="11.5" fill="var(--ink-muted)">
-              Add a Primitive + Algorithm (allotrope) to plot quantitative (A, B, D) positions &amp; Pareto frontier.
+              ${isPlain
+                ? "Lower-left is better: less math, less data moved, and shorter wait chains."
+                : "Add a Primitive + Algorithm (allotrope) to plot (A, B, D) & Pareto frontier."}
             </text>
           </g>
         `
         : "";
 
-    // Pareto better-corner hint
+    const cornerLabel = isPlain
+      ? `↙ Better: lower ${xDom.short.toLowerCase()} & ${yDom.short.toLowerCase()}`
+      : `↙ Pareto optimum (lower ${xId} & lower ${yId})`;
     const cornerSvg = `
-      <text x="${padL + 10}" y="${padT + ph - 10}" font-family="var(--font-mono)" font-size="9.5" fill="var(--r1)" font-weight="600" opacity="0.82">
-        ↙ Pareto optimum (lower ${xId} &amp; lower ${yId})
+      <text x="${padL + 10}" y="${padT + ph - 10}" font-family="var(--font-mono)" font-size="9.5" fill="var(--r1)" font-weight="600" opacity="0.88">
+        ${escapeHtml(cornerLabel)}
       </text>
     `;
 
@@ -404,10 +524,9 @@
         ${refSvg}
         ${cornerSvg}
         ${emptySvg}
-        <!-- Axis titles -->
         <text x="${(padL + pw / 2).toFixed(1)}" y="${H - 14}" text-anchor="middle"
           font-family="var(--font-sans)" font-size="12" font-weight="600" fill="var(--ink-secondary)">
-          ${escapeHtml(xDom.label)}  ·  n = ${fmtHumanN(n)}, d = ${d}
+          ${escapeHtml(xDom.label)}  ·  ${isPlain ? `length ${fmtHumanN(n)}, width ${d}` : `n = ${fmtHumanN(n)}, d = ${d}`}
         </text>
         <text transform="translate(19 ${(padT + ph / 2).toFixed(1)}) rotate(-90)" text-anchor="middle"
           font-family="var(--font-sans)" font-size="12" font-weight="600" fill="var(--ink-secondary)">
@@ -417,27 +536,55 @@
     `;
   }
 
-  function renderComputeLegend() {
-    dom.computeLegend.innerHTML = "";
-    computeAxes.forEach((ax) => {
-      const clr = COMPUTE_COLOR_VARS[ax.id];
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "read-chip";
-      btn.dataset.computeId = ax.id;
-      btn.style.setProperty("--chip-color", clr.color);
-      btn.style.setProperty("--chip-soft", clr.soft);
-      btn.innerHTML = `
-        <span class="chip-swatch" aria-hidden="true"></span>
-        <span class="chip-id">${escapeHtml(ax.id)}</span>
-        <span class="chip-name">${escapeHtml(ax.name)}</span>
-        <span class="chip-cue">${escapeHtml(ax.unit)}</span>
+  function renderSixAxisBar() {
+    const groups = [
+      { id: "state", title: "State · What It Stores", tag: "P × W × R · categorical" },
+      { id: "compute", title: "Compute · What It Costs", tag: "A × B × D · quantitative" },
+    ];
+    dom.sixAxisBar.innerHTML = "";
+    groups.forEach((g, gIdx) => {
+      if (gIdx === 1) {
+        const plus = document.createElement("div");
+        plus.className = "axis-oplus";
+        plus.setAttribute("aria-hidden", "true");
+        plus.textContent = "⊕";
+        dom.sixAxisBar.appendChild(plus);
+      }
+      const box = document.createElement("div");
+      box.className = "axis-group";
+      box.dataset.group = g.id;
+      box.innerHTML = `
+        <div class="axis-group-head">
+          <span class="axis-group-title">${escapeHtml(g.title)}</span>
+          <span class="axis-group-tag">${escapeHtml(g.tag)}</span>
+        </div>
+        <div class="axis-group-pills"></div>
       `;
-      btn.addEventListener("click", () => {
-        state.selection = { kind: "computeAxis", id: ax.id };
-        syncUI();
+      const row = box.querySelector(".axis-group-pills");
+      SIX_AXES.filter((a) => a.group === g.id).forEach((ax) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "axis-pill";
+        btn.dataset.axisId = ax.id;
+        btn.style.setProperty("--axis-accent", ax.color);
+        btn.style.setProperty("--axis-soft", ax.soft);
+        btn.title = `${ax.name} — ${ax.question}`;
+        btn.innerHTML = `
+          <div class="axis-pill-top">
+            <span class="axis-swatch" aria-hidden="true"></span>
+            <span class="axis-pill-code">${escapeHtml(ax.id)}</span>
+            <span class="axis-pill-name">${escapeHtml(ax.name)}</span>
+          </div>
+          <span class="axis-pill-sub mode-plain-inline">${escapeHtml(ax.plainSub)}</span>
+          <span class="axis-pill-sub mode-math-inline mono-inline">${escapeHtml(ax.mathSub)}</span>
+        `;
+        btn.addEventListener("click", () => {
+          state.selection = { ...ax.jump };
+          syncUI();
+        });
+        row.appendChild(btn);
       });
-      dom.computeLegend.appendChild(btn);
+      dom.sixAxisBar.appendChild(box);
     });
   }
 
@@ -741,26 +888,49 @@
       .forEach((el) => el.classList.remove("cross-hover"));
   }
 
+  function inspBackHeader() {
+    return `<button type="button" class="insp-back-btn" id="btnInspBack">← All 6 Axes Overview</button>`;
+  }
+
+  function wireInspBack() {
+    document.getElementById("btnInspBack")?.addEventListener("click", () => {
+      state.selection = null;
+      syncUI();
+    });
+  }
+
+  function renderAxisBlocks(plainText, analogy, mathLabel, mathText) {
+    const plainBlock = `
+      <div class="insp-block">
+        <div class="insp-block-label">In Plain English</div>
+        <p class="insp-prose">${escapeHtml(plainText)}</p>
+        ${analogy ? `<p class="insp-analogy">${escapeHtml(analogy)}</p>` : ""}
+      </div>`;
+    const mathBlock = `
+      <div class="insp-block">
+        <div class="insp-block-label">${escapeHtml(mathLabel)}</div>
+        <pre class="insp-math">${escapeHtml(mathText)}</pre>
+      </div>`;
+    return state.mode === "math" ? mathBlock + plainBlock : plainBlock + mathBlock;
+  }
+
   // Unified Inspector Drawer (shared by both State and Compute views)
   function renderInspector() {
     const sel = state.selection;
     if (!sel) {
       dom.inspectorBody.innerHTML = renderOverviewHtml();
-      dom.inspectorBody.querySelectorAll("[data-jump]").forEach((btn) => {
+      dom.inspectorBody.querySelectorAll("[data-axis-jump]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const t = btn.dataset.jump;
-          if (t === "period") {
-            state.view = "state";
-            state.selection = { kind: "period", index: 1 };
-          } else if (t === "write") {
-            state.view = "state";
-            state.selection = { kind: "write", index: 3 };
-          } else if (t === "compute") {
-            state.view = "compute";
-            state.selection = { kind: "computeAxis", id: "A" };
-          } else if (t === "levels") {
-            state.selection = { kind: "level", id: "algorithm" };
+          const ax = SIX_AXES.find((a) => a.id === btn.dataset.axisJump);
+          if (ax) {
+            state.selection = { ...ax.jump };
+            syncUI();
           }
+        });
+      });
+      dom.inspectorBody.querySelectorAll("[data-jump='levels']").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selection = { kind: "level", id: "algorithm" };
           syncUI();
         });
       });
@@ -770,22 +940,15 @@
     if (sel.kind === "period") {
       const p = periods[sel.index];
       dom.inspectorBody.innerHTML = `
+        ${inspBackHeader()}
         <div>
-          <div class="insp-kicker">State Atlas · Axis 1 (Row)</div>
+          <div class="insp-kicker">Axis 1 of 6 · State Growth (Row)</div>
           <div class="insp-coord" style="margin-top:8px">${escapeHtml(p.id)} · ${escapeHtml(p.notation)}</div>
           <h2 class="insp-title">${escapeHtml(p.name)}</h2>
           <p class="insp-subtitle">${escapeHtml(p.shortCue)}</p>
         </div>
         ${buildGrowthCurveSvg(p.curveKey)}
-        <div class="insp-block">
-          <div class="insp-block-label">In Plain English</div>
-          <p class="insp-prose">${escapeHtml(p.plainSummary)}</p>
-          <p class="insp-analogy">${escapeHtml(p.analogy)}</p>
-        </div>
-        <div class="insp-block">
-          <div class="insp-block-label">Formal Definition (Pᵢ = Cᵢ \ Cᵢ₋₁)</div>
-          <pre class="insp-math">${escapeHtml(p.mathDefinition)}</pre>
-        </div>
+        ${renderAxisBlocks(p.plainSummary, p.analogy, "Formal Definition (Pᵢ = Cᵢ \\ Cᵢ₋₁)", p.mathDefinition)}
         <div class="insp-block">
           <div class="insp-block-label">Guaranteed Property</div>
           <div class="law-list">
@@ -796,32 +959,26 @@
           </div>
         </div>
       `;
+      wireInspBack();
       return;
     }
 
     if (sel.kind === "write") {
       const w = writes[sel.index];
       dom.inspectorBody.innerHTML = `
+        ${inspBackHeader()}
         <div>
-          <div class="insp-kicker">State Atlas · Axis 2 (Column)</div>
+          <div class="insp-kicker">Axis 2 of 6 · Write Algebra (Column)</div>
           <div class="insp-coord" style="margin-top:8px">${escapeHtml(w.id)} · ${escapeHtml(w.groupLabel)}</div>
           <h2 class="insp-title">${escapeHtml(w.name)}</h2>
           <p class="insp-subtitle">${escapeHtml(w.shortCue)}</p>
         </div>
-        <div class="insp-block">
-          <div class="insp-block-label">In Plain English</div>
-          <p class="insp-prose">${escapeHtml(w.plainSummary)}</p>
-          <p class="insp-analogy">${escapeHtml(w.analogy)}</p>
-        </div>
-        <div class="insp-block">
-          <div class="insp-block-label">Formal Definition</div>
-          <pre class="insp-math">${escapeHtml(w.mathDefinition)}</pre>
-        </div>
+        ${renderAxisBlocks(w.plainSummary, w.analogy, "Formal Definition", w.mathDefinition)}
         <div class="insp-block">
           <div class="insp-block-label">Guaranteed Properties</div>
           <div class="law-list">
             <div class="law-row">
-              <span class="law-key">Exact O(log n) parallel scan</span>
+              <span class="law-key">Exact parallel scan</span>
               <span class="law-val ${w.associativeScan ? "yes" : "no"}">${w.associativeScan ? "Yes" : "No (general)"}</span>
             </div>
             <div class="law-row">
@@ -831,6 +988,7 @@
           </div>
         </div>
       `;
+      wireInspBack();
       return;
     }
 
@@ -838,57 +996,47 @@
       const r = reads[sel.index];
       const clr = READ_COLOR_VARS[r.index];
       dom.inspectorBody.innerHTML = `
+        ${inspBackHeader()}
         <div>
-          <div class="insp-kicker">State Atlas · Axis 3 (Sub-slot)</div>
+          <div class="insp-kicker">Axis 3 of 6 · Read Algebra (Sub-slot)</div>
           <div class="insp-coord" style="margin-top:8px; color:${clr.color}; background:${clr.soft}">${escapeHtml(r.id)} · Sub-slot</div>
           <h2 class="insp-title">${escapeHtml(r.name)}</h2>
           <p class="insp-subtitle">${escapeHtml(r.shortCue)}</p>
         </div>
-        <div class="insp-block">
-          <div class="insp-block-label">In Plain English</div>
-          <p class="insp-prose">${escapeHtml(r.plainSummary)}</p>
-          <p class="insp-analogy">${escapeHtml(r.analogy)}</p>
-        </div>
-        <div class="insp-block">
-          <div class="insp-block-label">Formal Definition</div>
-          <pre class="insp-math">${escapeHtml(r.mathDefinition)}</pre>
-        </div>
+        ${renderAxisBlocks(r.plainSummary, r.analogy, "Formal Definition", r.mathDefinition)}
       `;
+      wireInspBack();
       return;
     }
 
     if (sel.kind === "computeAxis") {
       const ax = computeAxes.find((c) => c.id === sel.id);
+      const num = sel.id === "A" ? 4 : sel.id === "B" ? 5 : 6;
       const clr = COMPUTE_COLOR_VARS[ax.id];
       dom.inspectorBody.innerHTML = `
+        ${inspBackHeader()}
         <div>
-          <div class="insp-kicker">Compute Atlas · Quantitative Axis</div>
+          <div class="insp-kicker">Axis ${num} of 6 · Compute (Quantitative)</div>
           <div class="insp-coord" style="margin-top:8px; color:${clr.color}; background:${clr.soft}">${escapeHtml(ax.id)} · ${escapeHtml(ax.unit)}</div>
           <h2 class="insp-title">${escapeHtml(ax.name)}</h2>
           <p class="insp-subtitle">${escapeHtml(ax.shortCue)}</p>
         </div>
+        ${renderAxisBlocks(ax.plainSummary, ax.analogy, "Formal Expression", ax.mathDefinition)}
         <div class="insp-block">
-          <div class="insp-block-label">In Plain English</div>
-          <p class="insp-prose">${escapeHtml(ax.plainSummary)}</p>
-          <p class="insp-analogy">${escapeHtml(ax.analogy)}</p>
-        </div>
-        <div class="insp-block">
-          <div class="insp-block-label">Formal Expression</div>
-          <pre class="insp-math">${escapeHtml(ax.mathDefinition)}</pre>
-        </div>
-        <div class="insp-block">
-          <div class="insp-block-label">Level Ownership</div>
+          <div class="insp-block-label">Why It Lives Separately</div>
           <p class="insp-caveat">
-            <strong>${escapeHtml(ax.id)}</strong> belongs to <strong>Level 2 · Algorithm (Allotrope)</strong>, not the Primitive itself — so naive attention and FlashAttention share one element while occupying different points in <code>(A, B, D)</code>.
+            <strong>${escapeHtml(ax.name)}</strong> belongs to <strong>Level 2 · Algorithm</strong>, not the Primitive itself — so naive attention and FlashAttention share one element while sitting at different points in <code>(A, B, D)</code>.
           </p>
         </div>
       `;
+      wireInspBack();
       return;
     }
 
     if (sel.kind === "level") {
       const lvl = abstractionLevels.find((l) => l.id === sel.id);
       dom.inspectorBody.innerHTML = `
+        ${inspBackHeader()}
         <div>
           <div class="insp-kicker">Abstraction Level ${lvl.level} · ${escapeHtml(lvl.analogy)}</div>
           <h2 class="insp-title">${escapeHtml(lvl.title)}</h2>
@@ -903,32 +1051,29 @@
           <pre class="insp-math">${escapeHtml(lvl.fields.join(" · "))}</pre>
         </div>
       `;
+      wireInspBack();
       return;
     }
 
     if (sel.kind === "boundary") {
       const b = boundaries.find((item) => item.id === sel.id);
       dom.inspectorBody.innerHTML = `
+        ${inspBackHeader()}
         <div>
           <div class="insp-kicker">Structural Boundary</div>
           <h2 class="insp-title">${escapeHtml(b.name)}</h2>
           <p class="insp-subtitle">${escapeHtml(b.shortLabel)}</p>
         </div>
-        <div class="insp-block">
-          <div class="insp-block-label">Why This Line Exists</div>
-          <p class="insp-prose">${escapeHtml(b.plainSummary)}</p>
-        </div>
-        <div class="insp-block">
-          <div class="insp-block-label">Formal Basis</div>
-          <pre class="insp-math">${escapeHtml(b.mathDefinition)}</pre>
-        </div>
+        ${renderAxisBlocks(b.plainSummary, "", "Formal Basis", b.mathDefinition)}
       `;
+      wireInspBack();
       return;
     }
 
     if (sel.kind === "geo") {
       const g = geometryTags.find((item) => item.id === sel.id);
       dom.inspectorBody.innerHTML = `
+        ${inspBackHeader()}
         <div>
           <div class="insp-kicker">State Shape Tag</div>
           <div class="insp-coord" style="margin-top:8px">${escapeHtml(g.id)} · ${escapeHtml(g.scaling)}</div>
@@ -939,6 +1084,7 @@
           <p class="insp-prose">${escapeHtml(g.plain)}</p>
         </div>
       `;
+      wireInspBack();
       return;
     }
 
@@ -952,6 +1098,7 @@
 
       if (isCollapsed) {
         dom.inspectorBody.innerHTML = `
+          ${inspBackHeader()}
           <div>
             <div class="insp-kicker">Collapsed Coordinate · ≡ W0</div>
             <div class="insp-coord" style="margin-top:8px">${escapeHtml(p.id)} · ${escapeHtml(w.id)} · ${escapeHtml(r.id)}</div>
@@ -965,11 +1112,13 @@
             </p>
           </div>
         `;
+        wireInspBack();
         return;
       }
 
       if (isImpossible) {
         dom.inspectorBody.innerHTML = `
+          ${inspBackHeader()}
           <div>
             <div class="insp-kicker">Strictly Impossible · ∅</div>
             <div class="insp-coord" style="margin-top:8px; color:var(--b-recall); background:var(--b-recall-bg)">${escapeHtml(p.id)} · ${escapeHtml(w.id)} · ${escapeHtml(r.id)}</div>
@@ -987,12 +1136,13 @@
             </p>
           </div>
         `;
+        wireInspBack();
         return;
       }
 
-      // Unified 3-level empty-slot inspector template (ready for Primitive + Algorithm + Realization)
       const sentence = buildSlotSentence(p, w, r);
       dom.inspectorBody.innerHTML = `
+        ${inspBackHeader()}
         <div>
           <div class="insp-kicker">Unified Slot · Empty Frame</div>
           <div class="insp-coord" style="margin-top:8px">
@@ -1010,7 +1160,7 @@
         </div>
 
         <div class="insp-block">
-          <div class="insp-block-label">Level 1 · Primitive (Element + Isotopes)</div>
+          <div class="insp-block-label">Level 1 · Primitive (Axes P, W, R)</div>
           <p class="insp-prose">${escapeHtml(sentence)}</p>
           <div class="law-list">
             <div class="law-row">
@@ -1029,76 +1179,72 @@
         </div>
 
         <div class="insp-block">
-          <div class="insp-block-label">Level 2 · Algorithm (Allotropes · A × B × D)</div>
+          <div class="insp-block-label">Level 2 · Algorithm (Axes A, B, D)</div>
           <div class="future-grid">
-            <div class="future-pill"><strong>A · Arithmetic</strong>Unpopulated</div>
-            <div class="future-pill"><strong>B · Bandwidth</strong>Unpopulated</div>
-            <div class="future-pill"><strong>D · Depth</strong>Unpopulated</div>
+            <div class="future-pill"><strong>Arithmetic Work</strong>Unpopulated</div>
+            <div class="future-pill"><strong>Data Movement</strong>Unpopulated</div>
+            <div class="future-pill"><strong>Dependency Depth</strong>Unpopulated</div>
             <div class="future-pill"><strong>Strategy</strong>None yet</div>
           </div>
         </div>
 
         <div class="insp-block">
-          <div class="insp-block-label">Level 3 · Realization (Measured Properties)</div>
+          <div class="insp-block-label">Level 3 · Realization (Hardware Runs)</div>
           <div class="level-slot-box">
-            <strong>Hardware / Precision / Empirical Metrics</strong>
+            <strong>Measured Properties</strong>
             No measured runs attached (throughput, latency, energy on RTX 5090, H100, Sapphire, CPU, etc.).
           </div>
         </div>
       `;
+      wireInspBack();
     }
   }
 
   function renderOverviewHtml() {
+    const axisBtn = (ax) => `
+      <button type="button" class="axis-mini-card" data-axis-jump="${escapeHtml(ax.id)}">
+        <div class="axis-mini-top">
+          <span><span style="display:inline-block;width:7px;height:7px;border-radius:2px;background:${ax.color};margin-right:6px"></span>${escapeHtml(ax.name)}</span>
+          <code>${escapeHtml(ax.id)}</code>
+        </div>
+        <div class="axis-mini-desc">${escapeHtml(ax.question)}</div>
+      </button>`;
+
     return `
       <div>
-        <div class="insp-kicker">Unified Computational Atlas · v0.3.0</div>
-        <h2 class="insp-title">A Clean Dual-Atlas Frame</h2>
+        <div class="insp-kicker">6-Axis Unified Atlas · v0.3.1</div>
+        <h2 class="insp-title">Six Questions, One Map</h2>
         <p class="insp-prose" style="margin-top:8px">
-          Starting fresh with <strong>one schema, two linked views, and three levels of abstraction</strong>. Both views open this exact same inspector.
+          Click any axis — here or in the bar above — to inspect it in plain English, analogy, and formal math. Both views share this inspector.
         </p>
       </div>
 
       <div class="insp-block">
-        <div class="insp-block-label">Master Mapping</div>
-        <pre class="insp-math">M ↦ (P, W, R)_State ⊕ (A, B, D)_Compute</pre>
+        <div class="insp-block-label">State · What It Stores (Axes 1–3)</div>
+        <div class="overview-steps">
+          ${SIX_AXES.filter((a) => a.group === "state").map(axisBtn).join("")}
+        </div>
+      </div>
+
+      <div class="insp-block">
+        <div class="insp-block-label">Compute · What It Costs (Axes 4–6)</div>
+        <div class="overview-steps">
+          ${SIX_AXES.filter((a) => a.group === "compute").map(axisBtn).join("")}
+        </div>
+      </div>
+
+      <div class="insp-block">
+        <div class="insp-block-label">Status &amp; Structure</div>
         <p class="insp-prose" style="font-size:12px; color:var(--ink-muted)">
           ${entries.length} / ${schema.mapping.validSlots} primitives · ${algorithmCount} algorithms · ${realizationCount} realizations
         </p>
-      </div>
-
-      <div class="insp-block">
-        <div class="insp-block-label">Explore</div>
-        <div class="overview-steps">
-          <button type="button" class="overview-btn" data-jump="period">
-            <span class="overview-num">P</span>
-            <div>
-              <strong>State · Memory Growth (P0–P6)</strong>
-              <span>Disjoint filtration Pᵢ = Cᵢ \ Cᵢ₋₁ up to Super-Quasilinear.</span>
-            </div>
-          </button>
-          <button type="button" class="overview-btn" data-jump="write">
-            <span class="overview-num">W</span>
-            <div>
-              <strong>State · Write Algebra (W0–W4)</strong>
-              <span>No mixing → affine LTV → non-commutative → nonlinear.</span>
-            </div>
-          </button>
-          <button type="button" class="overview-btn" data-jump="compute">
-            <span class="overview-num">A</span>
-            <div>
-              <strong>Compute · Quantitative (A × B × D)</strong>
-              <span>Switch to log-log resource view (Arithmetic, Bandwidth, Depth).</span>
-            </div>
-          </button>
-          <button type="button" class="overview-btn" data-jump="levels">
-            <span class="overview-num">3</span>
-            <div>
-              <strong>3-Level Separation</strong>
-              <span>Primitive (Element) → Algorithm (Allotrope) → Realization.</span>
-            </div>
-          </button>
-        </div>
+        <button type="button" class="overview-btn" data-jump="levels">
+          <span class="overview-num">3</span>
+          <div>
+            <strong>3-Level Separation</strong>
+            <span>Primitive → Algorithm → Realization</span>
+          </div>
+        </button>
       </div>
     `;
   }
@@ -1155,20 +1301,28 @@
     document
       .querySelectorAll(".selected, .has-selected")
       .forEach((el) => el.classList.remove("selected", "has-selected"));
+    dom.sixAxisBar
+      .querySelectorAll(".axis-pill.active")
+      .forEach((el) => el.classList.remove("active"));
+    dom.sixAxisBar.querySelectorAll(".axis-group").forEach((grp) => {
+      grp.classList.toggle("active-group", grp.dataset.group === state.view);
+    });
 
     const sel = state.selection;
     if (sel?.kind === "period") {
+      dom.sixAxisBar.querySelector(`[data-axis-id="P"]`)?.classList.add("active");
       dom.grid
         .querySelector(`.row-header[data-period-index="${sel.index}"]`)
         ?.classList.add("selected");
     } else if (sel?.kind === "write") {
+      dom.sixAxisBar.querySelector(`[data-axis-id="W"]`)?.classList.add("active");
       dom.grid
         .querySelector(`.col-header[data-write-index="${sel.index}"]`)
         ?.classList.add("selected");
+    } else if (sel?.kind === "read") {
+      dom.sixAxisBar.querySelector(`[data-axis-id="R"]`)?.classList.add("active");
     } else if (sel?.kind === "computeAxis") {
-      dom.computeLegend
-        .querySelector(`[data-compute-id="${sel.id}"]`)
-        ?.classList.add("active");
+      dom.sixAxisBar.querySelector(`[data-axis-id="${sel.id}"]`)?.classList.add("active");
     } else if (sel?.kind === "level") {
       dom.levelsStrip
         .querySelector(`[data-level-id="${sel.id}"]`)
@@ -1196,17 +1350,20 @@
         ?.classList.add("selected");
     }
 
-    if (sel?.kind !== "computeAxis") {
-      dom.computeLegend
-        .querySelectorAll(".read-chip.active")
-        .forEach((el) => el.classList.remove("active"));
-    }
-
     renderComputeCanvas();
     renderInspector();
   }
 
   function populateGuide() {
+    dom.guideSixAxesBody.innerHTML = SIX_AXES.map(
+      (ax) => `
+      <tr>
+        <td><strong><span style="display:inline-block;width:7px;height:7px;border-radius:2px;background:${ax.color};margin-right:6px"></span>${escapeHtml(ax.name)}</strong> <code style="margin-left:4px">${escapeHtml(ax.id)}</code></td>
+        <td><code>${ax.group === "state" ? "State" : "Compute"}</code></td>
+        <td>${escapeHtml(ax.question)}</td>
+      </tr>`
+    ).join("");
+
     dom.guideLevelsList.innerHTML = abstractionLevels
       .map(
         (lvl) => `
@@ -1304,21 +1461,27 @@
       syncUI();
     });
 
-    dom.btnGuide.addEventListener("click", () => {
+    function openGuide() {
       dom.guideModal.hidden = false;
       dom.btnCloseGuide.focus();
-    });
-    dom.btnCloseGuide.addEventListener("click", () => {
+    }
+
+    function closeGuide() {
+      if (dom.guideModal.hidden) return;
       dom.guideModal.hidden = true;
-    });
+      dom.btnGuide.focus();
+    }
+
+    dom.btnGuide.addEventListener("click", openGuide);
+    dom.btnCloseGuide.addEventListener("click", closeGuide);
     dom.guideModal.addEventListener("click", (ev) => {
-      if (ev.target === dom.guideModal) dom.guideModal.hidden = true;
+      if (ev.target === dom.guideModal) closeGuide();
     });
 
     document.addEventListener("keydown", (ev) => {
       if (ev.key === "Escape") {
         if (!dom.guideModal.hidden) {
-          dom.guideModal.hidden = true;
+          closeGuide();
           return;
         }
         state.readFilter = null;
@@ -1326,11 +1489,29 @@
         syncUI();
         return;
       }
+      if (ev.key === "Tab" && !dom.guideModal.hidden) {
+        const focusable = dom.guideModal.querySelectorAll(
+          'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length) {
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (ev.shiftKey && document.activeElement === first) {
+            ev.preventDefault();
+            last.focus();
+          } else if (!ev.shiftKey && document.activeElement === last) {
+            ev.preventDefault();
+            first.focus();
+          }
+        }
+        return;
+      }
       if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
       if (ev.target.tagName === "INPUT" || ev.target.tagName === "TEXTAREA") return;
       if (ev.key === "?") {
         ev.preventDefault();
-        dom.guideModal.hidden = !dom.guideModal.hidden;
+        if (dom.guideModal.hidden) openGuide();
+        else closeGuide();
         return;
       }
       if (!dom.guideModal.hidden) return;
@@ -1397,8 +1578,8 @@
   }
 
   dom.slotCounter.textContent = `${entries.length} / ${schema.mapping.validSlots} primitives indexed`;
+  renderSixAxisBar();
   renderReadLegend();
-  renderComputeLegend();
   renderGeoLegend();
   renderLevelsStrip();
   renderGrid();

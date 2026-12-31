@@ -1,4 +1,4 @@
-# Token-State & Compute Atlas (`v0.3.0` — Blank Dual-Atlas Frame)
+# Token-State & Compute Atlas (`v0.3.1` — 6-Axis Dual Atlas)
 
 One unified schema, two linked coordinate systems, and three separated levels of abstraction — starting cleanly blank (`0 / 124` primitives indexed; the previous 53-entry `v0.2.0` catalog is preserved in Git at tag `v0.2.0-archive`).
 
@@ -17,9 +17,9 @@ $$M \mapsto \underbrace{(P, W, R)}_{\text{State Atlas (categorical)}} \;\oplus\;
 
 2. **Compute Atlas (`A × B × D`) — Quantitative**
    Characterizes *what an algorithm costs* on continuous log-log scales (never artificially discretized into a 6D table):
-   - **`A` — Arithmetic (Work):** FLOPs / ops across sequence length $n$ and width $d$.
-   - **`B` — Bandwidth (Traffic):** Bytes moved across the memory hierarchy (separating e.g. naive softmax attention from tiled FlashAttention).
-   - **`D` — Depth (Dependency):** Critical-path sequential steps (`O(1)`, `O(log n)` scan/tree, `O(n)` sequential).
+   - **`A` — Arithmetic Work:** FLOPs / ops across sequence length $n$ and width $d$.
+   - **`B` — Data Movement:** Bytes moved across the memory hierarchy (separating e.g. naive softmax attention from tiled FlashAttention).
+   - **`D` — Dependency Depth:** Critical-path sequential steps (`O(1)`, `O(log n)` scan/tree, `O(n)` sequential).
 
 Selecting an element or coordinate in **either** view opens the **same unified 3-level inspector**.
 

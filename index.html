@@ -3,23 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Unified Computational Atlas — State (P×W×R) ⊕ Compute (A×B×D)</title>
+  <title>Unified Computational Atlas — 6 Axes: State (P×W×R) ⊕ Compute (A×B×D)</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Editorial Header -->
+    <!-- Top Editorial Header (stationary across both views — zero layout jump) -->
     <header class="topbar">
       <div class="topbar-title-group">
         <div class="eyebrow">
           <span class="stage-dot" aria-hidden="true"></span>
-          <span>v0.3.0 · Blank Dual-Atlas Frame</span>
+          <span>v0.3.1 · 6-Axis Dual Atlas</span>
           <span class="eyebrow-sep" aria-hidden="true">·</span>
           <span class="mono-inline" id="slotCounter">0 / 124 primitives indexed</span>
         </div>
         <h1 class="site-title">Token-State &amp; Compute Atlas</h1>
         <p class="site-subtitle">
-          One schema, two linked views: <strong class="mono-inline">M ↦ (P, W, R)<sub>State</sub> ⊕ (A, B, D)<sub>Compute</sub></strong> — separating Primitives, Algorithms, and Hardware Realizations.
+          <span class="mode-plain-inline">One map of <strong>six axes</strong>: what a mechanism <strong>stores</strong> (State) and what running it <strong>costs</strong> (Compute).</span>
+          <span class="mode-math-inline">One unified schema: <strong class="mono-inline">M ↦ (P, W, R)<sub>State</sub> ⊕ (A, B, D)<sub>Compute</sub></strong> across Primitives, Algorithms, and Realizations.</span>
         </p>
       </div>
 
@@ -34,12 +35,7 @@
           <button type="button" class="seg-btn" data-set-mode="math" id="btnModeMath" aria-pressed="false">Math</button>
         </div>
 
-        <button type="button" class="tool-btn active" id="btnBoundaries" aria-pressed="true" title="Toggle structural boundary lines (B)">
-          <span class="tool-icon" aria-hidden="true">┆</span>
-          <span>Boundaries</span>
-        </button>
-
-        <button type="button" class="tool-btn" id="btnGuide" title="How to read this atlas (?)">
+        <button type="button" class="tool-btn" id="btnGuide" title="How to read all 6 axes (?)">
           <span class="tool-icon" aria-hidden="true">?</span>
           <span>How to Read</span>
         </button>
@@ -50,31 +46,29 @@
       </div>
     </header>
 
-    <!-- Context Strip: State View (Axis 3 Readout) -->
-    <section class="axis-strip state-only" aria-label="Axis 3: How Memory Is Read">
-      <div class="strip-label">
-        <span class="strip-kicker">Axis 3 · Inside Each Cell</span>
-        <span class="strip-title">How memory is read</span>
-      </div>
-      <div class="read-chips" id="readLegend" role="group" aria-label="Highlight readout class"></div>
-      <button type="button" class="clear-filter-btn" id="btnClearRead" hidden>Clear highlight</button>
-    </section>
-
-    <!-- Context Strip: Compute View (A × B × D Resource Axes) -->
-    <section class="axis-strip compute-only" aria-label="Compute Atlas Axes: A, B, D">
-      <div class="strip-label">
-        <span class="strip-kicker">Compute Axes · Quantitative</span>
-        <span class="strip-title">Resource profile</span>
-      </div>
-      <div class="compute-chips" id="computeLegend" role="group" aria-label="Inspect compute axis"></div>
-    </section>
+    <!-- Persistent 6-Axis Map Bar (always visible so all 6 axes stay connected) -->
+    <nav class="six-axis-bar" id="sixAxisBar" aria-label="All six axes of the atlas"></nav>
 
     <!-- Main Workspace: Dual-View Stage + Unified Inspector Drawer -->
     <main class="workspace">
       <!-- STATE ATLAS VIEW (P × W × R) -->
       <div class="chart-stage state-only" id="stateView">
-        <div class="chart-scroll" id="chartScroll">
-          <div class="atlas-grid" id="atlasGrid" role="grid" aria-label="State Atlas: P times W times R"></div>
+        <div class="stage-panel">
+          <div class="stage-toolbar" role="toolbar" aria-label="State view filters">
+            <div class="toolbar-cluster">
+              <span class="ctrl-label">Highlight Read Algebra</span>
+              <div class="read-chips" id="readLegend" role="group" aria-label="Highlight readout class"></div>
+              <button type="button" class="clear-filter-btn" id="btnClearRead" hidden>Clear</button>
+            </div>
+            <button type="button" class="tool-btn active" id="btnBoundaries" aria-pressed="true" title="Toggle structural boundary lines (B)">
+              <span class="tool-icon" aria-hidden="true">┆</span>
+              <span>Boundaries</span>
+            </button>
+          </div>
+
+          <div class="chart-scroll" id="chartScroll">
+            <div class="atlas-grid" id="atlasGrid" role="grid" aria-label="State Atlas: State Growth times Write Algebra times Read Algebra"></div>
+          </div>
         </div>
 
         <footer class="chart-footer" aria-label="Shape tags and keyboard hint">
@@ -83,7 +77,7 @@
             <div class="geo-chips" id="geoLegend"></div>
           </div>
           <div class="footer-hint">
-            <kbd>V</kbd> Compute view · Arrow keys navigate · <kbd>?</kbd> guide
+            <kbd>V</kbd> Compute view · <kbd>M</kbd> Plain/Math · Arrows navigate · <kbd>?</kbd> guide
           </div>
         </footer>
       </div>
@@ -91,7 +85,7 @@
       <!-- COMPUTE ATLAS VIEW (A × B × D) -->
       <div class="chart-stage compute-only" id="computeView">
         <div class="compute-panel">
-          <div class="compute-toolbar">
+          <div class="compute-toolbar" role="toolbar" aria-label="Compute plot controls">
             <div class="compute-control-group">
               <span class="ctrl-label">Plot axes</span>
               <div class="segmented" role="group" aria-label="Compute plot projection">
@@ -102,7 +96,7 @@
             </div>
 
             <div class="compute-control-group">
-              <span class="ctrl-label">Sequence <em>n</em></span>
+              <span class="ctrl-label"><span class="mode-plain-inline">Length</span><span class="mode-math-inline">Sequence <em>n</em></span></span>
               <div class="segmented" role="group" aria-label="Sequence length n">
                 <button type="button" class="seg-btn" data-n="1024">1k</button>
                 <button type="button" class="seg-btn active" data-n="16384">16k</button>
@@ -112,7 +106,7 @@
             </div>
 
             <div class="compute-control-group">
-              <span class="ctrl-label">Width <em>d</em></span>
+              <span class="ctrl-label"><span class="mode-plain-inline">Width</span><span class="mode-math-inline">Width <em>d</em></span></span>
               <div class="segmented" role="group" aria-label="Model width d">
                 <button type="button" class="seg-btn" data-d="512">512</button>
                 <button type="button" class="seg-btn active" data-d="2048">2048</button>
@@ -122,7 +116,7 @@
 
             <button type="button" class="tool-btn active" id="btnRefCurves" aria-pressed="true">
               <span class="tool-icon" aria-hidden="true">╱</span>
-              <span>Reference curves</span>
+              <span>Reference lines</span>
             </button>
           </div>
 
@@ -135,16 +129,16 @@
         <footer class="chart-footer" aria-label="Compute atlas hint">
           <div class="footer-group">
             <span class="footer-label">Blank canvas:</span>
-            <span>0 algorithms · 0 hardware realizations plotted (Pareto frontier activates once primitives are added).</span>
+            <span>0 algorithms · 0 hardware runs plotted (best-possible frontier activates once primitives are added).</span>
           </div>
           <div class="footer-hint">
-            <kbd>V</kbd> State view · Click A / B / D to inspect · <kbd>?</kbd> guide
+            <kbd>V</kbd> State view · <kbd>M</kbd> Plain/Math · Click any axis above · <kbd>?</kbd> guide
           </div>
         </footer>
       </div>
 
       <!-- Unified Inspector Drawer (shared by both views!) -->
-      <aside class="inspector" id="inspector" aria-label="Unified primitive, compute, and axis inspector">
+      <aside class="inspector" id="inspector" aria-label="Unified axis, slot, and abstraction-level inspector">
         <div class="inspector-inner" id="inspectorBody"></div>
       </aside>
     </main>
@@ -155,16 +149,26 @@
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
       <div class="modal-header">
         <div>
-          <div class="eyebrow">Orientation Guide · v0.3.0</div>
-          <h2 id="guideTitle" class="modal-title">One Unified Schema, Two Linked Views</h2>
+          <div class="eyebrow">Orientation Guide · 6 Axes</div>
+          <h2 id="guideTitle" class="modal-title">How to Read This Atlas</h2>
         </div>
         <button type="button" class="tool-btn icon-only" id="btnCloseGuide" aria-label="Close guide">✕</button>
       </div>
 
       <div class="modal-body" id="guideBody">
         <p class="guide-lead">
-          Every computational primitive maps to <code class="mono-inline">M ↦ (P, W, R)<sub>State</sub> ⊕ (A, B, D)<sub>Compute</sub></code>. The <strong>State Atlas</strong> stays categorical (what a mechanism does), while the <strong>Compute Atlas</strong> stays quantitative (what an algorithm costs) — linked through one canonical inspector.
+          Every sequence mechanism is described by <strong>six questions</strong> split across two linked views: three categorical <strong>State</strong> axes (what it stores and does) and three quantitative <strong>Compute</strong> axes (what a specific algorithm costs).
         </p>
+
+        <div class="guide-section">
+          <h3>The 6 axes at a glance</h3>
+          <table class="chem-table" id="guideSixAxesTable">
+            <thead>
+              <tr><th>Axis</th><th>View</th><th>Question it answers</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
 
         <div class="guide-section">
           <h3>The three levels of information</h3>
@@ -198,7 +202,7 @@
           <span><kbd>M</kbd> Plain / Math</span>
           <span><kbd>B</kbd> Boundaries</span>
           <span><kbd>T</kbd> Theme</span>
-          <span><kbd>Esc</kbd> Reset</span>
+          <span><kbd>Esc</kbd> Reset / close</span>
         </div>
       </div>
     </div>
