@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Unified Computational Atlas",
-  "version": "0.3.1",
-  "stage": "blank-dual-atlas-frame",
+  "version": "0.4.0",
+  "stage": "transformer-2017",
   "description": "One unified schema, two linked coordinate systems — categorical State Atlas (P × W × R) and quantitative Compute Atlas (A × B × D) — separating Primitives (elements & isotopes), Algorithms (allotropes), and Realizations (measured hardware properties).",
   "mapping": {
     "formula": "M ↦ (P, W, R)_State ⊕ (A, B, D)_Computation",
@@ -338,6 +338,223 @@
       "Algorithms ≠ new elements: Faster execution strategies (FlashAttention, chunkwise WY, SSD) are allotropes attached to the same primitive, and hardware measurements (RTX 5090, H100, Sapphire, CPU) live strictly in Realizations."
     ]
   },
-  "entries": [],
-  "molecules": []
+  "entries": [
+    {
+      "id": "scaled-dot-product-attention",
+      "symbol": "Sda",
+      "name": "Scaled Dot-Product Attention",
+      "mechanism": "Pairwise query–key softmax attention over stored keys and values",
+      "origin": "Vaswani et al. (2017), Attention Is All You Need, §3.2 (arXiv:1706.03762)",
+      "period": 4,
+      "write": 0,
+      "read": 1,
+      "geometry": "f",
+      "equation": "Attention(Q, K, V) = softmax(Q Kᵀ / √d_k) V",
+      "plainSummary": "Stores every past token's key and value without blending them, then computes a smooth percentage-weighted average of values based on how well each key matches the current query.",
+      "analogy": "Keeping every page of a book intact and shining a soft, weighted spotlight across all relevant pages whenever you look something up.",
+      "stateProfile": {
+        "scaling": "O(n · d) persistent KV state",
+        "detail": "Keys and values grow linearly with sequence length n (P4). The n×n attention matrix is transient compute workspace, not persistent state."
+      },
+      "caveat": "Causal masking restricts reads to j ≤ t while keeping writes pure append (W0). Persistent state is O(n) (P4), NOT O(n²) (P6).",
+      "isotopes": [
+        "Encoder bidirectional self-attention",
+        "Decoder causal masked self-attention",
+        "Encoder–decoder cross-attention",
+        "Multi-head projection (h = 8, d_k = d_v = 64 in Base)"
+      ],
+      "molecules": ["transformer-2017"],
+      "algorithms": [
+        {
+          "id": "sda-prefill-naive-2017",
+          "name": "Sda · Prefill",
+          "fullName": "Materialized Softmax Attention (Parallel Prefill)",
+          "strategy": "Parallel matrix multiplication across all n tokens, explicitly materializing the h × n × n score and probability tensors in FP32.",
+          "origin": "Vaswani et al. (2017), §3.2.1–3.2.2",
+          "arithmetic": { "expr": "4n²d + 8nd²", "terms": { "n2d": 4, "nd2": 8 } },
+          "bandwidth": { "expr": "4·(4nd + 2hn²), h=8 (FP32)", "terms": { "nd": 16, "n2": 64 } },
+          "depth": { "expr": "O(log n)", "kind": "log2n" },
+          "notes": "Computes Q, K, V, O projections (8nd²) plus QKᵀ and PV (4n²d). Parallelizes across sequence positions; depth comes from softmax reduction over n keys."
+        },
+        {
+          "id": "sda-decode-kv-2017",
+          "name": "Sda · Decode",
+          "fullName": "Autoregressive KV-Cache Decode (Sequential)",
+          "strategy": "Generates one token at a time, streaming all previously cached K and V rows from memory at every step t = 1..n in FP32.",
+          "origin": "Vaswani et al. (2017), §3.1 autoregressive decoding",
+          "arithmetic": { "expr": "2n²d + 8nd²", "terms": { "n2d": 2, "nd2": 8 } },
+          "bandwidth": { "expr": "4·(n²d + 4nd) (FP32)", "terms": { "n2d": 4, "nd": 16 } },
+          "depth": { "expr": "O(n)", "kind": "n" },
+          "notes": "Causal triangle halves pairwise math (2n²d vs 4n²d), yet reloading KV history each step inflates data movement to O(n²d) and forces n sequential steps."
+        }
+      ]
+    },
+    {
+      "id": "positionwise-relu-ffn",
+      "symbol": "Ffn",
+      "name": "Position-wise ReLU FFN",
+      "mechanism": "Two-layer pointwise MLP with ReLU activation (d → 4d → d)",
+      "origin": "Vaswani et al. (2017), Attention Is All You Need, §3.3 (arXiv:1706.03762)",
+      "period": 0,
+      "write": 0,
+      "read": 3,
+      "geometry": "s",
+      "equation": "FFN(x) = max(0, x W₁ + b₁) W₂ + b₂",
+      "plainSummary": "Processes every token completely independently with a small two-layer neural network — widening its features 4×, zeroing negative values (ReLU), then projecting back down.",
+      "analogy": "Giving every word its own isolated calculator to think privately before joining the next group meeting.",
+      "stateProfile": {
+        "scaling": "O(0) cross-token state",
+        "detail": "No information passes between tokens inside the FFN (stateless, P0). Weights are fixed parameters, not sequence state."
+      },
+      "caveat": "On the zero-bit terminal state space S = {•}, every map is vacuously constant in s_t. Inside P0, R0–R3 classify the pointwise input-to-output operator itself (here R3: nonlinear MLP).",
+      "isotopes": [
+        "Base model: d_model = 512, d_ff = 2048",
+        "Big model: d_model = 1024, d_ff = 4096"
+      ],
+      "molecules": ["transformer-2017"],
+      "algorithms": [
+        {
+          "id": "ffn-dense-2017",
+          "name": "Ffn",
+          "fullName": "Dense Two-Layer ReLU MLP (d_ff = 4d)",
+          "strategy": "Two dense matrix multiplies per token with pointwise ReLU in FP32.",
+          "origin": "Vaswani et al. (2017), §3.3",
+          "arithmetic": { "expr": "16nd² + 4nd", "terms": { "nd2": 16, "nd": 4 } },
+          "bandwidth": { "expr": "4·(6nd + 8d²) (FP32)", "terms": { "nd": 24, "d2": 32 } },
+          "depth": { "expr": "O(1)", "kind": "const" },
+          "notes": "Extremely high arithmetic intensity (math-heavy / compute-bound) and zero sequence dependency."
+        }
+      ]
+    },
+    {
+      "id": "layer-normalization",
+      "symbol": "Ln",
+      "name": "Layer Normalization",
+      "mechanism": "Per-token zero-mean, unit-variance feature normalization (Post-LN)",
+      "origin": "Ba, Kiros & Hinton (2016), arXiv:1607.06450; used in Vaswani et al. (2017), §3.1",
+      "period": 0,
+      "write": 0,
+      "read": 1,
+      "geometry": "s",
+      "equation": "LN(x) = γ ⊙ (x − μ) / √(σ² + ε) + β",
+      "plainSummary": "Rescales the numbers inside each single token so they stay balanced and well-behaved before entering the next sublayer.",
+      "analogy": "Adjusting the brightness and contrast of each photograph individually so none are washed out or pitch black.",
+      "stateProfile": {
+        "scaling": "O(0) cross-token state",
+        "detail": "Computes mean μ and variance σ² strictly across the feature width d of a single token — zero cross-token memory."
+      },
+      "caveat": "Inside P0, R1 marks smooth normalization over a single token's features. Vaswani 2017 also uses a per-token output Softmax over the vocabulary (noted below as a companion stateless normalization).",
+      "isotopes": [
+        "Post-LN placement: LayerNorm(x + Sublayer(x))",
+        "Companion stateless normalization: final output vocabulary Softmax(z)"
+      ],
+      "molecules": ["transformer-2017"],
+      "algorithms": [
+        {
+          "id": "ln-post-2017",
+          "name": "Ln",
+          "fullName": "Token-wise LayerNorm Reduction (FP32)",
+          "strategy": "Per-token mean/variance reduction across d followed by affine scale/shift.",
+          "origin": "Ba et al. (2016); Vaswani et al. (2017), §3.1",
+          "arithmetic": { "expr": "8nd", "terms": { "nd": 8 } },
+          "bandwidth": { "expr": "4·(2nd + 2d) (FP32)", "terms": { "nd": 8, "d": 8 } },
+          "depth": { "expr": "O(1) in n", "kind": "const" },
+          "notes": "Memory-bound (~1 op/byte in FP32). Sequence-length depth is O(1); intra-token reduction across width d takes O(log d)."
+        }
+      ]
+    },
+    {
+      "id": "token-embedding-lookup",
+      "symbol": "Emb",
+      "name": "Token Embedding Lookup",
+      "mechanism": "Discrete table gather indexed by token ID, scaled by √d_model",
+      "origin": "Vaswani et al. (2017), Attention Is All You Need, §3.4 (arXiv:1706.03762)",
+      "period": 0,
+      "write": 0,
+      "read": 2,
+      "geometry": "f",
+      "equation": "Emb(id_t) = E[id_t] · √d_model",
+      "plainSummary": "Looks up each discrete token ID in a learned dictionary table to turn it into a vector of numbers, scaled up by √d.",
+      "analogy": "Looking up a word in a dictionary to pull out its exact card of numerical traits.",
+      "stateProfile": {
+        "scaling": "O(0) cross-token state",
+        "detail": "Static lookup table shared across positions; zero cross-token state carried forward."
+      },
+      "caveat": "Table weights are shared (tied) with the pre-softmax linear output projection in §3.4.",
+      "isotopes": [
+        "Input source & target embeddings (weight-tied, WMT14 ~37k BPE vocab)",
+        "Pre-softmax linear output projection (tied weights Eᵀ)"
+      ],
+      "molecules": ["transformer-2017"],
+      "algorithms": [
+        {
+          "id": "emb-gather-2017",
+          "name": "Emb",
+          "fullName": "Dense Embedding Gather + Scale (FP32)",
+          "strategy": "Direct row gather by integer token ID followed by scalar √d multiplication.",
+          "origin": "Vaswani et al. (2017), §3.4",
+          "arithmetic": { "expr": "nd", "terms": { "nd": 1 } },
+          "bandwidth": { "expr": "4·(2nd) (FP32)", "terms": { "nd": 8 } },
+          "depth": { "expr": "O(1)", "kind": "const" },
+          "notes": "Lowest arithmetic intensity in the model (~0.125 ops/byte) — pure memory gather independent across tokens."
+        }
+      ]
+    },
+    {
+      "id": "residual-linear-projection",
+      "symbol": "Lin",
+      "name": "Residual & Linear Projection",
+      "mechanism": "Affine d×d feature projection and residual skip addition (x + sublayer(x))",
+      "origin": "He et al. (2016) skip; Vaswani et al. (2017), §3.1, §3.4 & §3.5 (arXiv:1706.03762)",
+      "period": 0,
+      "write": 0,
+      "read": 0,
+      "geometry": "p",
+      "equation": "y_t = x_t W + b   |   y_t = x_t + Sublayer(x_t)",
+      "plainSummary": "Straight-line mixing of a single token's features (no interaction across tokens), plus adding the input directly back around each sublayer so gradients flow smoothly.",
+      "analogy": "Passing a memo straight through unchanged while adding a neat handwritten update beside it.",
+      "stateProfile": {
+        "scaling": "O(0) cross-token state",
+        "detail": "Purely pointwise linear map or skip addition with zero cross-token state."
+      },
+      "caveat": "Sinusoidal Positional Encoding PE(pos, 2i) = sin(pos / 10000^(2i/d)) (§3.5) is also stateless (P0): it adds a deterministic precomputed position basis vector at each index pos without carrying state between tokens.",
+      "isotopes": [
+        "Residual skip connection: x + Sublayer(x) (§3.1)",
+        "Output logit linear head: h W_vocab (tied with E, §3.4)",
+        "Companion stateless position basis: Sinusoidal PE(pos) (§3.5)"
+      ],
+      "molecules": ["transformer-2017"],
+      "algorithms": [
+        {
+          "id": "lin-gemm-2017",
+          "name": "Lin",
+          "fullName": "Single d×d Projection + Skip Add (FP32)",
+          "strategy": "Dense matrix multiply for one d×d linear map plus pointwise residual addition.",
+          "origin": "Vaswani et al. (2017), §3.1",
+          "arithmetic": { "expr": "2nd² + nd", "terms": { "nd2": 2, "nd": 1 } },
+          "bandwidth": { "expr": "4·(3nd + d²) (FP32)", "terms": { "nd": 12, "d2": 4 } },
+          "depth": { "expr": "O(1)", "kind": "const" },
+          "notes": "Compute-bound linear building block with O(1) sequence-length depth."
+        }
+      ]
+    }
+  ],
+  "molecules": [
+    {
+      "id": "transformer-2017",
+      "name": "Transformer (2017)",
+      "origin": "Vaswani et al. (2017), Attention Is All You Need (NeurIPS 2017, arXiv:1706.03762)",
+      "summary": "The original encoder–decoder Transformer assembled solely from Scaled Dot-Product Attention (P4·W0·R1) plus four stateless building blocks (P0): Position-wise ReLU FFN, LayerNorm, Token Embedding Lookup, and Residual/Linear Projections (with deterministic Sinusoidal PE).",
+      "specs": "Base: N = 6 enc + 6 dec layers, d_model = 512, d_ff = 2048, h = 8, d_k = d_v = 64, P_drop = 0.1, ~37k shared BPE vocab, FP32.",
+      "trainingNote": "Original paper training hardware (Level 3 molecule context, not isolated kernel benchmark): 8 × NVIDIA P100 GPUs — ~12 h (100k steps) Base, ~3.5 days (300k steps) Big.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "All post-2017 additions (RMSNorm, SwiGLU, RoPE, GQA, FlashAttention, KV-cache paged memory) are intentionally excluded."
+    }
+  ]
 }

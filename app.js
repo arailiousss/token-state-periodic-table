@@ -50,12 +50,13 @@
     theme: loadPref("uca-theme", "light"), // 'light' | 'dark'
     showBoundaries: loadPref("uca-boundaries", "true") !== "false",
     readFilter: null,
+    moleculeFilter: null,
     computePair: "AB", // 'AB' | 'AD' | 'BD'
     n: 16384,
     d: 2048,
     showRefCurves: true,
     selection: null,
-    focusCoord: { p: 1, w: 0, r: 0 },
+    focusCoord: { p: 4, w: 0, r: 1 },
   };
 
   const dom = {
@@ -64,9 +65,11 @@
     sixAxisBar: document.getElementById("sixAxisBar"),
     grid: document.getElementById("atlasGrid"),
     readLegend: document.getElementById("readLegend"),
+    moleculeLegend: document.getElementById("moleculeLegend"),
     geoLegend: document.getElementById("geoLegend"),
     clearReadBtn: document.getElementById("btnClearRead"),
     computeCanvasWrap: document.getElementById("computeCanvasWrap"),
+    computeSummary: document.getElementById("computeSummary"),
     levelsStrip: document.getElementById("levelsStrip"),
     inspectorBody: document.getElementById("inspectorBody"),
     btnViewState: document.getElementById("btnViewState"),
@@ -332,14 +335,86 @@
     `;
   }
 
+  function fmtValHuman(axisId, val) {
+    if (axisId === "B") {
+      if (val >= 1e12) return `${(val / 1e12).toFixed(val >= 1e13 ? 0 : 1)} TB`;
+      if (val >= 1e9) return `${(val / 1e9).toFixed(val >= 1e10 ? 0 : 1)} GB`;
+      if (val >= 1e6) return `${(val / 1e6).toFixed(val >= 1e7 ? 0 : 1)} MB`;
+      if (val >= 1e3) return `${(val / 1e3).toFixed(0)} KB`;
+      return `${Math.round(val)} B`;
+    }
+    if (axisId === "D") {
+      if (val >= 1e6) return `${(val / 1e6).toFixed(1)}M`;
+      if (val >= 1e3) return `${(val / 1e3).toFixed(val >= 1e4 ? 0 : 1)}k`;
+      return `${Math.round(val)}`;
+    }
+    if (val >= 1e12) return `${(val / 1e12).toFixed(val >= 1e13 ? 0 : 2)}T`;
+    if (val >= 1e9) return `${(val / 1e9).toFixed(val >= 1e10 ? 0 : 1)}B`;
+    if (val >= 1e6) return `${(val / 1e6).toFixed(val >= 1e7 ? 0 : 1)}M`;
+    if (val >= 1e3) return `${(val / 1e3).toFixed(0)}k`;
+    return `${Math.round(val)}`;
+  }
+
+  function evalCostTerms(terms = {}, n, d) {
+    return (
+      (terms.n2d || 0) * n * n * d +
+      (terms.nd2 || 0) * n * d * d +
+      (terms.n2 || 0) * n * n +
+      (terms.d2 || 0) * d * d +
+      (terms.nd || 0) * n * d +
+      (terms.n || 0) * n +
+      (terms.d || 0) * d +
+      (terms.c || 0)
+    );
+  }
+
+  function evalDepth(depth, n) {
+    if (!depth) return 1;
+    if (depth.kind === "n") return n;
+    if (depth.kind === "log2n") return Math.max(1, Math.ceil(Math.log2(n)));
+    return 1;
+  }
+
+  function collectPlottedPoints(n, d) {
+    const pts = [];
+    entries.forEach((e) => {
+      (e.algorithms || []).forEach((alg) => {
+        pts.push({
+          entry: e,
+          alg,
+          A: Math.max(1, evalCostTerms(alg.arithmetic?.terms, n, d)),
+          B: Math.max(1, evalCostTerms(alg.bandwidth?.terms, n, d)),
+          D: Math.max(1, evalDepth(alg.depth, n)),
+        });
+      });
+    });
+    return pts;
+  }
+
   // Axis ranges for quantitative log-log Compute Canvas
-  function getAxisDomain(axisId, n, d) {
+  function getAxisDomain(axisId, n, d, pts = []) {
     const logN = Math.log10(n);
     const logD = Math.log10(d);
     const isPlain = state.mode === "plain";
+    let min;
+    let max;
     if (axisId === "A") {
-      const min = Math.floor(Math.max(4, logN + logD - 0.5));
-      const max = Math.ceil(Math.max(min + 6, 2 * logN + logD + 0.5));
+      min = Math.floor(Math.max(4, logN + logD - 0.5));
+      max = Math.ceil(Math.max(min + 6, 2 * logN + logD + 0.5));
+    } else if (axisId === "B") {
+      min = Math.floor(Math.max(3, logN + logD - 0.5));
+      max = Math.ceil(Math.max(min + 6, 2 * logN + logD + 0.5));
+    } else {
+      min = 0;
+      max = Math.ceil(logN + 0.35);
+    }
+    pts.forEach((pt) => {
+      const lv = Math.log10(Math.max(1, pt[axisId]));
+      if (lv < min + 0.15) min = Math.floor(lv - 0.35);
+      if (lv > max - 0.15) max = Math.ceil(lv + 0.4);
+    });
+    min = Math.max(0, min);
+    if (axisId === "A") {
       return {
         min,
         max,
@@ -350,8 +425,6 @@
       };
     }
     if (axisId === "B") {
-      const min = Math.floor(Math.max(3, logN + logD - 0.5));
-      const max = Math.ceil(Math.max(min + 6, 2 * logN + logD + 0.5));
       return {
         min,
         max,
@@ -361,8 +434,6 @@
         short: "Data Movement",
       };
     }
-    const min = 0;
-    const max = Math.ceil(logN + 0.3);
     return {
       min,
       max,
@@ -381,8 +452,9 @@
     const d = state.d;
     const isPlain = state.mode === "plain";
 
-    const xDom = getAxisDomain(xId, n, d);
-    const yDom = getAxisDomain(yId, n, d);
+    const pts = collectPlottedPoints(n, d);
+    const xDom = getAxisDomain(xId, n, d, pts);
+    const yDom = getAxisDomain(yId, n, d, pts);
 
     const W = 860;
     const H = 408;
@@ -485,11 +557,11 @@
       });
     }
 
-    // Empty state centered cleanly inside the plot frame
+    // Empty state centered cleanly inside the plot frame (only when no algorithms exist)
     const cx = padL + pw / 2;
     const cy = padT + ph / 2;
     const emptySvg =
-      algorithmCount === 0
+      pts.length === 0
         ? `
           <g>
             <rect x="${(cx - 270).toFixed(1)}" y="${(cy - 36).toFixed(1)}" width="540" height="72" rx="10"
@@ -508,11 +580,108 @@
         `
         : "";
 
+    // Allotrope links (connects multiple algorithms implementing the exact same primitive)
+    let linksSvg = "";
+    const byEntry = new Map();
+    pts.forEach((pt) => {
+      const list = byEntry.get(pt.entry.id) || [];
+      list.push(pt);
+      byEntry.set(pt.entry.id, list);
+    });
+    byEntry.forEach((list) => {
+      if (list.length < 2) return;
+      for (let i = 0; i < list.length - 1; i++) {
+        const a = list[i];
+        const b = list[i + 1];
+        const x1 = mapX(Math.log10(a[xId]));
+        const y1 = mapY(Math.log10(a[yId]));
+        const x2 = mapX(Math.log10(b[xId]));
+        const y2 = mapY(Math.log10(b[yId]));
+        const clr = READ_COLOR_VARS[a.entry.read].color;
+        linksSvg += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${clr}" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.68" />`;
+      }
+    });
+
+    // Non-dominated Pareto frontier polyline (lower X & lower Y)
+    let paretoSvg = "";
+    if (pts.length >= 2) {
+      const sorted = [...pts].sort((a, b) => a[xId] - b[xId] || a[yId] - b[yId]);
+      const frontier = [];
+      let bestY = Infinity;
+      sorted.forEach((pt) => {
+        if (pt[yId] < bestY * 0.999) {
+          frontier.push(pt);
+          bestY = pt[yId];
+        }
+      });
+      if (frontier.length >= 2) {
+        const fPts = frontier
+          .map((pt) => `${mapX(Math.log10(pt[xId])).toFixed(1)},${mapY(Math.log10(pt[yId])).toFixed(1)}`)
+          .join(" ");
+        paretoSvg = `<polyline points="${fPts}" fill="none" stroke="var(--r1)" stroke-width="1.4" opacity="0.45" />`;
+      }
+    }
+
+    // Interactive plotted points with smart collision-free label placement
+    let ptsSvg = "";
+    const sel = state.selection;
+    const labelOffsets = {
+      "emb-gather-2017": { dx: 0, dy: -13, anchor: "middle" },
+      "ln-post-2017": { dx: 11, dy: 4, anchor: "start" },
+      "lin-gemm-2017": { dx: 0, dy: -13, anchor: "middle" },
+      "ffn-dense-2017": { dx: 11, dy: 4, anchor: "start" },
+      "sda-prefill-naive-2017": { dx: 0, dy: -14, anchor: "middle" },
+      "sda-decode-kv-2017": { dx: -12, dy: 4, anchor: "end" },
+    };
+    if (pair === "AD" || pair === "BD") {
+      labelOffsets["ln-post-2017"] = { dx: 0, dy: -13, anchor: "middle" };
+      labelOffsets["ffn-dense-2017"] = { dx: 0, dy: -13, anchor: "middle" };
+      labelOffsets["lin-gemm-2017"] = { dx: 0, dy: -26, anchor: "middle" };
+      labelOffsets["sda-prefill-naive-2017"] = { dx: 11, dy: 4, anchor: "start" };
+      labelOffsets["sda-decode-kv-2017"] = { dx: -12, dy: 16, anchor: "end" };
+    }
+    if (pair === "BD") {
+      labelOffsets["emb-gather-2017"] = { dx: -14, dy: -14, anchor: "end" };
+      labelOffsets["ln-post-2017"] = { dx: -14, dy: -27, anchor: "end" };
+      labelOffsets["lin-gemm-2017"] = { dx: 10, dy: -14, anchor: "start" };
+      labelOffsets["ffn-dense-2017"] = { dx: 11, dy: -14, anchor: "start" };
+    }
+
+    pts.forEach((pt) => {
+      const px = mapX(Math.log10(pt[xId]));
+      const py = mapY(Math.log10(pt[yId]));
+      const clr = READ_COLOR_VARS[pt.entry.read].color;
+      const isSelected =
+        sel?.kind === "slot" &&
+        sel.p === pt.entry.period &&
+        sel.w === pt.entry.write &&
+        sel.r === pt.entry.read &&
+        (!sel.algId || sel.algId === pt.alg.id);
+      const off = labelOffsets[pt.alg.id] || { dx: 11, dy: 4, anchor: "start" };
+      const labelX = Math.max(padL + 8, Math.min(padL + pw - 8, px + off.dx));
+      const labelY = Math.max(padT + 14, Math.min(padT + ph - 16, py + off.dy));
+      const tip = `${pt.alg.fullName}\nA = ${fmtValHuman("A", pt.A)} ops · B = ${fmtValHuman("B", pt.B)} · D = ${fmtValHuman("D", pt.D)} steps`;
+      ptsSvg += `
+        <g class="compute-pt${isSelected ? " selected" : ""}" data-entry-id="${escapeHtml(pt.entry.id)}" data-alg-id="${escapeHtml(pt.alg.id)}" role="button" tabindex="0" aria-label="${escapeHtml(pt.alg.fullName)}">
+          <title>${escapeHtml(tip)}</title>
+          <circle class="pt-ring" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="12" fill="${clr}" opacity="0.16" />
+          <circle class="pt-core" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6" fill="${clr}" stroke="var(--bg-surface)" stroke-width="1.8" />
+          <text x="${labelX.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="${off.anchor}"
+            font-family="var(--font-mono)" font-size="10.2" font-weight="700" fill="var(--ink-primary)"
+            paint-order="stroke" stroke="var(--bg-surface)" stroke-width="3.2" stroke-linejoin="round">
+            ${escapeHtml(pt.alg.name)}
+          </text>
+        </g>
+      `;
+    });
+
     const cornerLabel = isPlain
       ? `↙ Better: lower ${xDom.short.toLowerCase()} & ${yDom.short.toLowerCase()}`
       : `↙ Pareto optimum (lower ${xId} & lower ${yId})`;
+    const cornerY = pair === "AB" ? padT + ph - 10 : padT + ph - 50;
     const cornerSvg = `
-      <text x="${padL + 10}" y="${padT + ph - 10}" font-family="var(--font-mono)" font-size="9.5" fill="var(--r1)" font-weight="600" opacity="0.88">
+      <text x="${padL + 10}" y="${cornerY}" font-family="var(--font-mono)" font-size="9.5" fill="var(--r1)" font-weight="600" opacity="0.88"
+        paint-order="stroke" stroke="var(--bg-surface)" stroke-width="3">
         ${escapeHtml(cornerLabel)}
       </text>
     `;
@@ -522,8 +691,11 @@
         <rect x="${padL}" y="${padT}" width="${pw}" height="${ph}" rx="4" fill="var(--bg-surface)" stroke="var(--border-soft)" stroke-width="1" />
         ${gridSvg}
         ${refSvg}
+        ${paretoSvg}
+        ${linksSvg}
         ${cornerSvg}
         ${emptySvg}
+        ${ptsSvg}
         <text x="${(padL + pw / 2).toFixed(1)}" y="${H - 14}" text-anchor="middle"
           font-family="var(--font-sans)" font-size="12" font-weight="600" fill="var(--ink-secondary)">
           ${escapeHtml(xDom.label)}  ·  ${isPlain ? `length ${fmtHumanN(n)}, width ${d}` : `n = ${fmtHumanN(n)}, d = ${d}`}
@@ -534,6 +706,32 @@
         </text>
       </svg>
     `;
+
+    dom.computeCanvasWrap.querySelectorAll(".compute-pt").forEach((el) => {
+      const open = () => {
+        const e = entries.find((item) => item.id === el.dataset.entryId);
+        if (!e) return;
+        state.selection = {
+          kind: "slot",
+          p: e.period,
+          w: e.write,
+          r: e.read,
+          algId: el.dataset.algId,
+        };
+        syncUI();
+      };
+      el.addEventListener("click", open);
+      el.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          open();
+        }
+      });
+    });
+
+    if (dom.computeSummary) {
+      dom.computeSummary.textContent = `${pts.length} algorithms across ${entries.length} primitives (${molecules.length} molecule):`;
+    }
   }
 
   function renderSixAxisBar() {
@@ -633,6 +831,25 @@
         syncUI();
       });
       dom.readLegend.appendChild(btn);
+    });
+  }
+
+  function renderMoleculeLegend() {
+    if (!dom.moleculeLegend) return;
+    dom.moleculeLegend.innerHTML = "";
+    molecules.forEach((mol) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "molecule-chip";
+      btn.dataset.moleculeId = mol.id;
+      btn.innerHTML = `<span>●</span><span>${escapeHtml(mol.name)}</span><span style="opacity:0.7">(${mol.components.length})</span>`;
+      btn.addEventListener("click", () => {
+        const active = state.moleculeFilter === mol.id;
+        state.moleculeFilter = active ? null : mol.id;
+        state.selection = { kind: "molecule", id: mol.id };
+        syncUI();
+      });
+      dom.moleculeLegend.appendChild(btn);
     });
   }
 
@@ -934,6 +1151,13 @@
           syncUI();
         });
       });
+      dom.inspectorBody.querySelectorAll("[data-open-mol]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.moleculeFilter = btn.dataset.openMol;
+          state.selection = { kind: "molecule", id: btn.dataset.openMol };
+          syncUI();
+        });
+      });
       return;
     }
 
@@ -1088,13 +1312,160 @@
       return;
     }
 
+    if (sel.kind === "molecule") {
+      const mol = molecules.find((m) => m.id === sel.id);
+      if (!mol) return;
+      const comps = mol.components
+        .map((cid) => entries.find((e) => e.id === cid))
+        .filter(Boolean);
+      dom.inspectorBody.innerHTML = `
+        ${inspBackHeader()}
+        <div>
+          <div class="insp-kicker">Molecule · Architecture Composition</div>
+          <h2 class="insp-title">${escapeHtml(mol.name)}</h2>
+          <p class="insp-origin">${escapeHtml(mol.origin)}</p>
+        </div>
+        <div class="insp-block">
+          <div class="insp-block-label">Summary</div>
+          <p class="insp-prose">${escapeHtml(mol.summary)}</p>
+        </div>
+        <div class="insp-block">
+          <div class="insp-block-label">Constituent Primitives (${comps.length})</div>
+          <div class="entry-comp-list">
+            ${comps
+              .map(
+                (e) => `
+              <button type="button" class="entry-comp-btn" data-open-entry="${escapeHtml(e.id)}">
+                <div>
+                  <strong>${escapeHtml(e.symbol)} · ${escapeHtml(e.name)}</strong>
+                </div>
+                <code>P${e.period}·W${e.write}·R${e.read}</code>
+              </button>`
+              )
+              .join("")}
+          </div>
+        </div>
+        <div class="insp-block">
+          <div class="insp-block-label">Original Paper Configuration</div>
+          <pre class="insp-math">${escapeHtml(mol.specs)}</pre>
+          <p class="insp-caveat">${escapeHtml(mol.trainingNote)}</p>
+          <p class="insp-caveat">${escapeHtml(mol.notes)}</p>
+        </div>
+      `;
+      wireInspBack();
+      dom.inspectorBody.querySelectorAll("[data-open-entry]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const e = entries.find((item) => item.id === btn.dataset.openEntry);
+          if (!e) return;
+          state.selection = { kind: "slot", p: e.period, w: e.write, r: e.read };
+          syncUI();
+        });
+      });
+      return;
+    }
+
     if (sel.kind === "slot") {
       const p = periods[sel.p];
       const w = writes[sel.w];
       const r = reads[sel.r];
       const clr = READ_COLOR_VARS[r.index];
+      const entry = entryMap.get(`${sel.p}:${sel.w}:${sel.r}`);
       const isCollapsed = p.index === 0 && (w.index === 1 || w.index === 2);
       const isImpossible = p.index === 0 && (w.index === 3 || w.index === 4);
+
+      if (entry) {
+        const algs = entry.algorithms || [];
+        const plainFirst = state.mode !== "math";
+        const eqBlock = `
+          <div class="insp-block">
+            <div class="insp-block-label">Governing Equation</div>
+            <pre class="insp-math">${escapeHtml(entry.equation)}</pre>
+          </div>`;
+        const plainBlock = `
+          <div class="insp-block">
+            <div class="insp-block-label">Level 1 · Primitive (${escapeHtml(p.name)} / ${escapeHtml(w.name)} / ${escapeHtml(r.name)})</div>
+            <p class="insp-prose">${escapeHtml(entry.plainSummary)}</p>
+            <p class="insp-analogy">${escapeHtml(entry.analogy)}</p>
+            <p class="insp-caveat"><strong>State profile:</strong> ${escapeHtml(entry.stateProfile.scaling)} — ${escapeHtml(entry.stateProfile.detail)}</p>
+            ${entry.caveat ? `<p class="insp-caveat">${escapeHtml(entry.caveat)}</p>` : ""}
+          </div>`;
+        dom.inspectorBody.innerHTML = `
+          ${inspBackHeader()}
+          <div>
+            <div class="insp-kicker">Canonical Primitive · Level 1–3</div>
+            <div class="insp-coord" style="margin-top:8px">
+              <span style="color:${clr.color}">${escapeHtml(entry.symbol)}</span>
+              <span style="opacity:0.35">·</span>
+              <span>${escapeHtml(p.id)} · ${escapeHtml(w.id)} · <span style="color:${clr.color}">${escapeHtml(r.id)}</span></span>
+            </div>
+            <h2 class="insp-title">${escapeHtml(entry.name)}</h2>
+            <p class="insp-subtitle">${escapeHtml(entry.mechanism)}</p>
+            <p class="insp-origin">${escapeHtml(entry.origin)}</p>
+          </div>
+
+          ${plainFirst ? plainBlock + eqBlock : eqBlock + plainBlock}
+
+          ${
+            entry.isotopes?.length
+              ? `<div class="insp-block">
+                   <div class="insp-block-label">Isotopes / Variants</div>
+                   <ul class="isotope-list">${entry.isotopes.map((it) => `<li>${escapeHtml(it)}</li>`).join("")}</ul>
+                 </div>`
+              : ""
+          }
+
+          <div class="insp-block">
+            <div class="insp-block-label">Level 2 · Algorithms / Allotropes (at n=${fmtHumanN(state.n)}, d=${state.d})</div>
+            <div class="overview-steps">
+              ${algs
+                .map((alg) => {
+                  const A = Math.max(1, evalCostTerms(alg.arithmetic?.terms, state.n, state.d));
+                  const B = Math.max(1, evalCostTerms(alg.bandwidth?.terms, state.n, state.d));
+                  const D = Math.max(1, evalDepth(alg.depth, state.n));
+                  const isActive = sel.algId === alg.id;
+                  return `
+                  <button type="button" class="alg-card${isActive ? " selected" : ""}" data-select-alg="${escapeHtml(alg.id)}">
+                    <div class="alg-head">
+                      <strong>${escapeHtml(alg.fullName)}</strong>
+                      <span class="alg-badge">${escapeHtml(alg.depth.expr)}</span>
+                    </div>
+                    <div class="alg-metrics">
+                      <div class="alg-metric"><span>A · Ops</span><code>${escapeHtml(fmtValHuman("A", A))}</code></div>
+                      <div class="alg-metric"><span>B · Bytes</span><code>${escapeHtml(fmtValHuman("B", B))}</code></div>
+                      <div class="alg-metric"><span>D · Steps</span><code>${escapeHtml(fmtValHuman("D", D))}</code></div>
+                    </div>
+                    <p class="alg-note"><code>${escapeHtml(alg.arithmetic.expr)}</code> · ${escapeHtml(alg.notes)}</p>
+                  </button>`;
+                })
+                .join("")}
+            </div>
+          </div>
+
+          <div class="insp-block">
+            <div class="insp-block-label">Level 3 · Realization (Measured Properties)</div>
+            <div class="level-slot-box">
+              <strong>No isolated kernel benchmarks yet</strong>
+              Paper context: 8× NVIDIA P100 GPUs (end-to-end training of the full Transformer molecule, not isolated ${escapeHtml(entry.symbol)} kernel throughput/energy).
+            </div>
+          </div>
+        `;
+        wireInspBack();
+        dom.inspectorBody.querySelectorAll("[data-select-alg]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.selection = {
+              kind: "slot",
+              p: entry.period,
+              w: entry.write,
+              r: entry.read,
+              algId: btn.dataset.selectAlg,
+            };
+            state.view = "compute";
+            savePref("uca-view", state.view);
+            syncUI();
+          });
+        });
+        return;
+      }
 
       if (isCollapsed) {
         dom.inspectorBody.innerHTML = `
@@ -1212,12 +1583,27 @@
 
     return `
       <div>
-        <div class="insp-kicker">6-Axis Unified Atlas · v0.3.1</div>
-        <h2 class="insp-title">Six Questions, One Map</h2>
+        <div class="insp-kicker">6-Axis Unified Atlas · v0.4.0</div>
+        <h2 class="insp-title">Transformer (2017) Indexed</h2>
         <p class="insp-prose" style="margin-top:8px">
-          Click any axis — here or in the bar above — to inspect it in plain English, analogy, and formal math. Both views share this inspector.
+          All <strong>5 canonical primitives</strong> from <em>Attention Is All You Need</em> are placed in State (<code>P×W×R</code>) and plotted as <strong>6 algorithms</strong> in Compute (<code>A×B×D</code>).
         </p>
       </div>
+
+      ${
+        molecules.length
+          ? `<div class="insp-block">
+               <div class="insp-block-label">Indexed Molecule</div>
+               <button type="button" class="overview-btn" data-open-mol="${escapeHtml(molecules[0].id)}">
+                 <span class="overview-num" style="background:var(--r1-soft);color:var(--r1)">5</span>
+                 <div>
+                   <strong>${escapeHtml(molecules[0].name)}</strong>
+                   <span>Sda · Ffn · Ln · Emb · Lin (Vaswani et al., 2017)</span>
+                 </div>
+               </button>
+             </div>`
+          : ""
+      }
 
       <div class="insp-block">
         <div class="insp-block-label">State · What It Stores (Axes 1–3)</div>
@@ -1295,6 +1681,14 @@
     dom.grid.querySelectorAll(".micro-slot").forEach((slot) => {
       const idx = Number(slot.dataset.read);
       slot.classList.toggle("match-read", state.readFilter === idx);
+      const entry = entryMap.get(`${slot.dataset.period}:${slot.dataset.write}:${slot.dataset.read}`);
+      const matchMol = Boolean(
+        state.moleculeFilter && entry?.molecules?.includes(state.moleculeFilter)
+      );
+      slot.classList.toggle("molecule-match", matchMol);
+    });
+    dom.moleculeLegend?.querySelectorAll(".molecule-chip").forEach((chip) => {
+      chip.classList.toggle("selected", chip.dataset.moleculeId === state.moleculeFilter);
     });
 
     // Clear previous selections
@@ -1580,6 +1974,7 @@
   dom.slotCounter.textContent = `${entries.length} / ${schema.mapping.validSlots} primitives indexed`;
   renderSixAxisBar();
   renderReadLegend();
+  renderMoleculeLegend();
   renderGeoLegend();
   renderLevelsStrip();
   renderGrid();

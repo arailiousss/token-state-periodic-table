@@ -13,7 +13,7 @@
       <div class="topbar-title-group">
         <div class="eyebrow">
           <span class="stage-dot" aria-hidden="true"></span>
-          <span>v0.3.1 · 6-Axis Dual Atlas</span>
+          <span>v0.4.0 · Transformer (2017)</span>
           <span class="eyebrow-sep" aria-hidden="true">·</span>
           <span class="mono-inline" id="slotCounter">0 / 124 primitives indexed</span>
         </div>
@@ -71,9 +71,11 @@
           </div>
         </div>
 
-        <footer class="chart-footer" aria-label="Shape tags and keyboard hint">
+        <footer class="chart-footer" aria-label="Molecule and shape tags">
           <div class="footer-group">
-            <span class="footer-label">State shape tags (isotopes/metadata):</span>
+            <span class="footer-label">Molecules:</span>
+            <div class="geo-chips" id="moleculeLegend"></div>
+            <span class="footer-label" style="margin-left:6px">Shape tags:</span>
             <div class="geo-chips" id="geoLegend"></div>
           </div>
           <div class="footer-hint">
@@ -126,13 +128,13 @@
         <!-- 3-Level Separation Strip -->
         <div class="levels-strip" id="levelsStrip" aria-label="Three levels of abstraction"></div>
 
-        <footer class="chart-footer" aria-label="Compute atlas hint">
+        <footer class="chart-footer" aria-label="Compute atlas summary">
           <div class="footer-group">
-            <span class="footer-label">Blank canvas:</span>
-            <span>0 algorithms · 0 hardware runs plotted (best-possible frontier activates once primitives are added).</span>
+            <span class="footer-label" id="computeSummary"></span>
+            <span id="computeNote" style="color:var(--ink-muted)">Click any dot to open the exact same primitive in the unified inspector.</span>
           </div>
           <div class="footer-hint">
-            <kbd>V</kbd> State view · <kbd>M</kbd> Plain/Math · Click any axis above · <kbd>?</kbd> guide
+            <kbd>V</kbd> State view · <kbd>M</kbd> Plain/Math · <kbd>?</kbd> guide
           </div>
         </footer>
       </div>

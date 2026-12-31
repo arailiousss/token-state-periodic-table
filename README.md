@@ -1,6 +1,6 @@
-# Token-State & Compute Atlas (`v0.3.1` — 6-Axis Dual Atlas)
+# Token-State & Compute Atlas (`v0.4.0` — Transformer 2017)
 
-One unified schema, two linked coordinate systems, and three separated levels of abstraction — starting cleanly blank (`0 / 124` primitives indexed; the previous 53-entry `v0.2.0` catalog is preserved in Git at tag `v0.2.0-archive`).
+One unified schema, two linked coordinate systems, and three separated levels of abstraction — now populated strictly with the original *Attention Is All You Need* (Vaswani et al., 2017): **`5 / 124` primitives**, **`6` algorithms**, **`1` molecule** (`Transformer (2017)`). The previous 53-entry `v0.2.0` catalog remains preserved in Git at tag `v0.2.0-archive`.
 
 $$M \mapsto \underbrace{(P, W, R)}_{\text{State Atlas (categorical)}} \;\oplus\; \underbrace{(A, B, D)}_{\text{Compute Atlas (quantitative)}}$$
 
