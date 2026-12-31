@@ -1,6 +1,11 @@
-# Token-State & Compute Atlas (`v0.6.0` — Transformer 2017 + Gated DeltaNet Family)
+# Token-State & Compute Atlas (`v0.7.0` — Attention KV Ladder & GDN Family)
 
-One unified schema, two linked coordinate systems, and three separated levels of abstraction — currently populated with the original *Attention Is All You Need* (Vaswani et al., 2017) and **`Gdn` (Gated DeltaNet)** (Yang, Kautz & Hatamizadeh, ICLR 2025, `arXiv:2412.06464`) at **`P1 · W3 · R0`**, with **Gated DeltaProduct** (Siems et al., NeurIPS 2025, `arXiv:2502.10297`) documented cleanly as its rank-$n_h$ isotope rather than a duplicate cell: **`6 / 124` primitives**, **`9` algorithms**, **`1` molecule** (`Transformer (2017)`). The previous 53-entry `v0.2.0` catalog remains preserved in Git at tag `v0.2.0-archive`.
+One unified schema, two linked coordinate systems, and three separated levels of abstraction — **`6 / 124` primitives**, **`12` algorithms**, **`2` molecules** (`Transformer (2017)`, `DeepSeek-V2 (2024)`). Covers:
+- *Attention Is All You Need* (Vaswani et al., 2017, `arXiv:1706.03762`)
+- **MQA** (Shazeer, 2019, `arXiv:1911.02150`), **GQA** (Ainslie et al., EMNLP 2023, `arXiv:2305.13245`), and **MLA** (DeepSeek-V2, 2024, `arXiv:2405.04434`) — all isotopes of **`Sda` (`P4 · W0 · R1`)** separating cleanly along Data Movement (`B`)!
+- **Gated DeltaNet** (Yang, Kautz & Hatamizadeh, ICLR 2025, `arXiv:2412.06464`) with **Gated DeltaProduct** (Siems et al., NeurIPS 2025, `arXiv:2502.10297`) as its rank-$n_h$ isotope inside **`P1 · W3 · R0`**.
+
+The previous 53-entry `v0.2.0` catalog remains preserved in Git at tag `v0.2.0-archive`.
 
 $$M \mapsto \underbrace{(P, W, R)}_{\text{State Atlas (categorical)}} \;\oplus\; \underbrace{(A, B, D)}_{\text{Compute Atlas (quantitative)}}$$
 

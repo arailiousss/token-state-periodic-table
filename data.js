@@ -1,8 +1,8 @@
 // Generated deterministically from schema.json — do not edit by hand.
 window.ATLAS_SCHEMA = {
   "title": "Unified Computational Atlas",
-  "version": "0.6.0",
-  "stage": "transformer-plus-gdn-family",
+  "version": "0.7.0",
+  "stage": "transformer-gdn-mqa-gqa-mla",
   "description": "One unified schema, two linked coordinate systems — categorical State Atlas (P × W × R) and quantitative Compute Atlas (A × B × D) — separating Primitives (elements & isotopes), Algorithms (allotropes), and Realizations (measured hardware properties).",
   "mapping": {
     "formula": "M ↦ (P, W, R)_State ⊕ (A, B, D)_Computation",
@@ -456,7 +456,7 @@ window.ATLAS_SCHEMA = {
       "symbol": "Sda",
       "name": "Scaled Dot-Product Attention",
       "mechanism": "Pairwise query–key softmax attention over stored keys and values",
-      "origin": "Vaswani et al. (2017), Attention Is All You Need, §3.2 (arXiv:1706.03762)",
+      "origin": "Vaswani et al. (2017), Attention Is All You Need, §3.2 (arXiv:1706.03762) — KV-compression isotopes: MQA (Shazeer, 2019, arXiv:1911.02150), GQA (Ainslie et al., EMNLP 2023, arXiv:2305.13245), MLA (DeepSeek-V2, 2024, arXiv:2405.04434)",
       "period": 4,
       "write": 0,
       "read": 1,
@@ -470,19 +470,21 @@ window.ATLAS_SCHEMA = {
       },
       "caveat": "Causal masking restricts reads to j ≤ t while keeping writes pure append (W0). Persistent state is O(n) (P4), NOT O(n²) (P6).",
       "isotopes": [
-        "Encoder bidirectional self-attention",
-        "Decoder causal masked self-attention",
-        "Encoder–decoder cross-attention",
-        "Multi-head projection (h = 8, d_k = d_v = 64 in Base)"
+        "Encoder bidirectional self-attention & decoder causal masked self-attention (Vaswani et al., 2017)",
+        "Encoder–decoder cross-attention & Multi-Head Attention (MHA, h = 8, d_k = d_v = 64 in Base)",
+        "MQA — Multi-Query Attention (Shazeer, 2019, arXiv:1911.02150): 1 shared KV head across all h query heads",
+        "GQA — Grouped-Query Attention (Ainslie et al., EMNLP 2023, arXiv:2305.13245): g KV groups (1 < g < h); mean-pool uptraining (~5% compute)",
+        "MLA — Multi-head Latent Attention (DeepSeek-V2, 2024, arXiv:2405.04434): low-rank KV latent c_t^{KV} (d_c=512) + decoupled RoPE key (d_R=64) with weight absorption"
       ],
       "molecules": [
-        "transformer-2017"
+        "transformer-2017",
+        "deepseek-v2-2024"
       ],
       "algorithms": [
         {
           "id": "sda-prefill-naive-2017",
           "name": "Sda · Prefill",
-          "fullName": "Materialized Softmax Attention (Parallel Prefill)",
+          "fullName": "MHA · Materialized Softmax Attention (Parallel Prefill)",
           "strategy": "Parallel matrix multiplication across all n tokens, explicitly materializing the h × n × n score and probability tensors in FP32.",
           "origin": "Vaswani et al. (2017), §3.2.1–3.2.2",
           "arithmetic": {
@@ -507,9 +509,9 @@ window.ATLAS_SCHEMA = {
         },
         {
           "id": "sda-decode-kv-2017",
-          "name": "Sda · Decode",
-          "fullName": "Autoregressive KV-Cache Decode (Sequential)",
-          "strategy": "Generates one token at a time, streaming all previously cached K and V rows from memory at every step t = 1..n in FP32.",
+          "name": "MHA · Dec",
+          "fullName": "MHA · Autoregressive KV-Cache Decode (h=8, FP32)",
+          "strategy": "Generates one token at a time, streaming all h = 8 cached K and V heads from memory at every step t = 1..n in FP32.",
           "origin": "Vaswani et al. (2017), §3.1 autoregressive decoding",
           "arithmetic": {
             "expr": "2n²d + 8nd²",
@@ -529,7 +531,85 @@ window.ATLAS_SCHEMA = {
             "expr": "O(n)",
             "kind": "n"
           },
-          "notes": "Causal triangle halves pairwise math (2n²d vs 4n²d), yet reloading KV history each step inflates data movement to O(n²d) and forces n sequential steps."
+          "notes": "Baseline full KV cache (2d floats/token): 2.20 TB moved at (n=16k, d=2048), bottlenecked severely by memory bandwidth."
+        },
+        {
+          "id": "gqa-decode-2023",
+          "name": "GQA · Dec (g=2)",
+          "fullName": "GQA Isotope · Autoregressive Decode (g=2 KV groups, h=8, FP32)",
+          "strategy": "Interpolates between MHA and MQA by sharing 1 KV head per group of h/g = 4 query heads (4× smaller KV cache).",
+          "origin": "Ainslie et al. (2023), EMNLP 2023 (arXiv:2305.13245)",
+          "arithmetic": {
+            "expr": "2n²d + 4.5nd² (g=2, h=8)",
+            "terms": {
+              "n2d": 2,
+              "nd2": 4.5
+            }
+          },
+          "bandwidth": {
+            "expr": "n²d + 10nd (FP32, 4× smaller KV)",
+            "terms": {
+              "n2d": 1,
+              "nd": 10
+            }
+          },
+          "depth": {
+            "expr": "O(n)",
+            "kind": "n"
+          },
+          "notes": "Same P4·W0·R1 element, 4× lower KV data movement than MHA (550 GB vs 2.20 TB at n=16k) while preserving near-MHA quality."
+        },
+        {
+          "id": "mla-decode-2024",
+          "name": "MLA · Dec",
+          "fullName": "MLA Isotope · Absorbed Latent KV Decode (d_c=512, d_R=64, FP32)",
+          "strategy": "DeepSeek-V2 weight absorption: caches only compressed latent c_t^{KV} (d_c=512) + decoupled RoPE key k_t^R (d_R=64) = 576 floats/token instead of 2d = 4096 floats.",
+          "origin": "DeepSeek-AI (2024), DeepSeek-V2 (arXiv:2405.04434 §2.1)",
+          "arithmetic": {
+            "expr": "n²·(h·d_c + d_R) + 8nd² (absorbed, h=8)",
+            "terms": {
+              "n2": 4160,
+              "nd2": 8
+            }
+          },
+          "bandwidth": {
+            "expr": "4·(288n² + 4nd) (FP32, 576 floats/tok)",
+            "terms": {
+              "n2": 1152,
+              "nd": 16
+            }
+          },
+          "depth": {
+            "expr": "O(n)",
+            "kind": "n"
+          },
+          "notes": "Caches d_c + d_R = 576 floats/token (7.1× smaller than MHA at d=2048; 93.3% reduction vs DeepSeek 67B at full width) while keeping multi-head expressivity via low-rank up-projections."
+        },
+        {
+          "id": "mqa-decode-2019",
+          "name": "MQA · Dec (g=1)",
+          "fullName": "MQA Isotope · Autoregressive Decode (1 shared KV head, h=8, FP32)",
+          "strategy": "Shares a single key and value head across all h = 8 query heads (8× smaller KV cache).",
+          "origin": "Shazeer (2019), Fast Transformer Decoding (arXiv:1911.02150)",
+          "arithmetic": {
+            "expr": "2n²d + 4.25nd² (g=1, h=8)",
+            "terms": {
+              "n2d": 2,
+              "nd2": 4.25
+            }
+          },
+          "bandwidth": {
+            "expr": "0.5n²d + 9nd (FP32, 8× smaller KV)",
+            "terms": {
+              "n2d": 0.5,
+              "nd": 9
+            }
+          },
+          "depth": {
+            "expr": "O(n)",
+            "kind": "n"
+          },
+          "notes": "Same P4·W0·R1 element, 8× lower KV data movement than MHA (275 GB vs 2.20 TB at n=16k) — extreme bandwidth saving with slight quality tradeoff."
         }
       ]
     },
@@ -552,11 +632,13 @@ window.ATLAS_SCHEMA = {
       },
       "caveat": "On the zero-bit terminal state space S = {•}, every map is vacuously constant in s_t. Inside P0, R0–R3 classify the pointwise input-to-output operator itself (here R3: nonlinear MLP).",
       "isotopes": [
-        "Base model: d_model = 512, d_ff = 2048",
-        "Big model: d_model = 1024, d_ff = 4096"
+        "Base model: d_model = 512, d_ff = 2048; Big model: d_model = 1024, d_ff = 4096 (Vaswani et al., 2017)",
+        "SwiGLU FFN (Shazeer, 2020) — used in T5.1.1/GQA and DeepSeek-V2",
+        "DeepSeekMoE (DeepSeek-V2, 2024, arXiv:2405.04434): sparse Top-K routed experts (R2-like discrete gating) + always-on shared SwiGLU experts (R3)"
       ],
       "molecules": [
-        "transformer-2017"
+        "transformer-2017",
+        "deepseek-v2-2024"
       ],
       "algorithms": [
         {
@@ -606,11 +688,13 @@ window.ATLAS_SCHEMA = {
       },
       "caveat": "Inside P0, R1 marks smooth normalization over a single token's features. Vaswani 2017 also uses a per-token output Softmax over the vocabulary (noted below as a companion stateless normalization).",
       "isotopes": [
-        "Post-LN placement: LayerNorm(x + Sublayer(x))",
+        "Post-LN placement: LayerNorm(x + Sublayer(x)) (Vaswani et al., 2017)",
+        "RMSNorm (Zhang & Sennrich, 2019) — drops mean-centering; used in T5/GQA and DeepSeek-V2",
         "Companion stateless normalization: final output vocabulary Softmax(z)"
       ],
       "molecules": [
-        "transformer-2017"
+        "transformer-2017",
+        "deepseek-v2-2024"
       ],
       "algorithms": [
         {
@@ -663,7 +747,8 @@ window.ATLAS_SCHEMA = {
         "Pre-softmax linear output projection (tied weights Eᵀ)"
       ],
       "molecules": [
-        "transformer-2017"
+        "transformer-2017",
+        "deepseek-v2-2024"
       ],
       "algorithms": [
         {
@@ -713,10 +798,11 @@ window.ATLAS_SCHEMA = {
       "isotopes": [
         "Residual skip connection: x + Sublayer(x) (§3.1)",
         "Output logit linear head: h W_vocab (tied with E, §3.4)",
-        "Companion stateless position basis: Sinusoidal PE(pos) (§3.5)"
+        "Companion stateless position basis: Sinusoidal PE(pos) (Vaswani 2017 §3.5) & RoPE (Su et al., 2021; decoupled in DeepSeek-V2 MLA)"
       ],
       "molecules": [
-        "transformer-2017"
+        "transformer-2017",
+        "deepseek-v2-2024"
       ],
       "algorithms": [
         {
@@ -872,6 +958,22 @@ window.ATLAS_SCHEMA = {
         "residual-linear-projection"
       ],
       "notes": "All post-2017 additions (RMSNorm, SwiGLU, RoPE, GQA, FlashAttention, KV-cache paged memory) are intentionally excluded."
+    },
+    {
+      "id": "deepseek-v2-2024",
+      "name": "DeepSeek-V2 (2024)",
+      "origin": "DeepSeek-AI (2024), DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model (arXiv:2405.04434)",
+      "summary": "Carries zero new (P, W, R) cells: MLA is a low-rank KV-compressed isotope of Sda (P4·W0·R1), DeepSeekMoE (sparse routed + shared SwiGLU experts) is a stateless isotope of Ffn (P0·W0·R3), RMSNorm is an isotope of Ln (P0·W0·R1), and decoupled RoPE is a stateless rotation companion inside P0·W0·R0.",
+      "specs": "236B total / 21B active MoE params, d_c = 512 latent KV dim, d_R = 64 decoupled RoPE dim (576 floats/token/layer, 93.3% KV cache reduction vs DeepSeek 67B), 128k context.",
+      "trainingNote": "Notice how MLA shifts Data Movement (B) down by >7× vs MHA on the Compute Atlas without moving out of P4·W0·R1 on the State Atlas.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "MQA (Shazeer, 2019, arXiv:1911.02150) and GQA (Ainslie et al., EMNLP 2023, arXiv:2305.13245) likewise introduce zero new (P, W, R) cells — all three live inside Sda (P4·W0·R1) and separate cleanly on the Compute Atlas's Data Movement (B) axis."
     }
   ]
 };

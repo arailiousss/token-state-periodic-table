@@ -584,7 +584,7 @@
         `
         : "";
 
-    // Allotrope links (connects multiple algorithms implementing the exact same primitive)
+    // Allotrope links — link star from canonical prefill/seq anchor so decode variants form clean vertical branches
     let linksSvg = "";
     const byEntry = new Map();
     pts.forEach((pt) => {
@@ -594,15 +594,16 @@
     });
     byEntry.forEach((list) => {
       if (list.length < 2) return;
-      for (let i = 0; i < list.length - 1; i++) {
-        const a = list[i];
-        const b = list[i + 1];
+      const ordered = [...list].sort((a, b) => a[yId] - b[yId] || a[xId] - b[xId]);
+      for (let i = 0; i < ordered.length - 1; i++) {
+        const a = ordered[i];
+        const b = ordered[i + 1];
         const x1 = mapX(Math.log10(a[xId]));
         const y1 = mapY(Math.log10(a[yId]));
         const x2 = mapX(Math.log10(b[xId]));
         const y2 = mapY(Math.log10(b[yId]));
         const clr = READ_COLOR_VARS[a.entry.read].color;
-        linksSvg += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${clr}" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.68" />`;
+        linksSvg += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${clr}" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.65" />`;
       }
     });
 
@@ -636,16 +637,22 @@
       "ffn-dense-2017": { dx: 11, dy: 4, anchor: "start" },
       "sda-prefill-naive-2017": { dx: 12, dy: 4, anchor: "start" },
       "sda-decode-kv-2017": { dx: 12, dy: 4, anchor: "start" },
+      "gqa-decode-2023": { dx: -12, dy: 2, anchor: "end" },
+      "mla-decode-2024": { dx: 12, dy: 2, anchor: "start" },
+      "mqa-decode-2019": { dx: -12, dy: 10, anchor: "end" },
       "gdn-seq-2025": { dx: -12, dy: 4, anchor: "end" },
-      "gdn-chunk-wy-2025": { dx: -12, dy: 10, anchor: "end" },
-      "gdp-chunk-wy-2025": { dx: 12, dy: -4, anchor: "start" },
+      "gdn-chunk-wy-2025": { dx: -12, dy: 12, anchor: "end" },
+      "gdp-chunk-wy-2025": { dx: 12, dy: -10, anchor: "start" },
     };
     if (pair === "AD" || pair === "BD") {
       labelOffsets["ln-post-2017"] = { dx: 0, dy: -13, anchor: "middle" };
       labelOffsets["ffn-dense-2017"] = { dx: 0, dy: -13, anchor: "middle" };
       labelOffsets["lin-gemm-2017"] = { dx: 0, dy: -26, anchor: "middle" };
       labelOffsets["sda-prefill-naive-2017"] = { dx: 11, dy: 4, anchor: "start" };
-      labelOffsets["sda-decode-kv-2017"] = { dx: -12, dy: -13, anchor: "end" };
+      labelOffsets["sda-decode-kv-2017"] = { dx: 11, dy: -12, anchor: "start" };
+      labelOffsets["gqa-decode-2023"] = { dx: 11, dy: 2, anchor: "start" };
+      labelOffsets["mla-decode-2024"] = { dx: -11, dy: -12, anchor: "end" };
+      labelOffsets["mqa-decode-2019"] = { dx: -11, dy: 14, anchor: "end" };
       labelOffsets["gdn-seq-2025"] = { dx: -12, dy: 4, anchor: "end" };
       labelOffsets["gdn-chunk-wy-2025"] = { dx: -12, dy: 12, anchor: "end" };
       labelOffsets["gdp-chunk-wy-2025"] = { dx: 12, dy: -10, anchor: "start" };
@@ -655,6 +662,10 @@
       labelOffsets["ln-post-2017"] = { dx: -14, dy: -27, anchor: "end" };
       labelOffsets["lin-gemm-2017"] = { dx: 10, dy: -14, anchor: "start" };
       labelOffsets["ffn-dense-2017"] = { dx: 11, dy: -14, anchor: "start" };
+      labelOffsets["sda-decode-kv-2017"] = { dx: 11, dy: -4, anchor: "start" };
+      labelOffsets["gqa-decode-2023"] = { dx: 11, dy: 15, anchor: "start" };
+      labelOffsets["mla-decode-2024"] = { dx: -11, dy: -12, anchor: "end" };
+      labelOffsets["mqa-decode-2019"] = { dx: -11, dy: 14, anchor: "end" };
       labelOffsets["gdn-seq-2025"] = { dx: -12, dy: 4, anchor: "end" };
       labelOffsets["gdn-chunk-wy-2025"] = { dx: -12, dy: 10, anchor: "end" };
       labelOffsets["gdp-chunk-wy-2025"] = { dx: 12, dy: -12, anchor: "start" };
@@ -743,7 +754,8 @@
     });
 
     if (dom.computeSummary) {
-      dom.computeSummary.textContent = `${pts.length} algorithms across ${entries.length} primitives (${molecules.length} molecule):`;
+      const mWord = molecules.length === 1 ? "molecule" : "molecules";
+      dom.computeSummary.textContent = `${pts.length} algorithms across ${entries.length} primitives (${molecules.length} ${mWord}):`;
     }
   }
 
@@ -1600,10 +1612,10 @@
 
     return `
       <div>
-        <div class="insp-kicker">6-Axis Unified Atlas · v0.6.0</div>
-        <h2 class="insp-title">Two Eras, One Map</h2>
+        <div class="insp-kicker">6-Axis Unified Atlas · v0.7.0</div>
+        <h2 class="insp-title">Isotopes &amp; Families</h2>
         <p class="insp-prose" style="margin-top:8px">
-          <strong>${entries.length} primitives</strong> across <strong>${algorithmCount} algorithms</strong> — comparing <em>Transformer (2017)</em> directly against <strong>Gated DeltaNet (<code>Gdn</code>)</strong> &amp; its rank-<code>nₕ</code> isotope <strong>Gated DeltaProduct</strong> at <code>P1 · W3 · R0</code>.
+          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${molecules.length} molecules</strong> — MQA, GQA &amp; MLA share <code>Sda</code> (<code>P4·W0·R1</code>) and separate on Data Movement (<code>B</code>).
         </p>
       </div>
 
