@@ -1,6 +1,6 @@
-# Token-State & Compute Atlas (`v0.23.0`)
+# Token-State & Compute Atlas (`v0.24.0`)
 
-One unified schema, two linked coordinate systems, and three separated levels of abstraction — **`20 / 124` canonical primitives**, **`33` plotted algorithms**, **`4` measured hardware realizations**, and **`90` molecules** spanning **`P0–P2` & `P4`** and **all five Write Algebra columns (`W0–W4`)**.
+One unified schema, two linked coordinate systems, and three separated levels of abstraction — **`20 / 124` canonical primitives**, **`34` plotted algorithms**, **`4` measured hardware realizations**, and **`100` molecules** spanning **`P0–P2` & `P4`** and **all five Write Algebra columns (`W0–W4`)**.
 
 The earlier 53-entry `v0.2.0` catalog remains preserved in Git at tag `v0.2.0-archive`.
 
@@ -27,14 +27,15 @@ $$M \mapsto \underbrace{(P, W, R)}_{\text{State Atlas (categorical)}} \;\oplus\;
 | **`Gru`** | `P1·W4·R0` | Gated Recurrent Unit | Cho et al. (2014), `arXiv:1406.1078` | 1 | 0 |
 | **`Lstm`** | `P1·W4·R3` | LSTM *(+ $O(d^2)$ MLP memories)* | Hochreiter & Schmidhuber (1997) · Gers et al. (2000) · TTT-MLP / Titans | 1 | 0 |
 | **`LogLa`** | `P2·W2·R0` | Log-Linear Attention | Guo et al. (2025), `arXiv:2506.04761` | 1 | 0 |
-| **`Sda`** | `P4·W0·R1` | Scaled Dot-Product Attention | Vaswani et al. (2017), `1706.03762` · MQA/GQA/MLA · **FlashAttn 1–4** | 9 | **4** |
+| **`Sda`** | `P4·W0·R1` | Scaled Dot-Product Attention | Vaswani et al. (2017), `1706.03762` · MQA/GQA/MLA · **FlashAttn 1–4** · **dLLM** | 10 | **4** |
 | **`Dsa`** | `P4·W0·R2` | Dynamic Sparse Attention | DeepSeek-V3.2 (`2512.02556`) · NSA/MoBA · MiniMax-M4 MSA2 (`2612.11484`) | 2 | 0 |
 | **`Fox`** | `P4·W2·R1` | Forgetting Transformer (FoX) | Lin et al. (2025), `arXiv:2503.02130` | 1 | 0 |
 | **`PaTH`** | `P4·W3·R1` | PaTH Attention | Yang et al. (2025), `arXiv:2505.16381` | 1 | 0 |
 | **`Rosa`** | `P4·W4·R2` | ROSA Suffix Automaton | Peng (2026), `arXiv:2602.02499` | 1 | 0 |
 
-### Families Indexed (`90` Molecules)
+### Families Indexed (`100` Molecules)
 - **Foundations & Attention:** Transformer (`1706.03762`), MQA (`1911.02150`), GQA (`2305.13245`), MLA (`2405.04434`), FlashAttention 1–4 (`2205.14135`, `2307.08691`, `2407.08608`, `2603.05451`), Flash-Decoding (2023), Ring Attention (`2310.01889`)
+- **Diffusion LLMs:** D3PM (`2107.03006`), Diffusion-LM (`2205.14217`) / DiffuSeq (`2210.08933`), Plaid 1B (`2305.18619`), SEDD (`2310.16834`), MDLM (`2406.07524`), LLaDA 8B (`2502.09992`), BD3-LMs (`2503.09573`), Fast-dLLM (`2505.22618`) / dKV-Cache (`2505.15781`), Mercury (`2506.17298`) / Seed Diffusion (`2508.02193`), Dream 7B (`2508.15487`), LLaDA 2.0 100B (`2512.15745`), Gemini Diffusion (public release)
 - **RNNs, SSMs & Linear Attention:** LSTM (1997/2000), GRU (`1406.1078`), xLSTM (`2405.04517`, `2503.13427`), minLSTM/minGRU (`2410.01201`), Mamba 1–3, RWKV 4–8, FLA (`Linear Attention`, `GLA`, `BASED`, `HGRN2`, `DeltaNet`, `GSA`, `NSA`, `MoBA`, `FoX`, `PaTH`, `Log-Linear Attention`, `Comba`, `MesaNet`)
 - **Test-Time Learners:** TTT (`2407.04620`, `2504.05298`, `2505.23884`, `2512.23675`), Titans (`2501.00663`), MIRAS (`2504.13173`), ATLAS (`2505.23735`), Nested Learning / Hope (`2512.24695`)
 - **Frontier Lab Lineages:** DeepSeek V2–V4.1, Qwen 1–4, Llama 1–4, Meta Muse, Gemma 1–4, Kimi, GLM, Nemotron, Mistral AI, Microsoft (DeBERTa, RetNet, LongNet, Phi 1–4, BitNet b1.58/2B4T, YOCO, Samba, Diff Transformer, MAI-Thinking-1), MiniMax (`Lightning Attn-2`, `01`, `M1`, `M2–M2.7`, `M4`), AI21 Jamba, Zyphra Zamba
@@ -74,7 +75,7 @@ Selecting a primitive or molecule in **either** view opens the **same unified 3-
 - **Chronological precedence inside shared cells:** Existing canonical IDs are retained to avoid breaking links while crediting earlier occupants directly (e.g., **RetNet** July 2023 inside `Wkv5`; **Linear Attention** 2020 inside `Wkv4`).
 - **Undecidability & representation gauge:** Minimal `(P, W, R)` is undecidable in general (Rice's theorem); bit-width conventions and Koopman lifting can shift apparent class.
 - **Algorithms $\ne$ new elements:** FlashAttention 1–4, Flash-Decoding, and Ring Attention share `Sda` (`P4·W0·R1`) as Level 2/3 entries.
-- **Public releases without standalone papers:** 9 releases (`Qwen 4`, `Llama 4`, `Meta Muse`, `Codestral Mamba`, `Magistral`, `Mistral 3`, `MAI-Thinking-1`, `Jamba Reasoning 3B`, `Jamba 2`) are marked explicitly as public releases with no unverified arXiv IDs asserted.
+- **Public releases without standalone papers:** 10 releases (`Qwen 4`, `Llama 4`, `Meta Muse`, `Codestral Mamba`, `Magistral`, `Mistral 3`, `MAI-Thinking-1`, `Jamba Reasoning 3B`, `Jamba 2`, `Gemini Diffusion`) are marked explicitly as public releases with no unverified arXiv IDs asserted.
 
 ## Keyboard Shortcuts
 

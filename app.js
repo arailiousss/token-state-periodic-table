@@ -378,6 +378,7 @@
     if (!depth) return 1;
     if (depth.kind === "n") return n;
     if (depth.kind === "n_over_c") return Math.max(1, Math.ceil(n / (depth.chunk || 64)));
+    if (depth.kind === "t_log2n") return Math.max(1, (depth.steps || 32) * Math.ceil(Math.log2(n)));
     if (depth.kind === "log2n") return Math.max(1, Math.ceil(Math.log2(n)));
     return 1;
   }
@@ -2108,10 +2109,10 @@
 
     return `
       <div>
-        <div class="insp-kicker">6-Axis Unified Atlas · v0.23.0</div>
-        <h2 class="insp-title">90 Models, 20 Atoms</h2>
+        <div class="insp-kicker">6-Axis Unified Atlas · v0.24.0</div>
+        <h2 class="insp-title">100 Models, 20 Atoms</h2>
         <p class="insp-prose" style="margin-top:8px">
-          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${realizationCount} realizations</strong> · <strong>${molecules.length} molecules</strong> across <strong>P0–P2 &amp; P4</strong> and all five Write Algebra columns (<strong>W0–W4</strong>).
+          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${realizationCount} realizations</strong> · <strong>${molecules.length} molecules</strong> — adding <strong>all Diffusion LLMs</strong> (D3PM → SEDD/MDLM → LLaDA/Dream/BD3/Mercury/Seed/LLaDA 2.0/Gemini Diffusion) as bidirectional <code>Sda</code> + <code>dLLM · T=32</code>.
         </p>
       </div>
 

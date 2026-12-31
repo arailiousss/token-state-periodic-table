@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Unified Computational Atlas",
-  "version": "0.23.0",
-  "stage": "90-molecules-20-primitives-33-algorithms",
+  "version": "0.24.0",
+  "stage": "100-molecules-20-primitives-34-algorithms",
   "description": "One unified schema, two linked coordinate systems — categorical State Atlas (P × W × R) and quantitative Compute Atlas (A × B × D) — separating Primitives (elements & isotopes), Algorithms (allotropes), and Realizations (measured hardware properties).",
   "mapping": {
     "formula": "M ↦ (P, W, R)_State ⊕ (A, B, D)_Compute",
@@ -483,7 +483,8 @@
         "LongNet Dilated Attention (arXiv:2307.02486): exponentially dilated sparse masks for 1B-token training",
         "Diff Transformer (arXiv:2410.05258): (softmax(Q₁K₁ᵀ) − λ softmax(Q₂K₂ᵀ)) V noise-canceling readout",
         "FlashAttention 1–4 (arXiv:2205.14135, 2307.08691, 2407.08608, 2603.05451): exact IO-aware Level 2 algorithms (0 new primitives) with A100/H100/B200 Level 3 realizations",
-        "Ring Attention (Liu et al., 2023, arXiv:2310.01889): distributed multi-device ring overlapping KV-block comm with local tiled attention"
+        "Ring Attention (Liu et al., 2023, arXiv:2310.01889): distributed multi-device ring overlapping KV-block comm with local tiled attention",
+        "Diffusion LLMs / Masked Bidirectional Denoising (arXiv:2107.03006, 2310.16834, 2406.07524, 2502.09992, 2503.09573, 2508.15487, 2512.15745): same Sda (P4·W0·R1) without causal mask, iterated across T denoising steps"
       ],
       "molecules": [
         "transformer-2017",
@@ -534,7 +535,17 @@
         "zamba-1-2024",
         "zamba2-2024",
         "zamba2-vl-2026",
-        "ttt-video-2025"
+        "ttt-video-2025",
+        "d3pm-2021",
+        "diffusion-lm-2022",
+        "plaid-2023",
+        "sedd-2023",
+        "mdlm-2024",
+        "llada-2025",
+        "bd3-lm-2025",
+        "fast-dllm-dkv-2025",
+        "mercury-seed-diff-2025",
+        "dream-llada2-gemini-2025"
       ],
       "algorithms": [
         {
@@ -804,6 +815,32 @@
             "kind": "log2n"
           },
           "notes": "Identical A and B to MHA · Dec — drops critical-path depth D from O(n) down to O(log n) (up to 8× decode speedup at long context)."
+        },
+        {
+          "id": "dllm-iter-32-2025",
+          "name": "dLLM · T=32",
+          "fullName": "Masked Diffusion LLM · T=32 Parallel Bidirectional Denoising Steps (Tiled, FP32)",
+          "strategy": "Executes T=32 full non-causal tiled Sda passes over all n tokens in parallel, refining masked tokens iteratively rather than left-to-right token-by-token.",
+          "origin": "Nie et al. (2025), LLaDA (arXiv:2502.09992); Ye et al. (2025), Dream 7B (arXiv:2508.15487)",
+          "arithmetic": {
+            "expr": "T·(4n²d + 8nd²), T=32",
+            "terms": {
+              "n2d": 128,
+              "nd2": 256
+            }
+          },
+          "bandwidth": {
+            "expr": "T·16nd, T=32 (FP32 Q,K,V,O; no AR KV cache)",
+            "terms": {
+              "nd": 512
+            }
+          },
+          "depth": {
+            "expr": "O(T log n)",
+            "kind": "t_log2n",
+            "steps": 32
+          },
+          "notes": "Same Sda (P4·W0·R1) primitive — trades T× higher parallel FLOPs for O(T log n) generation depth (36× shallower than O(n) AR decode at n=16k!)."
         }
       ]
     },
@@ -920,7 +957,17 @@
         "fox-2025",
         "path-attn-2025",
         "log-linear-attn-2025",
-        "comba-mesanet-2025"
+        "comba-mesanet-2025",
+        "d3pm-2021",
+        "diffusion-lm-2022",
+        "plaid-2023",
+        "sedd-2023",
+        "mdlm-2024",
+        "llada-2025",
+        "bd3-lm-2025",
+        "fast-dllm-dkv-2025",
+        "mercury-seed-diff-2025",
+        "dream-llada2-gemini-2025"
       ],
       "algorithms": [
         {
@@ -1062,7 +1109,17 @@
         "fox-2025",
         "path-attn-2025",
         "log-linear-attn-2025",
-        "comba-mesanet-2025"
+        "comba-mesanet-2025",
+        "d3pm-2021",
+        "diffusion-lm-2022",
+        "plaid-2023",
+        "sedd-2023",
+        "mdlm-2024",
+        "llada-2025",
+        "bd3-lm-2025",
+        "fast-dllm-dkv-2025",
+        "mercury-seed-diff-2025",
+        "dream-llada2-gemini-2025"
       ],
       "algorithms": [
         {
@@ -1205,7 +1262,17 @@
         "fox-2025",
         "path-attn-2025",
         "log-linear-attn-2025",
-        "comba-mesanet-2025"
+        "comba-mesanet-2025",
+        "d3pm-2021",
+        "diffusion-lm-2022",
+        "plaid-2023",
+        "sedd-2023",
+        "mdlm-2024",
+        "llada-2025",
+        "bd3-lm-2025",
+        "fast-dllm-dkv-2025",
+        "mercury-seed-diff-2025",
+        "dream-llada2-gemini-2025"
       ],
       "algorithms": [
         {
@@ -1348,7 +1415,17 @@
         "fox-2025",
         "path-attn-2025",
         "log-linear-attn-2025",
-        "comba-mesanet-2025"
+        "comba-mesanet-2025",
+        "d3pm-2021",
+        "diffusion-lm-2022",
+        "plaid-2023",
+        "sedd-2023",
+        "mdlm-2024",
+        "llada-2025",
+        "bd3-lm-2025",
+        "fast-dllm-dkv-2025",
+        "mercury-seed-diff-2025",
+        "dream-llada2-gemini-2025"
       ],
       "algorithms": [
         {
@@ -3942,6 +4019,166 @@
         "residual-linear-projection"
       ],
       "notes": "Latest bilinear / locally-optimal test-time learners in FLA."
+    },
+    {
+      "id": "d3pm-2021",
+      "name": "D3PM (2021)",
+      "origin": "Austin et al. (2021), Structured Denoising Diffusion Models in Discrete State-Spaces (arXiv:2107.03006)",
+      "summary": "Zero new (P, W, R) cells: foundational discrete diffusion framework introducing absorbing [MASK] transition matrices over bidirectional Transformer Sda (P4·W0·R1).",
+      "specs": "Discrete Markov corruption/reverse kernels (uniform, Gaussian-like, absorbing [MASK]); bidirectional Transformer denoiser.",
+      "trainingNote": "Established the absorbing-state masking formulation later scaled by MDLM and LLaDA.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Foundational discrete diffusion language model paper."
+    },
+    {
+      "id": "diffusion-lm-2022",
+      "name": "Diffusion-LM / DiffuSeq",
+      "origin": "Li et al. (2022), arXiv:2205.14217 (Diffusion-LM); Gong et al. (2022), arXiv:2210.08933 (DiffuSeq)",
+      "summary": "Zero new (P, W, R) cells: continuous Gaussian diffusion in token-embedding space with a bidirectional Transformer denoiser (Sda, P4·W0·R1).",
+      "specs": "Continuous latent denoising + rounding step to discrete vocab; supports plug-and-play gradient control.",
+      "trainingNote": "Early continuous-space alternative before discrete absorbing diffusion pulled ahead.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Two canonical 2022 continuous text-diffusion architectures."
+    },
+    {
+      "id": "plaid-2023",
+      "name": "Plaid 1B (2023)",
+      "origin": "Gulrajani & Hashimoto (2023), Likelihood-Based Diffusion Language Models (NeurIPS 2023, arXiv:2305.18619)",
+      "summary": "Zero new (P, W, R) cells: maximum-likelihood continuous diffusion scaling laws (1B params beating GPT-2 124M likelihood) atop bidirectional Sda.",
+      "specs": "1B params, learned embeddings, categorical reparameterization, learned noise schedule, zero-shot token guidance.",
+      "trainingNote": "First billion-parameter likelihood-competitive text diffusion model.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Verified arXiv:2305.18619."
+    },
+    {
+      "id": "sedd-2023",
+      "name": "SEDD (2023)",
+      "origin": "Lou et al. (2023, ICML 2024 Oral), Discrete Diffusion Modeling by Estimating the Ratios of the Data Distribution (arXiv:2310.16834)",
+      "summary": "Zero new (P, W, R) cells: introduces score entropy loss matching discrete probability ratios, closing the GPT-2 perplexity gap with bidirectional Sda.",
+      "specs": "Score-entropy discrete objective; non-causal Transformer backbone; competitive likelihood without temperature annealing.",
+      "trainingNote": "Major turning point showing discrete diffusion can rival AR perplexity.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "ICML 2024 Oral discrete diffusion breakthrough."
+    },
+    {
+      "id": "mdlm-2024",
+      "name": "MDLM (2024)",
+      "origin": "Sahoo et al. (2024, NeurIPS 2024), Simple and Effective Masked Diffusion Language Models (arXiv:2406.07524)",
+      "summary": "Zero new (P, W, R) cells: simplifies masked discrete diffusion into a Rao-Blackwellized mixture of MLM losses over bidirectional Sda.",
+      "specs": "SUBS-parameterized absorbing-mask diffusion; cleaner, tighter ELBO matching/approaching AR language models.",
+      "trainingNote": "Direct mathematical foundation for modern scaled masked dLLMs.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "NeurIPS 2024 masked diffusion recipe."
+    },
+    {
+      "id": "llada-2025",
+      "name": "LLaDA 8B (2025)",
+      "origin": "Nie et al. (2025), Large Language Diffusion Models (arXiv:2502.09992)",
+      "summary": "Zero new (P, W, R) cells: 8B bidirectional masked diffusion LLM trained from scratch matching Llama 3 8B on ICL and solving the reversal curse (see dLLM · T=32 on Sda).",
+      "specs": "8B dense non-causal Transformer (zero causal mask), pre-trained & SFT from scratch with masked diffusion objective.",
+      "trainingNote": "Proves non-autoregressive diffusion scales to frontier 8B instruction-following capability.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Landmark open-weight 8B dLLM."
+    },
+    {
+      "id": "bd3-lm-2025",
+      "name": "BD3-LMs / Block Diffusion",
+      "origin": "Arriola et al. (2025, ICLR 2025 Oral), Block Diffusion: Interpolating Between Autoregressive and Diffusion Language Models (arXiv:2503.09573)",
+      "summary": "Zero new (P, W, R) cells: unifies AR (block B=1) and full diffusion (B=n) — autoregressive across blocks (KV cache!) with bidirectional diffusion inside each active block.",
+      "specs": "Block-causal Sda mask; enables variable-length generation and exact prefix KV caching across finished blocks.",
+      "trainingNote": "Architectural bridge reconciling AR KV-cache efficiency with parallel block denoising.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "ICLR 2025 Oral hybrid AR–diffusion framework."
+    },
+    {
+      "id": "fast-dllm-dkv-2025",
+      "name": "Fast-dLLM & dKV-Cache",
+      "origin": "Wu et al. (2025), Fast-dLLM (arXiv:2505.22618); Ma et al. (2025), dKV-Cache (arXiv:2505.15781)",
+      "summary": "Zero new (P, W, R) cells: restores KV caching to bidirectional dLLMs via block-wise/delayed KV caching + confidence-aware parallel decoding (2–27.6× speedups).",
+      "specs": "Training-free inference systems on LLaDA & Dream: approximate/delayed KV reuse + parallel un-masking thresholds.",
+      "trainingNote": "Pure Level 2 execution/data-movement optimization for bidirectional Sda denoising.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Key systems breakthrough removing dLLMs' biggest inference penalty."
+    },
+    {
+      "id": "mercury-seed-diff-2025",
+      "name": "Mercury & Seed Diffusion",
+      "origin": "Inception Labs (2025), Mercury (arXiv:2506.17298); ByteDance Seed (2025), Seed Diffusion (arXiv:2508.02193)",
+      "summary": "Zero new (P, W, R) cells: commercial-scale fast discrete diffusion code models exceeding 1,100 tok/s on H100 (Mercury) and 2,146 tok/s on H20 (Seed Diffusion).",
+      "specs": "Transformer-based parallel discrete diffusion with constrained-order & on-policy parallel decoding.",
+      "trainingNote": "Demonstrates ~10× throughput gains over speed-optimized AR baselines on code synthesis.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Industrial high-speed discrete diffusion milestones."
+    },
+    {
+      "id": "dream-llada2-gemini-2025",
+      "name": "Dream 7B, LLaDA 2.0 & Gemini Diff",
+      "origin": "Ye et al. (2025), Dream 7B (arXiv:2508.15487); Bie et al. (2025), LLaDA2.0 100B (arXiv:2512.15745); Google DeepMind Gemini Diffusion (2025 public release)",
+      "summary": "Zero new (P, W, R) cells: scales open dLLMs up to 100B MoE (LLaDA2.0-flash via 3-phase AR→diffusion conversion) alongside Dream 7B (planning/arbitrary-order) and Gemini Diffusion (1,400+ tok/s).",
+      "specs": "Dream 7B dense; LLaDA2.0-mini 16B & flash 100B MoE (block-level WSD AR→dLLM); Gemini Diffusion public release.",
+      "trainingNote": "No standalone arXiv ID asserted for Gemini Diffusion; LLaDA2.0 & Dream 7B verified on arXiv.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Frontier-scale culmination of the 2025 discrete diffusion wave."
     }
   ]
 }
