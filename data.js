@@ -1,8 +1,8 @@
 // Generated deterministically from schema.json — do not edit by hand.
 window.ATLAS_SCHEMA = {
   "title": "Unified Computational Atlas",
-  "version": "0.14.0",
-  "stage": "34-molecules-14-primitives",
+  "version": "0.15.0",
+  "stage": "38-molecules-14-primitives",
   "description": "One unified schema, two linked coordinate systems — categorical State Atlas (P × W × R) and quantitative Compute Atlas (A × B × D) — separating Primitives (elements & isotopes), Algorithms (allotropes), and Realizations (measured hardware properties).",
   "mapping": {
     "formula": "M ↦ (P, W, R)_State ⊕ (A, B, D)_Computation",
@@ -500,7 +500,11 @@ window.ATLAS_SCHEMA = {
         "kimi-k2.5-2026",
         "kimi-linear-2025",
         "glm-4-2024",
-        "glm-4.5-2025"
+        "glm-4.5-2025",
+        "nemotron-4-2024",
+        "nemotron-h-2025",
+        "nemotron-3-nano",
+        "nemotron-3-super-ultra"
       ],
       "algorithms": [
         {
@@ -657,8 +661,9 @@ window.ATLAS_SCHEMA = {
         "Base model: d_model = 512, d_ff = 2048; Big model: d_model = 1024, d_ff = 4096 (Vaswani et al., 2017)",
         "GeGLU FFN (Shazeer, 2020) — used in Gemma 1–4; SwiGLU FFN — used in T5.1.1/GQA, Llama, Qwen & DeepSeek",
         "DeepSeekMoE (V2 2024; V3 aux-loss-free balancing, arXiv:2412.19437) & Gemma 4 26B-A4B MoE (~4B active)",
+        "LatentMoE (Nemotron 3 Super/Ultra, arXiv:2604.12374 / 2606.15007): projects tokens into a shared low-rank latent space before expert routing to activate more experts at fixed bandwidth",
         "SiLU multiplicative gating branch x ⊙ SiLU(z) — Mamba-1/2/3; logit soft-capping tanh(x/c)·c — Gemma 2",
-        "ReLU² Channel Mixing — used in RWKV-4 through RWKV-8"
+        "ReLU² Channel Mixing — used in RWKV-4 through RWKV-8 and Nemotron-4 / H / 3"
       ],
       "molecules": [
         "transformer-2017",
@@ -694,7 +699,11 @@ window.ATLAS_SCHEMA = {
         "kimi-linear-2025",
         "glm-4-2024",
         "glm-4.5-2025",
-        "glm-5-2026"
+        "glm-5-2026",
+        "nemotron-4-2024",
+        "nemotron-h-2025",
+        "nemotron-3-nano",
+        "nemotron-3-super-ultra"
       ],
       "algorithms": [
         {
@@ -783,7 +792,11 @@ window.ATLAS_SCHEMA = {
         "kimi-linear-2025",
         "glm-4-2024",
         "glm-4.5-2025",
-        "glm-5-2026"
+        "glm-5-2026",
+        "nemotron-4-2024",
+        "nemotron-h-2025",
+        "nemotron-3-nano",
+        "nemotron-3-super-ultra"
       ],
       "algorithms": [
         {
@@ -870,7 +883,11 @@ window.ATLAS_SCHEMA = {
         "kimi-linear-2025",
         "glm-4-2024",
         "glm-4.5-2025",
-        "glm-5-2026"
+        "glm-5-2026",
+        "nemotron-4-2024",
+        "nemotron-h-2025",
+        "nemotron-3-nano",
+        "nemotron-3-super-ultra"
       ],
       "algorithms": [
         {
@@ -957,7 +974,11 @@ window.ATLAS_SCHEMA = {
         "kimi-linear-2025",
         "glm-4-2024",
         "glm-4.5-2025",
-        "glm-5-2026"
+        "glm-5-2026",
+        "nemotron-4-2024",
+        "nemotron-h-2025",
+        "nemotron-3-nano",
+        "nemotron-3-super-ultra"
       ],
       "algorithms": [
         {
@@ -1132,7 +1153,10 @@ window.ATLAS_SCHEMA = {
         "mamba-1-2023",
         "mamba-2-2024",
         "mamba-3-2026",
-        "rwkv-6-2024"
+        "rwkv-6-2024",
+        "nemotron-h-2025",
+        "nemotron-3-nano",
+        "nemotron-3-super-ultra"
       ],
       "algorithms": [
         {
@@ -1248,7 +1272,10 @@ window.ATLAS_SCHEMA = {
         "rwkv-5-2024",
         "rwkv-6-2024",
         "rwkv-7-2025",
-        "rwkv-8-2026"
+        "rwkv-8-2026",
+        "nemotron-h-2025",
+        "nemotron-3-nano",
+        "nemotron-3-super-ultra"
       ],
       "algorithms": [
         {
@@ -2202,6 +2229,76 @@ window.ATLAS_SCHEMA = {
         "residual-linear-projection"
       ],
       "notes": "Independent cross-lab convergence on sparse indexed linear-KV attention."
+    },
+    {
+      "id": "nemotron-4-2024",
+      "name": "Nemotron-4 340B",
+      "origin": "NVIDIA (2024), Nemotron-4 340B Technical Report (arXiv:2406.11704)",
+      "summary": "Zero new (P, W, R) cells: dense GQA Transformer (Sda, ReLU² Ffn, Ln, RoPE Lin, Emb) featuring ~98% synthetic alignment data and reward-model distillation.",
+      "specs": "340B dense (Base, Instruct, Reward), GQA, ReLU², RoPE, ~98% synthetic post-training data.",
+      "trainingNote": "Same 5 canonical primitives as Llama 2/3.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Foundation before Nemotron-H shifted to Mamba-2 hybrids."
+    },
+    {
+      "id": "nemotron-h-2025",
+      "name": "Nemotron-H (2025)",
+      "origin": "NVIDIA (2025), Nemotron-H: A Family of Accurate and Efficient Hybrid Mamba-Transformer Models (arXiv:2504.03624)",
+      "summary": "Zero new (P, W, R) cells: replaces most self-attention layers with Mamba-2 SSD (S6, P1·W2·R0) + Conv (P1·W0·R0) while keeping a small fraction of GQA attention (Sda, P4·W0·R1), trained in FP8 with MiniPuzzle pruning.",
+      "specs": "8B / 47B / 56B hybrid Mamba-2 + GQA, FP8 training, MiniPuzzle compression (56B → 47B), up to 3× faster inference.",
+      "trainingNote": "First major production hybrid pairing S6 (Mamba-2) directly with sparse Sda (GQA).",
+      "components": [
+        "selective-state-space-s6",
+        "causal-depthwise-conv1d",
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "FP8 and MiniPuzzle are Level 3 / compression primitives."
+    },
+    {
+      "id": "nemotron-3-nano",
+      "name": "Nemotron 3 Nano",
+      "origin": "NVIDIA (Dec 2025), Nemotron 3 Nano (arXiv:2512.20848; family overview arXiv:2512.20856)",
+      "summary": "Zero new (P, W, R) cells: hybrid Mamba-2 (S6) + sparse GQA (Sda) + MoE (Ffn) + Conv1d supporting 1M context, tuned with NeMo Gym multi-environment RL.",
+      "specs": "Hybrid Mamba-2 + MoE + GQA, 1M context, enable_thinking budget control, NeMo Gym RL.",
+      "trainingNote": "Reuses the exact 7 primitives of Nemotron-H, adding MoE sparsity inside Ffn (P0·W0·R3).",
+      "components": [
+        "selective-state-space-s6",
+        "causal-depthwise-conv1d",
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Same 7 canonical primitives as Nemotron-H."
+    },
+    {
+      "id": "nemotron-3-super-ultra",
+      "name": "Nemotron 3 Super/Ultra",
+      "origin": "NVIDIA (2026), Nemotron 3 Super (arXiv:2604.12374) & Ultra (arXiv:2606.15007)",
+      "summary": "Zero new (P, W, R) cells: adds LatentMoE (projects tokens into a low-rank latent space before routing — Ffn isotope P0·W0·R3), Multi-Token Prediction (MTP), and native NVFP4 pretraining (Level 3!) atop the Mamba-2 + GQA hybrid.",
+      "specs": "Mamba-2 (S6) + LatentMoE (Ffn) + sparse GQA (Sda), MTP heads, native NVFP4 pretraining on Blackwell, 1M context.",
+      "trainingNote": "NVFP4 native pretraining is a pure Level 3 Realization milestone; LatentMoE stays inside P0·W0·R3.",
+      "components": [
+        "selective-state-space-s6",
+        "causal-depthwise-conv1d",
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Matches Nemotron 3 Nano's 7 canonical (P, W, R) primitives."
     }
   ]
 };

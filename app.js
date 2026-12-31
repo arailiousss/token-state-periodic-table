@@ -1649,10 +1649,10 @@
 
     return `
       <div>
-        <div class="insp-kicker">6-Axis Unified Atlas · v0.14.0</div>
-        <h2 class="insp-title">34 Models, 14 Atoms</h2>
+        <div class="insp-kicker">6-Axis Unified Atlas · v0.15.0</div>
+        <h2 class="insp-title">38 Models, 14 Atoms</h2>
         <p class="insp-prose" style="margin-top:8px">
-          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${molecules.length} molecules</strong> — adding all of <strong>Kimi</strong> (incl. <code>KDA</code> in <code>P1·W3·R0</code>) and <strong>GLM</strong> (incl. <code>DSA</code> in <code>P4·W0·R2</code>) with zero new slots needed.
+          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${molecules.length} molecules</strong> — all of <strong>Nemotron</strong> adds zero new slots, reusing <code>S6</code> (Mamba-2), <code>Sda</code> (GQA), <code>Conv</code>, and <code>Ffn</code> (<code>LatentMoE</code>).
         </p>
       </div>
 

@@ -1,11 +1,11 @@
-# Token-State & Compute Atlas (`v0.14.0` — 34 Molecules, 14 Primitives, W0–W4 Live)
+# Token-State & Compute Atlas (`v0.15.0` — 38 Molecules, 14 Primitives, W0–W4 Live)
 
-One unified schema, two linked coordinate systems, and three separated levels of abstraction — **`14 / 124` primitives**, **`23` algorithms**, **`34` molecules** covering **every Write Algebra column (`W0–W4`)**!
+One unified schema, two linked coordinate systems, and three separated levels of abstraction — **`14 / 124` primitives**, **`23` algorithms**, **`38` molecules** covering **every Write Algebra column (`W0–W4`)**!
 - **Attention:** *Transformer* (`arXiv:1706.03762`), **MQA** (`1911.02150`), **GQA** (`2305.13245`), **MLA** (`2405.04434`), **Gated Attention** (`2505.06708`), **SWA** (`2004.05150`), **DSA/CSA2/QSA** (`2512.02556`, `2606.19348`, `2609.19969`, Qwen4, GLM-5)
 - **Mamba 1–3:** `arXiv:2312.00752`, `2405.21060`, `2603.15569` (`S6`, `P1·W2·R0` & `Conv`, `P1·W0·R0`)
 - **Delta / Householder:** **Gated DeltaNet** (`2412.06464`), **DeltaProduct** (`2502.10297`), **Kimi Linear / KDA** (`2510.26692`), **RWKV-7 Goose** (`2503.14456`) — all in **`Gdn` (`P1·W3·R0`)**!
 - **RWKV 4–8:** **RWKV-4** (`2305.13048`, `Wkv4` `P1·W1·R1`), **RWKV-5** (`2404.05892`, `Wkv5` `P1·W1·R0`), **RWKV-6** (`S6`), **RWKV-7** (`Gdn`), **RWKV-8 ROSA** (`2602.02499`, `Rosa` `P4·W4·R2`)
-- **Model Families:** **DeepSeek V2–V4.1**, **Qwen 1–4**, **Llama 1–4**, **Meta Muse (2026)**, **Gemma 1–4**, **Kimi** (`k1.5` `2501.12599`, `K2` `2507.20534`, `K2.5` `2602.02276`, `Linear` `2510.26692`), **GLM** (`GLM-130B/4` `2406.12793`, `4.5` `2508.06471`, `5` `2602.15763`)
+- **Model Families:** **DeepSeek V2–V4.1**, **Qwen 1–4**, **Llama 1–4**, **Meta Muse (2026)**, **Gemma 1–4**, **Kimi**, **GLM**, **Nemotron** (`4` `2406.11704`, `H` `2504.03624`, `3 Nano` `2512.20848`, `3 Super/Ultra` `2604.12374` / `2606.15007` — `LatentMoE` + `NVFP4`)
 
 The previous 53-entry `v0.2.0` catalog remains preserved in Git at tag `v0.2.0-archive`.
 
