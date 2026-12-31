@@ -2,8 +2,8 @@
 window.ATLAS_SCHEMA = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Unified Computational Atlas",
-  "version": "0.26.0",
-  "stage": "117-molecules-21-primitives-35-algorithms",
+  "version": "0.27.0",
+  "stage": "120-molecules-23-primitives-37-algorithms",
   "description": "One unified schema, two linked coordinate systems — categorical State Atlas (P × W × R) and quantitative Compute Atlas (A × B × D) — separating Primitives (elements & isotopes), Algorithms (allotropes), and Realizations (measured hardware properties).",
   "mapping": {
     "formula": "M ↦ (P, W, R)_State ⊕ (A, B, D)_Compute",
@@ -1003,7 +1003,8 @@ window.ATLAS_SCHEMA = {
         "step-3.5-flash-2026",
         "ernie-4.5-2025",
         "alphafold2-evoformer-2021",
-        "alphafold3-pairformer-2024"
+        "alphafold3-pairformer-2024",
+        "memorizing-transformers-2022"
       ],
       "algorithms": [
         {
@@ -1172,7 +1173,8 @@ window.ATLAS_SCHEMA = {
         "step-3.5-flash-2026",
         "ernie-4.5-2025",
         "alphafold2-evoformer-2021",
-        "alphafold3-pairformer-2024"
+        "alphafold3-pairformer-2024",
+        "memorizing-transformers-2022"
       ],
       "algorithms": [
         {
@@ -1342,7 +1344,8 @@ window.ATLAS_SCHEMA = {
         "step-3.5-flash-2026",
         "ernie-4.5-2025",
         "alphafold2-evoformer-2021",
-        "alphafold3-pairformer-2024"
+        "alphafold3-pairformer-2024",
+        "memorizing-transformers-2022"
       ],
       "algorithms": [
         {
@@ -1512,7 +1515,8 @@ window.ATLAS_SCHEMA = {
         "step-3.5-flash-2026",
         "ernie-4.5-2025",
         "alphafold2-evoformer-2021",
-        "alphafold3-pairformer-2024"
+        "alphafold3-pairformer-2024",
+        "memorizing-transformers-2022"
       ],
       "algorithms": [
         {
@@ -2068,7 +2072,8 @@ window.ATLAS_SCHEMA = {
         "nested-learning-hope-2025",
         "based-2024",
         "command-a-2025",
-        "step-3.5-flash-2026"
+        "step-3.5-flash-2026",
+        "memorizing-transformers-2022"
       ],
       "algorithms": [
         {
@@ -2660,6 +2665,110 @@ window.ATLAS_SCHEMA = {
             "kind": "log2n"
           },
           "notes": "Literally occupies the extreme P6·W4·R3 corner — cubic O(n³) compute explains why protein trunks crop n ≤ ~768–2048 residues!"
+        }
+      ]
+    },
+    {
+      "id": "ams-fk-sketch",
+      "symbol": "Ams",
+      "name": "AMS F_k Frequency-Moment Sketch",
+      "mechanism": "Sublinear Õ(n^{1−1/k}) reservoir/coordinate sampling sketch with median-of-means k-th moment readout",
+      "origin": "Alon, Matias & Szegedy (1999, JCSS 58:137–147, STOC 1996, Gödel Prize 2005), The Space Complexity of Approximating the Frequency Moments (doi:10.1006/jcss.1997.1545)",
+      "period": 3,
+      "write": 4,
+      "read": 3,
+      "geometry": "p",
+      "equation": "F_k = Σ_i m_i^k;   X_j = m · (r_j^k − (r_j − 1)^k);   F̂_k = median(mean(X))   using Õ(n^{1−1/k}) bits (k ≥ 3)",
+      "plainSummary": "Estimates heavy-tailed frequency moments F_k (k ≥ 3) in a single streaming pass using strictly sublinear memory — bigger than log n, yet strictly smaller than storing the whole stream n.",
+      "analogy": "Instead of keeping every ticket stub or just a single tally, you sample n^{1−1/k} random spots along the stream, track how often each repeats, and take a median-of-means estimate.",
+      "stateProfile": {
+        "scaling": "Õ(n^{1−1/k}) bits / P3 Sublinear",
+        "detail": "Provably inside o(n) \\ O(polylog n) for k ≥ 3 (original 1999 upper bound Õ(n^{1−1/k}), lower bound Ω(n^{1−5/k}) for k ≥ 6; later tightened to Θ̃(n^{1−2/k}))."
+      },
+      "caveat": "First canonical occupant of row P3 (Sublinear)! Strictly above P2 (polylog n) and strictly below P4 (linear n) by proven streaming communication-complexity lower bounds.",
+      "isotopes": [
+        "AMS F_k sampling sketch (JCSS 1999, doi:10.1006/jcss.1997.1545): provably sublinear P3 state for k ≥ 3"
+      ],
+      "molecules": [
+        "ams-streaming-1999"
+      ],
+      "algorithms": [
+        {
+          "id": "ams-fk-stream-1999",
+          "name": "AMS · Fₖ",
+          "fullName": "AMS Frequency-Moment Sketch · Single-Pass Streaming Estimator (k=3)",
+          "strategy": "Maintains s = O(n^{2/3}) uniform reservoir samples with per-sample repeat counters; outputs median-of-means estimator F̂_k.",
+          "origin": "Alon, Matias & Szegedy (1999), §2 (doi:10.1006/jcss.1997.1545)",
+          "arithmetic": {
+            "expr": "32n (amortized hash + counter update)",
+            "terms": {
+              "n": 32
+            }
+          },
+          "bandwidth": {
+            "expr": "64n bytes (stream + sample updates)",
+            "terms": {
+              "n": 64
+            }
+          },
+          "depth": {
+            "expr": "O(n)",
+            "kind": "n"
+          },
+          "notes": "Sits near ROSA in A/B as a ultra-lean streaming algorithm, while provably proving P3 Sublinear state exists!"
+        }
+      ]
+    },
+    {
+      "id": "hnsw-knn-memory",
+      "symbol": "Hnsw",
+      "name": "HNSW-Indexed kNN Memory",
+      "mechanism": "External KV store indexed by a multi-layer Hierarchical Navigable Small World (HNSW) graph with top-k ANN retrieval",
+      "origin": "Malkov & Yashunin (2016), HNSW (arXiv:1603.09320); Wu et al. (ICLR 2022), Memorizing Transformers (arXiv:2203.08913)",
+      "period": 5,
+      "write": 4,
+      "read": 2,
+      "geometry": "p",
+      "equation": "G_t = Insert_{HNSW}(G_{t−1}, (k_t, v_t));   R_k(q_t) = TopK_{ANN}(G_t, q_t)   (O(n log n) index + pointer bits)",
+      "plainSummary": "Stores every past key-value vector plus a multi-layer shortcut graph pointing across neighbors so you can jump to the nearest k memories in O(log n) hops — taking O(n log n) total bits for the graph pointers.",
+      "analogy": "A full library of cards cross-linked by express highway maps across levels, so finding the closest k cards takes log(n) hops instead of scanning every shelf.",
+      "stateProfile": {
+        "scaling": "O(n · d + n log n bits) / P5 Quasilinear",
+        "detail": "Variable-width O(log n)-bit node pointers across multi-layer navigable graph edges strictly place the exact index structure in P5 Quasilinear."
+      },
+      "caveat": "First canonical occupant of row P5 (Quasilinear)! Unlike raw append-only KV storage (Sda, P4), HNSW performs state-dependent graph rewiring on insert (W4) and discrete top-k ANN lookup (R2) with O(n log n) pointer-bit overhead.",
+      "isotopes": [
+        "HNSW graph index (Malkov & Yashunin, 2016, arXiv:1603.09320): multi-layer navigable small-world ANN graph",
+        "Memorizing Transformers (Wu et al., ICLR 2022, arXiv:2203.08913): local attention augmented with external kNN KV bank (262K ctx)"
+      ],
+      "molecules": [
+        "hnsw-2016",
+        "memorizing-transformers-2022"
+      ],
+      "algorithms": [
+        {
+          "id": "hnsw-knn-2016",
+          "name": "HNSW · kNN",
+          "fullName": "HNSW Multi-Layer Graph Insert + Top-k ANN Search (O(n log n · d), FP32)",
+          "strategy": "Hierarchical greedy graph search + neighbor-list insertion per token in O(log n · d) average work (O(n log n · d) over stream).",
+          "origin": "Malkov & Yashunin (2016), arXiv:1603.09320 §4",
+          "arithmetic": {
+            "expr": "32 n log₂(n) · d (insert + kNN search)",
+            "terms": {
+              "nlognd": 32
+            }
+          },
+          "bandwidth": {
+            "expr": "64 n log₂(n) · d (irregular graph hops, FP32)",
+            "terms": {
+              "nlognd": 64
+            }
+          },
+          "depth": {
+            "expr": "O(n)",
+            "kind": "n"
+          },
+          "notes": "Sits clearly above linear-time P1 models in irregular graph I/O while avoiding O(n²) attention scans!"
         }
       ]
     }
@@ -4606,6 +4715,47 @@ window.ATLAS_SCHEMA = {
         "residual-linear-projection"
       ],
       "notes": "Second canonical biomolecular architecture occupying P6·W4·R3."
+    },
+    {
+      "id": "ams-streaming-1999",
+      "name": "AMS F_k Sketch (1999)",
+      "origin": "Alon, Matias & Szegedy (1999, JCSS 58:137–147, Gödel Prize 2005), doi:10.1006/jcss.1997.1545",
+      "summary": "Opens P3·W4·R3 (Ams) — the very first occupant of row P3 (Sublinear memory o(n) \\ O(polylog n))! Proven streaming space complexity for higher frequency moments F_k (k ≥ 3).",
+      "specs": "Single-pass streaming algorithm; upper bound Õ(n^{1−1/k}) bits, original lower bound Ω(n^{1−5/k}) for k ≥ 6.",
+      "trainingNote": "Classical theoretical CS anchor proving row P3 is strictly separated from P2 and P4.",
+      "components": [
+        "ams-fk-sketch"
+      ],
+      "notes": "First canonical occupant of row P3 (Sublinear)!"
+    },
+    {
+      "id": "hnsw-2016",
+      "name": "HNSW Index (2016)",
+      "origin": "Malkov & Yashunin (2016), Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs (arXiv:1603.09320)",
+      "summary": "Opens P5·W4·R2 (Hnsw) — the very first occupant of row P5 (Quasilinear O(n polylog n) bits)! Multi-layer navigable graph for logarithmic-hop ANN retrieval.",
+      "specs": "Multi-layer skip-list-inspired graph with O(log n)-bit edge pointers per node; O(n log n · d) average build/query work.",
+      "trainingNote": "Core vector-index substrate behind modern retrieval-augmented LLM memory.",
+      "components": [
+        "hnsw-knn-memory"
+      ],
+      "notes": "First canonical occupant of row P5 (Quasilinear)!"
+    },
+    {
+      "id": "memorizing-transformers-2022",
+      "name": "Memorizing Transformers (2022)",
+      "origin": "Wu, Rabe, Hutchins & Szegedy (ICLR 2022), Memorizing Transformers (arXiv:2203.08913)",
+      "summary": "Zero new (P, W, R) cells: augments local attention (Swa, P1·W0·R1) with a non-differentiable external kNN memory bank (Hnsw, P5·W4·R2) scaling context to 262K tokens without weight updates.",
+      "specs": "Local Swa + external kNN KV-pair lookup (up to 262K tokens) fused via learned gate.",
+      "trainingNote": "Bridges neural Transformers and quasilinear P5 indexed retrieval memory.",
+      "components": [
+        "hnsw-knn-memory",
+        "sliding-window-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "ICLR 2022 spotlight introducing kNN-augmented attention."
     }
   ]
 };

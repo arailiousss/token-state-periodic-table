@@ -2116,10 +2116,10 @@
 
     return `
       <div>
-        <div class="insp-kicker">6-Axis Unified Atlas · v0.26.0</div>
-        <h2 class="insp-title">117 Models, 21 Atoms</h2>
+        <div class="insp-kicker">6-Axis Unified Atlas · v0.27.0</div>
+        <h2 class="insp-title">120 Models, 23 Atoms</h2>
         <p class="insp-prose" style="margin-top:8px">
-          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${realizationCount} realizations</strong> · <strong>${molecules.length} molecules</strong> — opening the bottom-right corner <strong>P6·W4·R3 (<code>Tri</code>)</strong> with <strong>AlphaFold 2 Evoformer &amp; AlphaFold 3 Pairformer</strong>!
+          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${realizationCount} realizations</strong> · <strong>${molecules.length} molecules</strong> — opening <strong>P3 (<code>Ams</code>)</strong> and <strong>P5 (<code>Hnsw</code>)</strong> so <strong>all 7 rows (P0–P6) and all 5 columns (W0–W4) are live!</strong>
         </p>
       </div>
 
