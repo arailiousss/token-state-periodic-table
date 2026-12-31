@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Unified Computational Atlas",
-  "version": "0.27.0",
-  "stage": "120-molecules-23-primitives-37-algorithms",
+  "version": "0.28.0",
+  "stage": "125-molecules-23-primitives-39-algorithms",
   "description": "One unified schema, two linked coordinate systems — categorical State Atlas (P × W × R) and quantitative Compute Atlas (A × B × D) — separating Primitives (elements & isotopes), Algorithms (allotropes), and Realizations (measured hardware properties).",
   "mapping": {
     "formula": "M ↦ (P, W, R)_State ⊕ (A, B, D)_Compute",
@@ -446,7 +446,7 @@
     "limits": [
       "Coordinate completeness ≠ 124 irreducible primitives: Total partition guarantees every finite-precision mechanism lands in a unique slot, NOT that all 124 valid cells are distinct, non-redundant, or irreducible.",
       "Asymptotic-in-n grouping & width-d capacity: Cells group by scaling in sequence length n, so O(d) gated cells (LSTM) and O(d²) associative MLP memories (TTT-MLP, Titans-MLP) share P1·W4·R3; width-d differences live in stateProfile & isotopes.",
-      "Chronological precedence inside shared cells: Existing canonical IDs remain stable while earlier occupants are credited explicitly (e.g., Linear Attention 2020 inside Wkv4; RetNet Jul 2023 inside Wkv5).",
+      "Chronological precedence inside shared cells: Existing canonical IDs remain stable while earlier occupants are credited explicitly (e.g., Linear Attention 2020 inside Wkv4; HiPPO → S4 → S4D → S5 → Hyena → RetNet 2020–2023 inside Wkv5).",
       "Undecidability (Rice's Theorem): Determining minimal (P, W, R) of an arbitrary program is undecidable in general; entries use their declared canonical representation.",
       "Algorithms ≠ new elements: Faster execution strategies (FlashAttention 1–4, Flash-Decoding, Ring Attention, chunkwise WY, SSD) are Level 2 allotropes of the same primitive; hardware measurements live strictly in Level 3 Realizations."
     ]
@@ -1003,7 +1003,11 @@
         "ernie-4.5-2025",
         "alphafold2-evoformer-2021",
         "alphafold3-pairformer-2024",
-        "memorizing-transformers-2022"
+        "memorizing-transformers-2022",
+        "s4-2021",
+        "s4d-2022",
+        "s5-2022",
+        "hyena-2023"
       ],
       "algorithms": [
         {
@@ -1173,7 +1177,11 @@
         "ernie-4.5-2025",
         "alphafold2-evoformer-2021",
         "alphafold3-pairformer-2024",
-        "memorizing-transformers-2022"
+        "memorizing-transformers-2022",
+        "s4-2021",
+        "s4d-2022",
+        "s5-2022",
+        "hyena-2023"
       ],
       "algorithms": [
         {
@@ -1344,7 +1352,12 @@
         "ernie-4.5-2025",
         "alphafold2-evoformer-2021",
         "alphafold3-pairformer-2024",
-        "memorizing-transformers-2022"
+        "memorizing-transformers-2022",
+        "hippo-2020",
+        "s4-2021",
+        "s4d-2022",
+        "s5-2022",
+        "hyena-2023"
       ],
       "algorithms": [
         {
@@ -1515,7 +1528,12 @@
         "ernie-4.5-2025",
         "alphafold2-evoformer-2021",
         "alphafold3-pairformer-2024",
-        "memorizing-transformers-2022"
+        "memorizing-transformers-2022",
+        "hippo-2020",
+        "s4-2021",
+        "s4d-2022",
+        "s5-2022",
+        "hyena-2023"
       ],
       "algorithms": [
         {
@@ -2165,7 +2183,7 @@
       "symbol": "Wkv5",
       "name": "RWKV-5 Matrix WKV",
       "mechanism": "Time-invariant exponential decay over multi-head matrix-valued state with linear readout",
-      "origin": "Sun et al. (2023), RetNet (arXiv:2307.08621, prior P1·W1·R0); Peng et al. (2024), RWKV-5 Eagle (arXiv:2404.05892)",
+      "origin": "Gu et al. (2020), HiPPO (arXiv:2008.07669) → S4 (arXiv:2111.00396) → S4D (arXiv:2206.11893) → S5 (arXiv:2208.04933) → Hyena (arXiv:2302.10866) → RetNet (arXiv:2307.08621) → Lightning Attn-2 (arXiv:2401.04658) → RWKV-5 Eagle (arXiv:2404.05892)",
       "period": 1,
       "write": 1,
       "read": 0,
@@ -2177,8 +2195,12 @@
         "scaling": "O(d²) / O(1) in n",
         "detail": "Multi-head matrix state S_t ∈ ℝ^{d_h × d_h} per head (2.1 MB FP32 at d=2048, h=8 — constant in n)."
       },
-      "caveat": "Drops RWKV-4 ratio normalization (R1 → R0), staying in W1 (fixed decay). Chronologically, Microsoft RetNet (July 2023, arXiv:2307.08621) reached this exact P1·W1·R0 cell nine months before RWKV-5 Eagle (April 2024). RWKV-6 Finch makes decay data-dependent and moves one column right into S6 (P1·W2·R0).",
+      "caveat": "Time-invariant linear state-space / retention family (W1: fixed A/γ/w, P1: O(1) in n, R0: linear readout). Chronologically spans HiPPO (2020) → S4/S4D/S5 (2021–22) → Hyena (2023) → RetNet (Jul 2023) → Lightning Attn-2 (Jan 2024) → RWKV-5 Eagle (Apr 2024). Making A/B/C input-dependent crosses one column right into S6 (P1·W2·R0).",
       "isotopes": [
+        "HiPPO (Gu et al., NeurIPS 2020, arXiv:2008.07669): orthogonal polynomial projection ODE defining optimal fixed state matrix A",
+        "S4D (Gu et al., NeurIPS 2022, arXiv:2206.11893): purely diagonal complex SSM with HiPPO-approximating initializations (LegS/Inv/Lin)",
+        "S5 (Smith et al., ICLR 2023, arXiv:2208.04933): unified MIMO diagonal SSM replacing FFT with O(log n) parallel prefix scan",
+        "Hyena (Poli et al., ICML 2023, arXiv:2302.10866): implicitly parameterized global FFT convolutions interleaved with data-controlled gating",
         "RetNet Multi-Scale Retention (July 2023, arXiv:2307.08621): prior P1·W1·R0 occupant — S_n = γ S_{n−1} + K_nᵀ V_n, y_n = Q_n S_n (parallel / recurrent / chunkwise duality)",
         "RWKV-5 Eagle (arXiv:2404.05892): matrix-valued state + fixed learned decay + SiLU receptance gate",
         "Lightning Attention-2 (arXiv:2401.04658): block-tiled intra+inter-block fixed-decay linear attention (no cumsum)"
@@ -2189,7 +2211,12 @@
         "yoco-2024",
         "lightning-attn-2-2024",
         "minimax-01-2025",
-        "minimax-m1-2025"
+        "minimax-m1-2025",
+        "hippo-2020",
+        "s4-2021",
+        "s4d-2022",
+        "s5-2022",
+        "hyena-2023"
       ],
       "algorithms": [
         {
@@ -2218,6 +2245,58 @@
             "chunk": 64
           },
           "notes": "Matrix state boosts capacity sharply over RWKV-4 while keeping fixed W1 decay (before Finch adds LoRA dynamic decay in W2)."
+        },
+        {
+          "id": "s4-fft-conv-2021",
+          "name": "S4 · FFT",
+          "fullName": "S4 / Hyena · Long Global FFT Convolution (O(n log n · d), FP32)",
+          "strategy": "Converts the time-invariant linear SSM (or Hyena implicit filter) into a length-n global causal convolution evaluated via 2× FFT/IFFT in O(n log n) time.",
+          "origin": "Gu et al. (2021), S4, arXiv:2111.00396 §3; Poli et al. (2023), Hyena, arXiv:2302.10866",
+          "arithmetic": {
+            "expr": "10 n log₂(n) · d + 2nd²",
+            "terms": {
+              "nlognd": 10,
+              "nd2": 2
+            }
+          },
+          "bandwidth": {
+            "expr": "16nd + 128d (FP32, FFT butterfly fused)",
+            "terms": {
+              "nd": 16,
+              "d": 128
+            }
+          },
+          "depth": {
+            "expr": "O(log n)",
+            "kind": "log2n"
+          },
+          "notes": "Classic W1 Level 2 execution strategy: exact equivalence between LTI recurrence and global FFT convolution yields O(log n) depth!"
+        },
+        {
+          "id": "s5-mimo-scan-2022",
+          "name": "S5 · Scan",
+          "fullName": "S5 · Unified MIMO Diagonal Parallel Prefix Scan (FP32)",
+          "strategy": "Applies a single associative parallel prefix scan over a unified MIMO diagonal complex state — eliminating FFT padding and directly inspiring Mamba-1.",
+          "origin": "Smith, Warrington & Linderman (2022), S5, arXiv:2208.04933 §3",
+          "arithmetic": {
+            "expr": "2nd² + 64nd (MIMO diagonal scan)",
+            "terms": {
+              "nd2": 2,
+              "nd": 64
+            }
+          },
+          "bandwidth": {
+            "expr": "16nd + 128d (FP32)",
+            "terms": {
+              "nd": 16,
+              "d": 128
+            }
+          },
+          "depth": {
+            "expr": "O(log n)",
+            "kind": "log2n"
+          },
+          "notes": "Direct predecessor to Mamba-1 (M1 · Scan) — swaps S4 FFT for an associative scan inside W1 before Mamba adds input selectivity (W2)."
         }
       ]
     },
@@ -4755,6 +4834,84 @@
         "residual-linear-projection"
       ],
       "notes": "ICLR 2022 spotlight introducing kNN-augmented attention."
+    },
+    {
+      "id": "hippo-2020",
+      "name": "HiPPO (2020)",
+      "origin": "Gu, Dao, Ermon, Rudra & Ré (2020, NeurIPS 2020), HiPPO: Recurrent Memory with Optimal Polynomial Projections (arXiv:2008.07669)",
+      "summary": "Zero new (P, W, R) cells: mathematical theory formulating continuous history compression as online projection onto orthogonal polynomials (HiPPO-LegS) — yielding the fixed LTI transition matrix A inside Wkv5 (P1·W1·R0).",
+      "specs": "Continuous ODE x'(t) = A(t)x(t) + B(t)u(t) projecting signal history onto shifted Legendre / Laguerre polynomial bases.",
+      "trainingNote": "Direct mathematical foundation for S4, S4D, S5, and Mamba.",
+      "components": [
+        "rwkv-5-eagle-wkv",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Earliest Wkv5 (P1·W1·R0) ancestor in the atlas (August 2020)."
+    },
+    {
+      "id": "s4-2021",
+      "name": "S4 (2021)",
+      "origin": "Gu, Goel & Ré (2021, ICLR 2022), Efficiently Modeling Long Sequences with Structured State Spaces (arXiv:2111.00396)",
+      "summary": "Zero new (P, W, R) cells: turns HiPPO into a scalable deep SSM layer via Normal-Plus-Low-Rank (NPLR) parameterization — trained in O(n log n) via global FFT convolution (S4 · FFT) and decoded in O(1) per step.",
+      "specs": "D/NPLR structured matrix A, Cauchy kernel evaluation, dual FFT-conv / recurrent mode; 10K+ step sequences across audio, vision, and LRA.",
+      "trainingNote": "Sparked the modern sub-quadratic SSM revolution preceding Mamba.",
+      "components": [
+        "rwkv-5-eagle-wkv",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Canonical FFT-convolution SSM inside Wkv5 (P1·W1·R0)."
+    },
+    {
+      "id": "s4d-2022",
+      "name": "S4D (2022)",
+      "origin": "Gu, Gupta, Goel & Ré (2022, NeurIPS 2022), On the Parameterization and Initialization of Diagonal State Space Models (arXiv:2206.11893)",
+      "summary": "Zero new (P, W, R) cells: drops S4's low-rank correction to show purely diagonal complex SSMs match S4 (~85% LRA) when initialized with HiPPO-approximating spectra (S4D-LegS, S4D-Inv, S4D-Lin).",
+      "specs": "Diagonal complex state matrix A (no low-rank term); kernel generation simplifies to a few lines of code.",
+      "trainingNote": "Key simplification enabling S5, Mamba, and modern diagonal SSMs.",
+      "components": [
+        "rwkv-5-eagle-wkv",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Diagonalized S4 isotope inside Wkv5 (P1·W1·R0)."
+    },
+    {
+      "id": "s5-2022",
+      "name": "S5 (2022)",
+      "origin": "Smith, Warrington & Linderman (2022, ICLR 2023), Simplified State Space Layers for Sequence Modeling (arXiv:2208.04933)",
+      "summary": "Zero new (P, W, R) cells: replaces S4D's many independent SISO channels with one unified MIMO diagonal SSM computed via parallel prefix scan (S5 · Scan, O(log n) depth) — hitting 87.4% LRA and 98.5% Path-X.",
+      "specs": "Unified MIMO complex diagonal SSM + associative parallel prefix scan (eliminating FFT padding).",
+      "trainingNote": "Direct algorithmic bridge from S4 FFT convolutions to Mamba-1's selective parallel scan.",
+      "components": [
+        "rwkv-5-eagle-wkv",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Canonical W1 parallel-scan SSM inside Wkv5 (P1·W1·R0)."
+    },
+    {
+      "id": "hyena-2023",
+      "name": "Hyena (2023)",
+      "origin": "Poli et al. (2023, ICML 2023), Hyena Hierarchy: Towards Larger Convolutional Language Models (arXiv:2302.10866)",
+      "summary": "Zero new (P, W, R) cells: attention-free drop-in replacement interleaving implicitly parameterized global FFT convolutions (Wkv5 / S4 · FFT, P1·W1·R0) with token-wise data-controlled gating (2× faster at 8K, 100× at 64K).",
+      "specs": "Order-N recurrence of implicit neural-filter long convolutions (FFT, O(n log n)) + element-wise multiplicative gating.",
+      "trainingNote": "Filter remains fixed across positions (W1); token-wise gates modulate outputs without input-dependent state forgetting (W2).",
+      "components": [
+        "rwkv-5-eagle-wkv",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Flagship subquadratic convolutional LM milestone preceding Mamba."
     }
   ]
 }

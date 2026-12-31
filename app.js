@@ -2116,10 +2116,10 @@
 
     return `
       <div>
-        <div class="insp-kicker">6-Axis Unified Atlas · v0.27.0</div>
-        <h2 class="insp-title">120 Models, 23 Atoms</h2>
+        <div class="insp-kicker">6-Axis Unified Atlas · v0.28.0</div>
+        <h2 class="insp-title">125 Models, 23 Atoms</h2>
         <p class="insp-prose" style="margin-top:8px">
-          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${realizationCount} realizations</strong> · <strong>${molecules.length} molecules</strong> — opening <strong>P3 (<code>Ams</code>)</strong> and <strong>P5 (<code>Hnsw</code>)</strong> so <strong>all 7 rows (P0–P6) and all 5 columns (W0–W4) are live!</strong>
+          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${realizationCount} realizations</strong> · <strong>${molecules.length} molecules</strong> — adding <strong>HiPPO, S4, S4D, S5, and Hyena</strong> (with <code>S4 · FFT</code> &amp; <code>S5 · Scan</code> Level 2 algorithms on <code>Wkv5</code>) across all 7 rows (<strong>P0–P6</strong>) and all 5 columns (<strong>W0–W4</strong>)!
         </p>
       </div>
 

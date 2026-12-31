@@ -1,6 +1,6 @@
-# Token-State & Compute Atlas (`v0.27.0`)
+# Token-State & Compute Atlas (`v0.28.0`)
 
-One unified schema, two linked coordinate systems, and three separated levels of abstraction — **`23 / 124` canonical primitives**, **`37` plotted algorithms**, **`4` measured hardware realizations**, and **`120` molecules** spanning **ALL 7 Memory Growth rows (`P0–P6`)** and **ALL 5 Write Algebra columns (`W0–W4`)**!
+One unified schema, two linked coordinate systems, and three separated levels of abstraction — **`23 / 124` canonical primitives**, **`39` plotted algorithms**, **`4` measured hardware realizations**, and **`125` molecules** spanning **ALL 7 Memory Growth rows (`P0–P6`)** and **ALL 5 Write Algebra columns (`W0–W4`)**!
 
 The earlier 53-entry `v0.2.0` catalog remains preserved in Git at tag `v0.2.0-archive`.
 
@@ -19,7 +19,7 @@ $$M \mapsto \underbrace{(P, W, R)}_{\text{State Atlas (categorical)}} \;\oplus\;
 | **`Conv`** | `P1·W0·R0` | Causal Depthwise Conv1d | Gu & Dao (2023), `arXiv:2312.00752` | 1 | 0 |
 | **`Swa`** | `P1·W0·R1` | Sliding Window Attention | Beltagy et al. (2020), `arXiv:2004.05150` | 1 | 0 |
 | **`Eng`** | `P1·W0·R2` | Engram N-gram Lookup | DeepSeek (2026), `arXiv:2601.07372` | 1 | 0 |
-| **`Wkv5`** | `P1·W1·R0` | Matrix Linear Retention / WKV | **RetNet** (Jul 2023, `2307.08621`, prior) · RWKV-5 (2024, `2404.05892`) | 1 | 0 |
+| **`Wkv5`** | `P1·W1·R0` | Fixed-Transition Linear SSM / Retention / WKV | **HiPPO** (2020) → **S4/S4D/S5** (2021–22) → **Hyena** (2023) → **RetNet** (Jul 2023) → RWKV-5 (2024) | 3 | 0 |
 | **`Wkv4`** | `P1·W1·R1` | Fixed-Decay Normalized WKV | **Linear Attn** (2020, `2006.16236`, prior) · RWKV-4 (2023, `2305.13048`) | 1 | 0 |
 | **`S6`** | `P1·W2·R0` | Selective State Space / GLA | Mamba 1–3 (`2312.00752`, `2405.21060`, `2603.15569`) · GLA (`2312.06635`) | 3 | 0 |
 | **`mLstm`** | `P1·W2·R1` | mLSTM (Matrix LSTM) / GSA | Beck et al. (2024), `2405.04517` · GSA (`2409.07146`) | 1 | 0 |
@@ -36,10 +36,10 @@ $$M \mapsto \underbrace{(P, W, R)}_{\text{State Atlas (categorical)}} \;\oplus\;
 | **`Hnsw`** | **`P5·W4·R2`** | **HNSW-Indexed kNN Memory** | **Malkov & Yashunin** (2016, `1603.09320`) · **Memorizing Transformers** (`2203.08913`) | 1 | 0 |
 | **`Tri`** | **`P6·W4·R3`** | **Triangle Pair Update (Evoformer / Pairformer)** | **AlphaFold 2** (*Nature* 2021, `10.1038/s41586-021-03819-2`) · **AlphaFold 3** (`10.1038/s41586-024-07487-w`) | 1 | 0 |
 
-### Families Indexed (`120` Molecules)
+### Families Indexed (`125` Molecules)
 - **Foundations & Attention:** Transformer (`1706.03762`), MQA (`1911.02150`), GQA (`2305.13245`), MLA (`2405.04434`), FlashAttention 1–4 (`2205.14135`, `2307.08691`, `2407.08608`, `2603.05451`), Flash-Decoding (2023), Ring Attention (`2310.01889`)
 - **Diffusion LLMs:** D3PM (`2107.03006`), Diffusion-LM (`2205.14217`) / DiffuSeq (`2210.08933`), Plaid 1B (`2305.18619`), SEDD (`2310.16834`), MDLM (`2406.07524`), LLaDA 8B (`2502.09992`), BD3-LMs (`2503.09573`), Fast-dLLM (`2505.22618`) / dKV-Cache (`2505.15781`), Mercury (`2506.17298`) / Seed Diffusion (`2508.02193`), Dream 7B (`2508.15487`), LLaDA 2.0 100B (`2512.15745`), Gemini Diffusion (public release)
-- **RNNs, SSMs & Linear Attention:** LSTM (1997/2000), GRU (`1406.1078`), xLSTM (`2405.04517`, `2503.13427`), minLSTM/minGRU (`2410.01201`), Mamba 1–3, RWKV 4–8, FLA (`Linear Attention`, `GLA`, `BASED`, `HGRN2`, `DeltaNet`, `GSA`, `NSA`, `MoBA`, `FoX`, `PaTH`, `Log-Linear Attention`, `Comba`, `MesaNet`)
+- **RNNs, SSMs & Linear Attention:** **HiPPO (`2008.07669`), S4 (`2111.00396`), S4D (`2206.11893`), S5 (`2208.04933`), Hyena (`2302.10866`)**, LSTM (1997/2000), GRU (`1406.1078`), xLSTM (`2405.04517`, `2503.13427`), minLSTM/minGRU (`2410.01201`), Mamba 1–3, RWKV 4–8, FLA (`Linear Attention`, `GLA`, `BASED`, `HGRN2`, `DeltaNet`, `GSA`, `NSA`, `MoBA`, `FoX`, `PaTH`, `Log-Linear Attention`, `Comba`, `MesaNet`)
 - **Test-Time Learners:** TTT (`2407.04620`, `2504.05298`, `2505.23884`, `2512.23675`), Titans (`2501.00663`), MIRAS (`2504.13173`), ATLAS (`2505.23735`), Nested Learning / Hope (`2512.24695`)
 - **Sublinear / Quasilinear / Pair-State (`P3`, `P5`, `P6`):** **AMS $F_k$ Sketch** (`10.1006/jcss.1997.1545`), **HNSW** (`1603.09320`), **Memorizing Transformers** (`2203.08913`), **AlphaFold 2 Evoformer** (`10.1038/s41586-021-03819-2`), **AlphaFold 3 Pairformer** (`10.1038/s41586-024-07487-w`)
 - **Frontier Lab Lineages:** DeepSeek V2–V4.1, Qwen 1–4, Llama 1–4, Meta Muse, Gemma 1–4, Kimi, GLM, Nemotron, Mistral AI, Microsoft, MiniMax, AI21 Jamba, Zyphra Zamba, **IBM Granite (3.x / 4.0 Mamba-2)**, **AllenAI (OLMo 1–3, OLMoE, Molmo)**, **Tencent Hunyuan (Large / TurboS Mamba-2)**, **Cohere (Aya Expanse, Command A)**, **xAI (Grok-1)**, **StepFun (Step-3 MFA, Step 3.5 Flash)**, **Baidu (ERNIE 4.5)**
@@ -76,7 +76,7 @@ Selecting a primitive or molecule in **either** view opens the **same unified 3-
 
 - **Coordinate completeness $\ne$ `124` irreducible primitives:** Total partition guarantees every finite-precision mechanism lands in a unique slot — not that every valid slot is distinct, irreducible, or non-redundant.
 - **Asymptotic-in-$n$ grouping:** Slots classify scaling in sequence length $n$; width-$d$ capacity differences (e.g., `LSTM` $O(d)$ vs. `TTT-MLP`/`Titans-MLP` $O(d^2)$ inside `P1·W4·R3`) are captured in `stateProfile` and `isotopes[]`.
-- **Chronological precedence inside shared cells:** Existing canonical IDs are retained to avoid breaking links while crediting earlier occupants directly (e.g., **RetNet** July 2023 inside `Wkv5`; **Linear Attention** 2020 inside `Wkv4`).
+- **Chronological precedence inside shared cells:** Existing canonical IDs remain stable while earlier occupants are credited explicitly (e.g., **Linear Attention** 2020 inside `Wkv4`; **HiPPO → S4 → S4D → S5 → Hyena → RetNet** 2020–2023 inside `Wkv5`).
 - **Undecidability & representation gauge:** Minimal `(P, W, R)` is undecidable in general (Rice's theorem); bit-width conventions and Koopman lifting can shift apparent class.
 - **Algorithms $\ne$ new elements:** FlashAttention 1–4, Flash-Decoding, and Ring Attention share `Sda` (`P4·W0·R1`) as Level 2/3 entries.
 - **Public releases without standalone papers:** 14 standalone entries (`Qwen 4`, `Llama 4`, `Meta Muse`, `Codestral Mamba`, `Magistral`, `Mistral 3`, `MAI-Thinking-1`, `Jamba Reasoning 3B`, `Jamba 2`, `Granite 3.x`, `Granite 4.0`, `Command A`, `Grok-1`, `ERNIE 4.5`) plus `Gemini Diffusion` (grouped with Dream 7B / LLaDA 2.0) are marked explicitly as public releases with no unverified arXiv IDs asserted.
