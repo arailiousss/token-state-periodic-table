@@ -1,8 +1,9 @@
 // Generated deterministically from schema.json — do not edit by hand.
 window.ATLAS_SCHEMA = {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Unified Computational Atlas",
-  "version": "0.15.0",
-  "stage": "38-molecules-14-primitives",
+  "version": "0.16.0",
+  "stage": "43-molecules-14-primitives",
   "description": "One unified schema, two linked coordinate systems — categorical State Atlas (P × W × R) and quantitative Compute Atlas (A × B × D) — separating Primitives (elements & isotopes), Algorithms (allotropes), and Realizations (measured hardware properties).",
   "mapping": {
     "formula": "M ↦ (P, W, R)_State ⊕ (A, B, D)_Computation",
@@ -504,7 +505,11 @@ window.ATLAS_SCHEMA = {
         "nemotron-4-2024",
         "nemotron-h-2025",
         "nemotron-3-nano",
-        "nemotron-3-super-ultra"
+        "nemotron-3-super-ultra",
+        "mistral-7b-2023",
+        "mixtral-2024",
+        "magistral-2025",
+        "mistral-3-2025"
       ],
       "algorithms": [
         {
@@ -703,7 +708,12 @@ window.ATLAS_SCHEMA = {
         "nemotron-4-2024",
         "nemotron-h-2025",
         "nemotron-3-nano",
-        "nemotron-3-super-ultra"
+        "nemotron-3-super-ultra",
+        "mistral-7b-2023",
+        "mixtral-2024",
+        "codestral-mamba-2024",
+        "magistral-2025",
+        "mistral-3-2025"
       ],
       "algorithms": [
         {
@@ -796,7 +806,12 @@ window.ATLAS_SCHEMA = {
         "nemotron-4-2024",
         "nemotron-h-2025",
         "nemotron-3-nano",
-        "nemotron-3-super-ultra"
+        "nemotron-3-super-ultra",
+        "mistral-7b-2023",
+        "mixtral-2024",
+        "codestral-mamba-2024",
+        "magistral-2025",
+        "mistral-3-2025"
       ],
       "algorithms": [
         {
@@ -887,7 +902,12 @@ window.ATLAS_SCHEMA = {
         "nemotron-4-2024",
         "nemotron-h-2025",
         "nemotron-3-nano",
-        "nemotron-3-super-ultra"
+        "nemotron-3-super-ultra",
+        "mistral-7b-2023",
+        "mixtral-2024",
+        "codestral-mamba-2024",
+        "magistral-2025",
+        "mistral-3-2025"
       ],
       "algorithms": [
         {
@@ -978,7 +998,12 @@ window.ATLAS_SCHEMA = {
         "nemotron-4-2024",
         "nemotron-h-2025",
         "nemotron-3-nano",
-        "nemotron-3-super-ultra"
+        "nemotron-3-super-ultra",
+        "mistral-7b-2023",
+        "mixtral-2024",
+        "codestral-mamba-2024",
+        "magistral-2025",
+        "mistral-3-2025"
       ],
       "algorithms": [
         {
@@ -1156,7 +1181,8 @@ window.ATLAS_SCHEMA = {
         "rwkv-6-2024",
         "nemotron-h-2025",
         "nemotron-3-nano",
-        "nemotron-3-super-ultra"
+        "nemotron-3-super-ultra",
+        "codestral-mamba-2024"
       ],
       "algorithms": [
         {
@@ -1275,7 +1301,8 @@ window.ATLAS_SCHEMA = {
         "rwkv-8-2026",
         "nemotron-h-2025",
         "nemotron-3-nano",
-        "nemotron-3-super-ultra"
+        "nemotron-3-super-ultra",
+        "codestral-mamba-2024"
       ],
       "algorithms": [
         {
@@ -1474,7 +1501,9 @@ window.ATLAS_SCHEMA = {
         "muse-2026",
         "gemma-2-2024",
         "gemma-3-2025",
-        "gemma-4-2026"
+        "gemma-4-2026",
+        "mistral-7b-2023",
+        "mixtral-2024"
       ],
       "algorithms": [
         {
@@ -2299,6 +2328,89 @@ window.ATLAS_SCHEMA = {
         "residual-linear-projection"
       ],
       "notes": "Matches Nemotron 3 Nano's 7 canonical (P, W, R) primitives."
+    },
+    {
+      "id": "mistral-7b-2023",
+      "name": "Mistral 7B (2023)",
+      "origin": "Jiang et al. (2023), Mistral 7B (arXiv:2310.06825)",
+      "summary": "Zero new (P, W, R) cells: popularized rolling-buffer Sliding Window Attention (Swa, w=4096, P1·W0·R1) paired with GQA (Sda, P4·W0·R1), SwiGLU, RMSNorm, and RoPE.",
+      "specs": "7.3B dense, SWA (w=4096, rolling buffer KV cache) + GQA, SwiGLU, RMSNorm, RoPE.",
+      "trainingNote": "Beat Llama 2 13B and Llama 1 34B via SWA + GQA efficiency.",
+      "components": [
+        "sliding-window-attention",
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Foundation for Mixtral."
+    },
+    {
+      "id": "mixtral-2024",
+      "name": "Mixtral 8×7B / 8×22B",
+      "origin": "Jiang et al. (2024), Mixtral of Experts (arXiv:2401.04088)",
+      "summary": "Zero new (P, W, R) cells: replaces Mistral 7B's dense FFN with Sparse MoE (8 experts, top-2 routed per token — Ffn isotope P0·W0·R3).",
+      "specs": "8×7B: 46.7B total / 12.9B active; 8×22B: 141B / 39B active; GQA + SWA + top-2 MoE.",
+      "trainingNote": "Landmark open-weight Sparse MoE model proving top-2 routing at high throughput.",
+      "components": [
+        "sliding-window-attention",
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Same 6 canonical primitives as Mistral 7B."
+    },
+    {
+      "id": "codestral-mamba-2024",
+      "name": "Codestral Mamba",
+      "origin": "Mistral AI (2024 public release, co-designed with Gu & Dao)",
+      "summary": "Zero new (P, W, R) cells: pure Mamba-2 SSD (S6, P1·W2·R0) + short Conv1d (P1·W0·R0) 7.3B linear-time code model supporting 256k context.",
+      "specs": "7.3B pure Mamba-2 SSD, 256k ctx, O(1) decode state, Apache 2.0.",
+      "trainingNote": "Matches Mamba-2's exact 6 canonical primitives.",
+      "components": [
+        "selective-state-space-s6",
+        "causal-depthwise-conv1d",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Public release model card (no standalone arXiv ID asserted)."
+    },
+    {
+      "id": "magistral-2025",
+      "name": "Magistral (2025)",
+      "origin": "Mistral AI (2025 public release), Magistral Small & Medium",
+      "summary": "Zero new (P, W, R) cells: reasoning model built on Mistral Small/Medium 3 using pure ground-up RLVR (no external distillation traces).",
+      "specs": "Dense Sda + Ffn + Ln + Emb + Lin, trained with asynchronous pure text RLVR.",
+      "trainingNote": "RLVR is a post-training policy rather than a new sequence-state cell.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Public release documentation (no standalone arXiv ID asserted)."
+    },
+    {
+      "id": "mistral-3-2025",
+      "name": "Mistral 3 (Large 3 / Ministral)",
+      "origin": "Mistral AI (2025 public release), Mistral Large 3 & Ministral 3",
+      "summary": "Zero new (P, W, R) cells: Mistral Large 3 returns to Sparse MoE (675B / 41B active, native multimodal, 256k ctx); Ministral 3 (3B/8B/14B) uses Cascade Distillation.",
+      "specs": "Large 3: 675B / 41B active MoE, 256k ctx, Apache 2.0; Ministral 3: 3B/8B/14B dense via Cascade Distillation.",
+      "trainingNote": "Cascade Distillation is a pruning + logit-distillation training recipe.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Public release model cards (no standalone arXiv ID asserted)."
     }
   ]
 };
