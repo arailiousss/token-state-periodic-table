@@ -1,8 +1,8 @@
 // Generated deterministically from schema.json — do not edit by hand.
 window.ATLAS_SCHEMA = {
   "title": "Unified Computational Atlas",
-  "version": "0.13.0",
-  "stage": "27-molecules-14-primitives-all-w-cols",
+  "version": "0.14.0",
+  "stage": "34-molecules-14-primitives",
   "description": "One unified schema, two linked coordinate systems — categorical State Atlas (P × W × R) and quantitative Compute Atlas (A × B × D) — separating Primitives (elements & isotopes), Algorithms (allotropes), and Realizations (measured hardware properties).",
   "mapping": {
     "formula": "M ↦ (P, W, R)_State ⊕ (A, B, D)_Computation",
@@ -494,7 +494,13 @@ window.ATLAS_SCHEMA = {
         "gemma-1-2024",
         "gemma-2-2024",
         "gemma-3-2025",
-        "gemma-4-2026"
+        "gemma-4-2026",
+        "kimi-k1.5-2025",
+        "kimi-k2-2025",
+        "kimi-k2.5-2026",
+        "kimi-linear-2025",
+        "glm-4-2024",
+        "glm-4.5-2025"
       ],
       "algorithms": [
         {
@@ -681,7 +687,14 @@ window.ATLAS_SCHEMA = {
         "rwkv-5-2024",
         "rwkv-6-2024",
         "rwkv-7-2025",
-        "rwkv-8-2026"
+        "rwkv-8-2026",
+        "kimi-k1.5-2025",
+        "kimi-k2-2025",
+        "kimi-k2.5-2026",
+        "kimi-linear-2025",
+        "glm-4-2024",
+        "glm-4.5-2025",
+        "glm-5-2026"
       ],
       "algorithms": [
         {
@@ -763,7 +776,14 @@ window.ATLAS_SCHEMA = {
         "rwkv-5-2024",
         "rwkv-6-2024",
         "rwkv-7-2025",
-        "rwkv-8-2026"
+        "rwkv-8-2026",
+        "kimi-k1.5-2025",
+        "kimi-k2-2025",
+        "kimi-k2.5-2026",
+        "kimi-linear-2025",
+        "glm-4-2024",
+        "glm-4.5-2025",
+        "glm-5-2026"
       ],
       "algorithms": [
         {
@@ -843,7 +863,14 @@ window.ATLAS_SCHEMA = {
         "rwkv-5-2024",
         "rwkv-6-2024",
         "rwkv-7-2025",
-        "rwkv-8-2026"
+        "rwkv-8-2026",
+        "kimi-k1.5-2025",
+        "kimi-k2-2025",
+        "kimi-k2.5-2026",
+        "kimi-linear-2025",
+        "glm-4-2024",
+        "glm-4.5-2025",
+        "glm-5-2026"
       ],
       "algorithms": [
         {
@@ -923,7 +950,14 @@ window.ATLAS_SCHEMA = {
         "rwkv-5-2024",
         "rwkv-6-2024",
         "rwkv-7-2025",
-        "rwkv-8-2026"
+        "rwkv-8-2026",
+        "kimi-k1.5-2025",
+        "kimi-k2-2025",
+        "kimi-k2.5-2026",
+        "kimi-linear-2025",
+        "glm-4-2024",
+        "glm-4.5-2025",
+        "glm-5-2026"
       ],
       "algorithms": [
         {
@@ -978,13 +1012,15 @@ window.ATLAS_SCHEMA = {
         "DeltaProduct (Siems et al., NeurIPS 2025): α_t = 1, n_h > 1 Householder reflections/token",
         "Gated DeltaProduct (Siems et al., NeurIPS 2025): α_t ∈ (0, 1), n_h > 1 Householder reflections/token",
         "RWKV-7 Goose (Peng et al., 2025, arXiv:2503.14456): generalized delta rule with vector-valued decay diag(w_t) + relaxed value replacement (−κ̂_tᵀ (a_t ⊙ κ̂_t))",
+        "KDA — Kimi Delta Attention (Moonshot AI, 2025, arXiv:2510.26692): fine-grained per-channel diagonal gating diag(α_t) + DPLR chunkwise WY; Complex KDA (CKDA, 2026) adds 2D rotations",
         "β_t ∈ [0, 1] (contractive / PSD) vs. β_t ∈ [0, 2] (negative eigenvalues / reflections)"
       ],
       "molecules": [
         "qwen-3.5-hybrid",
         "qwen-4-2026",
         "rwkv-7-2025",
-        "rwkv-8-2026"
+        "rwkv-8-2026",
+        "kimi-linear-2025"
       ],
       "algorithms": [
         {
@@ -1270,7 +1306,8 @@ window.ATLAS_SCHEMA = {
         "deepseek-v3.2-2025",
         "deepseek-v4-2026",
         "deepseek-v4.1-2026",
-        "qwen-4-2026"
+        "qwen-4-2026",
+        "glm-5-2026"
       ],
       "algorithms": [
         {
@@ -2052,6 +2089,119 @@ window.ATLAS_SCHEMA = {
         "residual-linear-projection"
       ],
       "notes": "Dramatic Compute Atlas outlier: integer ops & bytes orders of magnitude below neural attention at D=O(n)."
+    },
+    {
+      "id": "kimi-k1.5-2025",
+      "name": "Kimi k1.5 (2025)",
+      "origin": "Kimi Team, Moonshot AI (2025), Kimi k1.5: Scaling Reinforcement Learning with LLMs (arXiv:2501.12599)",
+      "summary": "Zero new (P, W, R) cells: joint text+vision Transformer (Sda, Ffn, Ln, Emb, Lin) scaling long-CoT RL to 128k context without MCTS/value models, paired with long2short distillation.",
+      "specs": "Multimodal Transformer, 128k RL rollouts, partial rollout infra, long2short DPO/rejection distillation.",
+      "trainingNote": "RL scaling and long2short are post-training policies rather than new sequence-state elements.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Shares exact base primitives with Transformer (2017)."
+    },
+    {
+      "id": "kimi-k2-2025",
+      "name": "Kimi K2 (2025)",
+      "origin": "Kimi Team, Moonshot AI (2025), Kimi K2: Open Agentic Intelligence (arXiv:2507.20534)",
+      "summary": "Zero new (P, W, R) cells: 1T total / 32B active MoE (Ffn) paired with MLA (Sda isotope), trained spike-free on 15.5T tokens using the MuonClip optimizer (QK-clip).",
+      "specs": "1T total / 32B active MoE, MLA, MuonClip optimizer, 15.5T tokens, agentic RL post-training.",
+      "trainingNote": "MuonClip (QK-clip) is a training optimizer stabilizing attention logits.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Same 5 canonical primitives as DeepSeek-V2/V3."
+    },
+    {
+      "id": "kimi-k2.5-2026",
+      "name": "Kimi K2.5 (2026)",
+      "origin": "Kimi Team, Moonshot AI (2026), Kimi K2.5: Visual Agentic Intelligence (arXiv:2602.02276)",
+      "summary": "Zero new (P, W, R) cells: jointly pretrained text+vision evolution of Kimi K2 (MLA + MoE) with parallel sub-agent Agent Swarm orchestration (up to 4.5× latency reduction).",
+      "specs": "Native text+vision MoE + MLA, zero-vision SFT + joint RL, parallel Agent Swarm orchestration.",
+      "trainingNote": "Agent Swarm is an inference orchestration primitive rather than a new layer cell.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Same 5 canonical primitives as Kimi K2."
+    },
+    {
+      "id": "kimi-linear-2025",
+      "name": "Kimi Linear / KDA",
+      "origin": "Kimi Team, Moonshot AI (2025), Kimi Linear: An Expressive, Efficient Attention Architecture (arXiv:2510.26692)",
+      "summary": "Zero new (P, W, R) cells — 3:1 hybrid pairing 3× Kimi Delta Attention (KDA, Gdn isotope P1·W3·R0 with per-channel diagonal gating & DPLR chunkwise WY) + 1× MLA (Sda isotope P4·W0·R1). Extended by Complex KDA (CKDA, 2026).",
+      "specs": "3:1 KDA + MLA hybrid, DPLR chunkwise WY algorithm, 75% KV reduction, up to 6× decode throughput at 1M ctx.",
+      "trainingNote": "Mirrors Qwen 3.5's 3:1 hybrid pattern, swapping GQA for MLA as the global layer.",
+      "components": [
+        "gated-deltanet",
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "KDA shares P1·W3·R0 directly with Gated DeltaNet, DeltaProduct, and RWKV-7 Goose."
+    },
+    {
+      "id": "glm-4-2024",
+      "name": "GLM-130B / GLM-4",
+      "origin": "GLM Team, Zhipu AI (2024), ChatGLM: A Family of Large Language Models from GLM-130B to GLM-4 All Tools (arXiv:2406.12793)",
+      "summary": "Zero new (P, W, R) cells: classic dense Transformer backbone (Sda, SwiGLU Ffn, RMSNorm Ln, RoPE Lin, Emb) paired with multi-stage alignment and native All Tools orchestration.",
+      "specs": "GLM-130B through GLM-4 dense lineup, All Tools (browsing, code, vision) agentic wrapper.",
+      "trainingNote": "All 5 layer components match the Transformer / Llama baseline.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Foundation leading into GLM-4.5 MoE and GLM-5 sparse attention."
+    },
+    {
+      "id": "glm-4.5-2025",
+      "name": "GLM-4.5 (2025)",
+      "origin": "GLM Team, Zhipu AI (2025), GLM-4.5: Agentic, Reasoning, and Coding Foundation Models (arXiv:2508.06471)",
+      "summary": "Zero new (P, W, R) cells: deeper-yet-narrower MoE (355B total / 32B active, Ffn isotope) + Sda + hybrid thinking/non-thinking modes trained on 23T tokens with slime async RL.",
+      "specs": "355B / 32B active MoE (+ Air variant), 23T tokens, slime async RL infrastructure, hybrid thinking.",
+      "trainingNote": "Also paired with GLM-4.5V (arXiv:2507.01006) multimodal RLCS reasoning.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Same 5 canonical primitives before GLM-5 adopts DSA."
+    },
+    {
+      "id": "glm-5-2026",
+      "name": "GLM-5 (2026)",
+      "origin": "GLM Team, Zhipu AI (2026), GLM-5: from Vibe Coding to Agentic Engineering (arXiv:2602.15763)",
+      "summary": "Zero new (P, W, R) cells: adopts DeepSeek Sparse Attention (Dsa, P4·W0·R2) alongside MoE (Ffn) and async RL for long-horizon agentic engineering.",
+      "specs": "DSA sparse attention (P4·W0·R2) + MoE + async RL pipeline for long-context coding agents.",
+      "trainingNote": "Third independent frontier family converging on Dsa (P4·W0·R2) after DeepSeek-V3.2/V4 and Qwen 4!",
+      "components": [
+        "deepseek-sparse-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Independent cross-lab convergence on sparse indexed linear-KV attention."
     }
   ]
 };

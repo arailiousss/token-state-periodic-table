@@ -1649,10 +1649,10 @@
 
     return `
       <div>
-        <div class="insp-kicker">6-Axis Unified Atlas · v0.13.0</div>
-        <h2 class="insp-title">All 5 Write Columns Live</h2>
+        <div class="insp-kicker">6-Axis Unified Atlas · v0.14.0</div>
+        <h2 class="insp-title">34 Models, 14 Atoms</h2>
         <p class="insp-prose" style="margin-top:8px">
-          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${molecules.length} molecules</strong> — <strong>RWKV 4–8</strong> fills <code>W1</code> (<code>Wkv4</code>, <code>Wkv5</code>) and opens our first <code>W4</code> cell (<code>Rosa</code>, <code>P4·W4·R2</code>).
+          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${molecules.length} molecules</strong> — adding all of <strong>Kimi</strong> (incl. <code>KDA</code> in <code>P1·W3·R0</code>) and <strong>GLM</strong> (incl. <code>DSA</code> in <code>P4·W0·R2</code>) with zero new slots needed.
         </p>
       </div>
 
