@@ -1,8 +1,9 @@
-# Token-State & Compute Atlas (`v0.7.0` — Attention KV Ladder & GDN Family)
+# Token-State & Compute Atlas (`v0.8.0` — Attention, GDN & Mamba Trilogy)
 
-One unified schema, two linked coordinate systems, and three separated levels of abstraction — **`6 / 124` primitives**, **`12` algorithms**, **`2` molecules** (`Transformer (2017)`, `DeepSeek-V2 (2024)`). Covers:
+One unified schema, two linked coordinate systems, and three separated levels of abstraction — **`8 / 124` primitives**, **`16` algorithms**, **`5` molecules** (`Transformer (2017)`, `DeepSeek-V2 (2024)`, `Mamba-1 (2023)`, `Mamba-2 (2024)`, `Mamba-3 (2026)`). Covers:
 - *Attention Is All You Need* (Vaswani et al., 2017, `arXiv:1706.03762`)
-- **MQA** (Shazeer, 2019, `arXiv:1911.02150`), **GQA** (Ainslie et al., EMNLP 2023, `arXiv:2305.13245`), and **MLA** (DeepSeek-V2, 2024, `arXiv:2405.04434`) — all isotopes of **`Sda` (`P4 · W0 · R1`)** separating cleanly along Data Movement (`B`)!
+- **MQA** (Shazeer, 2019, `arXiv:1911.02150`), **GQA** (Ainslie et al., EMNLP 2023, `arXiv:2305.13245`), and **MLA** (DeepSeek-V2, 2024, `arXiv:2405.04434`) — all isotopes of **`Sda` (`P4 · W0 · R1`)** separating along Data Movement (`B`).
+- **Mamba-1** (Gu & Dao, 2023/COLM 2024, `arXiv:2312.00752`), **Mamba-2 / SSD** (Dao & Gu, ICML 2024, `arXiv:2405.21060`), and **Mamba-3** (Lahoti et al., 2026, `arXiv:2603.15569`) — opening **`S6` (`P1 · W2 · R0`)** (real diagonal → scalar·I → commutative complex $SO(2)$ RoPE + trapezoidal + MIMO) and **`Conv` (`P1 · W0 · R0`, `d_conv = 4`)**.
 - **Gated DeltaNet** (Yang, Kautz & Hatamizadeh, ICLR 2025, `arXiv:2412.06464`) with **Gated DeltaProduct** (Siems et al., NeurIPS 2025, `arXiv:2502.10297`) as its rank-$n_h$ isotope inside **`P1 · W3 · R0`**.
 
 The previous 53-entry `v0.2.0` catalog remains preserved in Git at tag `v0.2.0-archive`.

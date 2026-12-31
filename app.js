@@ -627,12 +627,14 @@
       }
     }
 
-    // Interactive plotted points with smart collision-free label placement
+    // Interactive plotted points (two-layer SVG: all circles below, all labels on top so no dot ever masks a label)
     let ptsSvg = "";
+    let labelsSvg = "";
     const sel = state.selection;
     const labelOffsets = {
       "emb-gather-2017": { dx: 0, dy: -13, anchor: "middle" },
-      "ln-post-2017": { dx: 11, dy: 4, anchor: "start" },
+      "ln-post-2017": { dx: 11, dy: -12, anchor: "start" },
+      "conv1d-k4-2023": { dx: 11, dy: 14, anchor: "start" },
       "lin-gemm-2017": { dx: 0, dy: -13, anchor: "middle" },
       "ffn-dense-2017": { dx: 11, dy: 4, anchor: "start" },
       "sda-prefill-naive-2017": { dx: 12, dy: 4, anchor: "start" },
@@ -641,25 +643,33 @@
       "mla-decode-2024": { dx: 12, dy: 2, anchor: "start" },
       "mqa-decode-2019": { dx: -12, dy: 10, anchor: "end" },
       "gdn-seq-2025": { dx: -12, dy: 4, anchor: "end" },
-      "gdn-chunk-wy-2025": { dx: -12, dy: 12, anchor: "end" },
-      "gdp-chunk-wy-2025": { dx: 12, dy: -10, anchor: "start" },
+      "gdn-chunk-wy-2025": { dx: 12, dy: 40, anchor: "start" },
+      "gdp-chunk-wy-2025": { dx: 12, dy: -8, anchor: "start" },
+      "mamba1-scan-2023": { dx: -14, dy: 30, anchor: "end" },
+      "mamba2-ssd-2024": { dx: -14, dy: -22, anchor: "end" },
+      "mamba3-mimo-2026": { dx: -14, dy: 2, anchor: "end" },
     };
     if (pair === "AD" || pair === "BD") {
-      labelOffsets["ln-post-2017"] = { dx: 0, dy: -13, anchor: "middle" };
-      labelOffsets["ffn-dense-2017"] = { dx: 0, dy: -13, anchor: "middle" };
-      labelOffsets["lin-gemm-2017"] = { dx: 0, dy: -26, anchor: "middle" };
+      labelOffsets["ln-post-2017"] = { dx: 0, dy: -14, anchor: "middle" };
+      labelOffsets["conv1d-k4-2023"] = { dx: 0, dy: -27, anchor: "middle" };
+      labelOffsets["ffn-dense-2017"] = { dx: 11, dy: -12, anchor: "start" };
+      labelOffsets["lin-gemm-2017"] = { dx: 0, dy: -14, anchor: "middle" };
       labelOffsets["sda-prefill-naive-2017"] = { dx: 11, dy: 4, anchor: "start" };
       labelOffsets["sda-decode-kv-2017"] = { dx: 11, dy: -12, anchor: "start" };
-      labelOffsets["gqa-decode-2023"] = { dx: 11, dy: 2, anchor: "start" };
-      labelOffsets["mla-decode-2024"] = { dx: -11, dy: -12, anchor: "end" };
-      labelOffsets["mqa-decode-2019"] = { dx: -11, dy: 14, anchor: "end" };
+      labelOffsets["gqa-decode-2023"] = { dx: 12, dy: 6, anchor: "start" };
+      labelOffsets["mla-decode-2024"] = { dx: -12, dy: -14, anchor: "end" };
+      labelOffsets["mqa-decode-2019"] = { dx: -12, dy: 18, anchor: "end" };
       labelOffsets["gdn-seq-2025"] = { dx: -12, dy: 4, anchor: "end" };
-      labelOffsets["gdn-chunk-wy-2025"] = { dx: -12, dy: 12, anchor: "end" };
-      labelOffsets["gdp-chunk-wy-2025"] = { dx: 12, dy: -10, anchor: "start" };
+      labelOffsets["gdn-chunk-wy-2025"] = { dx: 12, dy: 18, anchor: "start" };
+      labelOffsets["gdp-chunk-wy-2025"] = { dx: 12, dy: -4, anchor: "start" };
+      labelOffsets["mamba1-scan-2023"] = { dx: -12, dy: 4, anchor: "end" };
+      labelOffsets["mamba2-ssd-2024"] = { dx: -12, dy: -10, anchor: "end" };
+      labelOffsets["mamba3-mimo-2026"] = { dx: -12, dy: 10, anchor: "end" };
     }
     if (pair === "BD") {
       labelOffsets["emb-gather-2017"] = { dx: -14, dy: -14, anchor: "end" };
       labelOffsets["ln-post-2017"] = { dx: -14, dy: -27, anchor: "end" };
+      labelOffsets["conv1d-k4-2023"] = { dx: -14, dy: -40, anchor: "end" };
       labelOffsets["lin-gemm-2017"] = { dx: 10, dy: -14, anchor: "start" };
       labelOffsets["ffn-dense-2017"] = { dx: 11, dy: -14, anchor: "start" };
       labelOffsets["sda-decode-kv-2017"] = { dx: 11, dy: -4, anchor: "start" };
@@ -667,8 +677,11 @@
       labelOffsets["mla-decode-2024"] = { dx: -11, dy: -12, anchor: "end" };
       labelOffsets["mqa-decode-2019"] = { dx: -11, dy: 14, anchor: "end" };
       labelOffsets["gdn-seq-2025"] = { dx: -12, dy: 4, anchor: "end" };
-      labelOffsets["gdn-chunk-wy-2025"] = { dx: -12, dy: 10, anchor: "end" };
+      labelOffsets["gdn-chunk-wy-2025"] = { dx: 0, dy: 24, anchor: "middle" };
       labelOffsets["gdp-chunk-wy-2025"] = { dx: 12, dy: -12, anchor: "start" };
+      labelOffsets["mamba1-scan-2023"] = { dx: -12, dy: 4, anchor: "end" };
+      labelOffsets["mamba2-ssd-2024"] = { dx: -12, dy: -10, anchor: "end" };
+      labelOffsets["mamba3-mimo-2026"] = { dx: -12, dy: 10, anchor: "end" };
     }
 
     pts.forEach((pt) => {
@@ -690,19 +703,21 @@
           <title>${escapeHtml(tip)}</title>
           <circle class="pt-ring" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="12" fill="${clr}" opacity="0.16" />
           <circle class="pt-core" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6" fill="${clr}" stroke="var(--bg-surface)" stroke-width="1.8" />
-          <text x="${labelX.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="${off.anchor}"
-            font-family="var(--font-mono)" font-size="10.2" font-weight="700" fill="var(--ink-primary)"
-            paint-order="stroke" stroke="var(--bg-surface)" stroke-width="3.2" stroke-linejoin="round">
-            ${escapeHtml(pt.alg.name)}
-          </text>
         </g>
+      `;
+      labelsSvg += `
+        <text x="${labelX.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="${off.anchor}"
+          font-family="var(--font-mono)" font-size="10.2" font-weight="700" fill="var(--ink-primary)"
+          paint-order="stroke" stroke="var(--bg-surface)" stroke-width="3.2" stroke-linejoin="round" style="pointer-events:none">
+          ${escapeHtml(pt.alg.name)}
+        </text>
       `;
     });
 
     const cornerLabel = isPlain
       ? `↙ Better: lower ${xDom.short.toLowerCase()} & ${yDom.short.toLowerCase()}`
       : `↙ Pareto optimum (lower ${xId} & lower ${yId})`;
-    const cornerY = pair === "AB" ? padT + ph - 10 : padT + ph - 50;
+    const cornerY = pair === "AB" ? padT + ph - 10 : padT + ph - 64;
     const cornerSvg = `
       <text x="${padL + 10}" y="${cornerY}" font-family="var(--font-mono)" font-size="9.5" fill="var(--r1)" font-weight="600" opacity="0.88"
         paint-order="stroke" stroke="var(--bg-surface)" stroke-width="3">
@@ -720,6 +735,7 @@
         ${cornerSvg}
         ${emptySvg}
         ${ptsSvg}
+        ${labelsSvg}
         <text x="${(padL + pw / 2).toFixed(1)}" y="${H - 14}" text-anchor="middle"
           font-family="var(--font-sans)" font-size="12" font-weight="600" fill="var(--ink-secondary)">
           ${escapeHtml(xDom.label)}  ·  ${isPlain ? `length ${fmtHumanN(n)}, width ${d}` : `n = ${fmtHumanN(n)}, d = ${d}`}
@@ -1612,10 +1628,10 @@
 
     return `
       <div>
-        <div class="insp-kicker">6-Axis Unified Atlas · v0.7.0</div>
-        <h2 class="insp-title">Isotopes &amp; Families</h2>
+        <div class="insp-kicker">6-Axis Unified Atlas · v0.8.0</div>
+        <h2 class="insp-title">Mamba Trilogy + Attention</h2>
         <p class="insp-prose" style="margin-top:8px">
-          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${molecules.length} molecules</strong> — MQA, GQA &amp; MLA share <code>Sda</code> (<code>P4·W0·R1</code>) and separate on Data Movement (<code>B</code>).
+          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${molecules.length} molecules</strong> — compare <code>S6</code> (Mamba-1/2/3 in <code>W2</code>), <code>Gdn</code> (<code>W3</code>), and <code>Sda</code> (<code>P4</code>).
         </p>
       </div>
 
