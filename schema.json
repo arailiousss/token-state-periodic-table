@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Unified Computational Atlas",
-  "version": "0.20.0",
-  "stage": "71-molecules-17-primitives",
+  "version": "0.21.0",
+  "stage": "79-molecules-17-primitives",
   "description": "One unified schema, two linked coordinate systems — categorical State Atlas (P × W × R) and quantitative Compute Atlas (A × B × D) — separating Primitives (elements & isotopes), Algorithms (allotropes), and Realizations (measured hardware properties).",
   "mapping": {
     "formula": "M ↦ (P, W, R)_State ⊕ (A, B, D)_Computation",
@@ -530,7 +530,8 @@
         "jamba-2-2025",
         "zamba-1-2024",
         "zamba2-2024",
-        "zamba2-vl-2026"
+        "zamba2-vl-2026",
+        "ttt-video-2025"
       ],
       "algorithms": [
         {
@@ -759,7 +760,15 @@
         "zamba2-2024",
         "zamba2-vl-2026",
         "xlstm-2024",
-        "xlstm-7b-2025"
+        "xlstm-7b-2025",
+        "ttt-2024",
+        "ttt-video-2025",
+        "lact-2025",
+        "ttt-e2e-2025",
+        "titans-2025",
+        "miras-2025",
+        "atlas-behrouz-2025",
+        "nested-learning-hope-2025"
       ],
       "algorithms": [
         {
@@ -882,7 +891,15 @@
         "zamba2-2024",
         "zamba2-vl-2026",
         "xlstm-2024",
-        "xlstm-7b-2025"
+        "xlstm-7b-2025",
+        "ttt-2024",
+        "ttt-video-2025",
+        "lact-2025",
+        "ttt-e2e-2025",
+        "titans-2025",
+        "miras-2025",
+        "atlas-behrouz-2025",
+        "nested-learning-hope-2025"
       ],
       "algorithms": [
         {
@@ -1006,7 +1023,15 @@
         "gru-2014",
         "xlstm-2024",
         "min-rnn-2024",
-        "xlstm-7b-2025"
+        "xlstm-7b-2025",
+        "ttt-2024",
+        "ttt-video-2025",
+        "lact-2025",
+        "ttt-e2e-2025",
+        "titans-2025",
+        "miras-2025",
+        "atlas-behrouz-2025",
+        "nested-learning-hope-2025"
       ],
       "algorithms": [
         {
@@ -1130,7 +1155,15 @@
         "gru-2014",
         "xlstm-2024",
         "min-rnn-2024",
-        "xlstm-7b-2025"
+        "xlstm-7b-2025",
+        "ttt-2024",
+        "ttt-video-2025",
+        "lact-2025",
+        "ttt-e2e-2025",
+        "titans-2025",
+        "miras-2025",
+        "atlas-behrouz-2025",
+        "nested-learning-hope-2025"
       ],
       "algorithms": [
         {
@@ -1186,14 +1219,21 @@
         "Gated DeltaProduct (Siems et al., NeurIPS 2025): α_t ∈ (0, 1), n_h > 1 Householder reflections/token",
         "RWKV-7 Goose (Peng et al., 2025, arXiv:2503.14456): generalized delta rule with vector-valued decay diag(w_t) + relaxed value replacement (−κ̂_tᵀ (a_t ⊙ κ̂_t))",
         "KDA — Kimi Delta Attention (Moonshot AI, 2025, arXiv:2510.26692): fine-grained per-channel diagonal gating diag(α_t) + DPLR chunkwise WY; Complex KDA (CKDA, 2026) adds 2D rotations",
-        "β_t ∈ [0, 1] (contractive / PSD) vs. β_t ∈ [0, 2] (negative eigenvalues / reflections)"
+        "β_t ∈ [0, 1] (contractive / PSD) vs. β_t ∈ [0, 2] (negative eigenvalues / reflections)",
+        "TTT-Linear (Sun et al., 2024, arXiv:2407.04620): f(k)=Wk with L2 loss → exact Delta Rule gradient 2(Wk−v)kᵀ",
+        "Titans-Linear / Momentum (arXiv:2501.00663): linear memory + surprise momentum (S_t, M_t) stays affine in W3"
       ],
       "molecules": [
         "qwen-3.5-hybrid",
         "qwen-4-2026",
         "rwkv-7-2025",
         "rwkv-8-2026",
-        "kimi-linear-2025"
+        "kimi-linear-2025",
+        "ttt-2024",
+        "titans-2025",
+        "miras-2025",
+        "atlas-behrouz-2025",
+        "nested-learning-hope-2025"
       ],
       "algorithms": [
         {
@@ -1448,7 +1488,9 @@
         "zamba-1-2024",
         "zamba2-2024",
         "zamba2-vl-2026",
-        "xlstm-2024"
+        "xlstm-2024",
+        "ttt-2024",
+        "titans-2025"
       ],
       "algorithms": [
         {
@@ -1653,7 +1695,13 @@
         "mistral-7b-2023",
         "mixtral-2024",
         "yoco-2024",
-        "samba-2024"
+        "samba-2024",
+        "lact-2025",
+        "ttt-e2e-2025",
+        "titans-2025",
+        "miras-2025",
+        "atlas-behrouz-2025",
+        "nested-learning-hope-2025"
       ],
       "algorithms": [
         {
@@ -1925,11 +1973,23 @@
       "isotopes": [
         "Classic LSTM (1997, doi:10.1162/neco.1997.9.8.1735): constant error carousel + input/output gates",
         "Forget-Gate LSTM (Gers et al., 2000, doi:10.1162/089976600300015015): adaptive cell forgetting f_t",
-        "sLSTM (Beck et al., 2024, arXiv:2405.04517): exponential gating + normalizer + multi-head memory mixing"
+        "sLSTM (Beck et al., 2024, arXiv:2405.04517): exponential gating + normalizer + multi-head memory mixing",
+        "TTT-MLP (Sun et al., 2024, arXiv:2407.04620): 2-layer MLP hidden state updated via online GD (O(d²) associative isotope of P1·W4·R3)",
+        "Titans-MLP (Behrouz et al., 2025, arXiv:2501.00663): deep MLP memory + surprise momentum + forgetting gate",
+        "LaCT (Zhang et al., 2025, arXiv:2505.23884): 2K–1M-token large-chunk TTT with Muon online updates",
+        "MIRAS / ATLAS / Hope (2025, arXiv:2504.13173 / 2505.23735 / 2512.24695): generalized attentional bias, Omega rule & continuum multi-timescale memories"
       ],
       "molecules": [
         "lstm-1997",
-        "xlstm-2024"
+        "xlstm-2024",
+        "ttt-2024",
+        "ttt-video-2025",
+        "lact-2025",
+        "ttt-e2e-2025",
+        "titans-2025",
+        "miras-2025",
+        "atlas-behrouz-2025",
+        "nested-learning-hope-2025"
       ],
       "algorithms": [
         {
@@ -3198,6 +3258,148 @@
         "residual-linear-projection"
       ],
       "notes": "Open-weight 7B scaled mLSTM foundation model (NXAI / JKU Linz)."
+    },
+    {
+      "id": "ttt-2024",
+      "name": "TTT (Linear & MLP)",
+      "origin": "Sun et al. (2024), Learning to (Learn at Test Time): RNNs with Expressive Hidden States (arXiv:2407.04620)",
+      "summary": "Zero new (P, W, R) cells: hidden state IS an inner model updated by self-supervised GD at test time (W_t = W_{t−1} − η∇ℓ). Splits right across W3|W4: TTT-Linear reduces to the Delta Rule (Gdn, P1·W3·R0); TTT-MLP lands in P1·W4·R3 (O(d²) nonlinear MLP isotope).",
+      "specs": "TTT-Linear: f(x)=Wx (equivalent to Delta Rule / Gdn); TTT-MLP: 2-layer nonlinear MLP updated online inside the forward pass; linear O(n) complexity.",
+      "trainingNote": "Textbook split showing how linear inner models stay in W3 (affine scan) while nonlinear MLP inner models cross into W4 (general nonlinear).",
+      "components": [
+        "gated-deltanet",
+        "lstm-cell",
+        "causal-depthwise-conv1d",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Note: P1·W4·R3 groups TTT-MLP with LSTM asymptotically in n, differing sharply in d-capacity (O(d²) vs O(d))."
+    },
+    {
+      "id": "ttt-video-2025",
+      "name": "TTT-Video (2025)",
+      "origin": "Dalal et al. / Sun et al. (2025), One-Minute Video Generation with Test-Time Training (arXiv:2504.05298)",
+      "summary": "Zero new (P, W, R) cells: injects TTT-MLP fast-weight layers (P1·W4·R3 isotope) into a pre-trained video Transformer (Sda/Swa) to generate coherent one-minute multi-scene videos.",
+      "specs": "Pre-trained video Transformer augmented with expressive TTT-MLP layers for long-horizon temporal coherence across storyboard scenes.",
+      "trainingNote": "Uses TTT-MLP as a high-capacity O(1)-in-n temporal state paired with attention.",
+      "components": [
+        "lstm-cell",
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "First demonstration of TTT scaling to long-form multi-scene video synthesis."
+    },
+    {
+      "id": "lact-2025",
+      "name": "LaCT (TTT Done Right)",
+      "origin": "Zhang et al. (2025), Test-Time Training Done Right (arXiv:2505.23884, MIT & Adobe Research)",
+      "summary": "Zero new (P, W, R) cells: Large Chunk Test-Time Training (2K–1M-token chunks!) boosts GPU FLOPs utilization orders of magnitude, scales nonlinear TTT states up to 40% of params, and supports Muon online updates.",
+      "specs": "Chunk size 2K–1M tokens; no custom CUDA kernels needed; validated on language, novel-view synthesis, and 14B autoregressive video diffusion.",
+      "trainingNote": "Pure Level 2 execution breakthrough: replaces tiny 16–64-token online steps with hardware-saturated large chunks.",
+      "components": [
+        "lstm-cell",
+        "sliding-window-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Also generalizes TTT beyond 1D sequences to sets and N-D grids."
+    },
+    {
+      "id": "ttt-e2e-2025",
+      "name": "TTT-E2E (2025)",
+      "origin": "Tandon et al. / Sun et al. (2025), End-to-End Test-Time Training for Long Context (arXiv:2512.23675)",
+      "summary": "Zero new (P, W, R) cells: replaces standalone TTT layers with a sliding-window Transformer (Swa, P1·W0·R1) whose weights continually update via next-token prediction at test time (meta-learned initialization).",
+      "specs": "Constant inference latency (2.7× faster than full attention at 128K ctx) while matching full-attention scaling with context length.",
+      "trainingNote": "End-to-end continual-learning framing of long context: short-term Swa + fast-weight adaptation in Ffn/Lin (P1·W4·R3 equivalent).",
+      "components": [
+        "sliding-window-attention",
+        "lstm-cell",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Strictly O(1)-in-n KV footprint with full-attention-like context scaling."
+    },
+    {
+      "id": "titans-2025",
+      "name": "Titans (MAC / MAG / MAL)",
+      "origin": "Behrouz, Zhong & Mirrokni (2025), Titans: Learning to Memorize at Test Time (arXiv:2501.00663, Google Research)",
+      "summary": "Zero new (P, W, R) cells: deep MLP long-term neural memory updated by surprise momentum (S_t = η_t S_{t−1} − θ_t ∇ℓ) + forgetting (α_t) paired with local Swa (P1·W0·R1) in MAC/MAG/MAL layouts — ZERO P4 global layers!",
+      "specs": "Surprise metric ∇‖M_{t−1}(k_t) − v_t‖² with data-dependent momentum η_t, LR θ_t, decay α_t; MAC/MAG/MAL variants; extrapolates past 2M tokens.",
+      "trainingNote": "Linear memory case collapses into Gdn (P1·W3·R0); deep MLP memory lands in P1·W4·R3 (O(d²) associative isotope).",
+      "components": [
+        "lstm-cell",
+        "gated-deltanet",
+        "sliding-window-attention",
+        "causal-depthwise-conv1d",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Like Samba, stays strictly in P0–P1 with zero quadratic global attention layers."
+    },
+    {
+      "id": "miras-2025",
+      "name": "MIRAS (2025)",
+      "origin": "Behrouz et al. (2025/2026), It's All Connected: A Journey Through Test-Time Memorization, Attentional Bias, Retention, and Online Optimization (arXiv:2504.13173)",
+      "summary": "Zero new (P, W, R) cells: unifying 4-pillar framework (memory architecture, attentional bias, retention gate, online optimizer) linking Transformers, Titans, and linear RNNs — yielding Moneta, Yaad, and Memora.",
+      "specs": "Generalizes L2 bias (Delta/Titans) to Lp/Huber attentional bias (Moneta, Yaad) and probability-simplex retention (Memora).",
+      "trainingNote": "Meta-framework spanning Gdn (P1·W3·R0) and deep nonlinear neural memory (P1·W4·R3) paired with local Swa.",
+      "components": [
+        "lstm-cell",
+        "gated-deltanet",
+        "sliding-window-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Conceptual sibling to our atlas's (P, W, R) classification of associative memories."
+    },
+    {
+      "id": "atlas-behrouz-2025",
+      "name": "ATLAS (2025)",
+      "origin": "Behrouz et al. (2025), ATLAS: Learning to Optimally Memorize the Context at Test Time (arXiv:2505.23735, ICML 2026)",
+      "summary": "Zero new (P, W, R) cells: overcomes strictly 1-token online updates by optimizing memory capacity over a sliding window of past + current tokens (Omega rule) with Newton-Schulz/Muon updates — 10M BABILong context.",
+      "specs": "DeepTransformers backbone combining optimal multi-token Omega memory updates + Muon orthogonalization + local Swa.",
+      "trainingNote": "Upgrades the online learning rule inside P1·W3/W4 without creating a new (P, W, R) state-growth class.",
+      "components": [
+        "lstm-cell",
+        "gated-deltanet",
+        "sliding-window-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Note: distinct project from this Token-State & Compute Atlas."
+    },
+    {
+      "id": "nested-learning-hope-2025",
+      "name": "Nested Learning / Hope",
+      "origin": "Behrouz et al. (2025), Nested Learning: The Illusion of Deep Learning Architectures (arXiv:2512.24695)",
+      "summary": "Zero new (P, W, R) cells: reframes architectures and optimizers (Adam, SGD+momentum) as multi-level nested optimization problems; introduces Hope, a continuum multi-timescale memory system for continual learning.",
+      "specs": "Multi-frequency nested associative memories updating at distinct timescales (mitigating catastrophic forgetting) + self-modifying fast weights.",
+      "trainingNote": "Multi-timescale scheduling is a nested optimization paradigm spanning Gdn (W3) and deep nonlinear neural memory (W4) + Swa.",
+      "components": [
+        "lstm-cell",
+        "gated-deltanet",
+        "sliding-window-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Extends Titans/MIRAS/ATLAS into unified continual-learning optimization."
     }
   ]
 }

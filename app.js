@@ -2035,10 +2035,10 @@
 
     return `
       <div>
-        <div class="insp-kicker">6-Axis Unified Atlas · v0.20.0</div>
-        <h2 class="insp-title">71 Models, 17 Atoms</h2>
+        <div class="insp-kicker">6-Axis Unified Atlas · v0.21.0</div>
+        <h2 class="insp-title">79 Models, 17 Atoms</h2>
         <p class="insp-prose" style="margin-top:8px">
-          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${molecules.length} molecules</strong> — opening <strong>P1·W4</strong> (<code>Gru</code>, <code>Lstm</code>) and <strong>P1·W2·R1</strong> (<code>mLstm</code>), plus <code>minLSTM/minGRU</code> collapsing back into <code>S6</code>.
+          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${molecules.length} molecules</strong> — adding all of <strong>TTT</strong> (TTT, Video, LaCT, E2E) and <strong>Titans</strong> (MAC/MAG/MAL, MIRAS, ATLAS, Nested Learning / Hope) with zero new slots needed.
         </p>
       </div>
 

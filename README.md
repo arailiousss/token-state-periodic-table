@@ -1,10 +1,11 @@
-# Token-State & Compute Atlas (`v0.20.0` — 71 Molecules, 17 Primitives, W0–W4 Live)
+# Token-State & Compute Atlas (`v0.21.0` — 79 Molecules, 17 Primitives, W0–W4 Live)
 
-One unified schema, two linked coordinate systems, and three separated levels of abstraction — **`17 / 124` primitives**, **`26` algorithms**, **`71` molecules** covering **every Write Algebra column (`W0–W4`)**!
+One unified schema, two linked coordinate systems, and three separated levels of abstraction — **`17 / 124` primitives**, **`26` algorithms**, **`79` molecules** covering **every Write Algebra column (`W0–W4`)**!
 - **Attention:** *Transformer* (`arXiv:1706.03762`), **MQA** (`1911.02150`), **GQA** (`2305.13245`), **MLA** (`2405.04434`), **Gated Attention** (`2505.06708`), **SWA** (`2004.05150`), **DSA/CSA2/QSA** (`2512.02556`, `2606.19348`, `2609.19969`, Qwen4, GLM-5)
 - **Mamba 1–3:** `arXiv:2312.00752`, `2405.21060`, `2603.15569` (`S6`, `P1·W2·R0` & `Conv`, `P1·W0·R0`)
 - **Delta / Householder:** **Gated DeltaNet** (`2412.06464`), **DeltaProduct** (`2502.10297`), **Kimi Linear / KDA** (`2510.26692`), **RWKV-7 Goose** (`2503.14456`) — all in **`Gdn` (`P1·W3·R0`)**!
 - **RWKV 4–8:** **RWKV-4** (`2305.13048`), **RWKV-5** (`2404.05892`), **RWKV-6**, **RWKV-7**, **RWKV-8 ROSA** (`2602.02499`)
+- **TTT & Titans:** **TTT** (`2407.04620`, `TTT-Linear` → `Gdn` `P1·W3·R0`, `TTT-MLP` → `P1·W4·R3`), **TTT-Video** (`2504.05298`), **LaCT** (`2505.23884`), **TTT-E2E** (`2512.23675`), **Titans** (`2501.00663`, MAC/MAG/MAL), **MIRAS** (`2504.13173`), **ATLAS** (`2505.23735`), **Nested Learning / Hope** (`2512.24695`)
 - **LSTM / GRU / xLSTM:** **LSTM** (`1997`, `doi:10.1162/neco.1997.9.8.1735` + forget gate `2000`, `Lstm` `P1·W4·R3`), **GRU** (`1406.1078`, `Gru` `P1·W4·R0`), **xLSTM** (`2405.04517`, `mLstm` `P1·W2·R1` + `sLSTM` isotope), **minLSTM/minGRU** (`2410.01201` → collapses to `S6` `P1·W2·R0`), **xLSTM 7B** (`2503.13427`)
 - **Model Families:** **DeepSeek V2–V4.1**, **Qwen 1–4**, **Llama 1–4**, **Meta Muse**, **Gemma 1–4**, **Kimi**, **GLM**, **Nemotron**, **Mistral AI**, **Microsoft**, **MiniMax**, **AI21 Jamba**, **Zyphra Zamba**
 
