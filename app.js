@@ -642,12 +642,13 @@
       "sda-decode-kv-2017": { dx: 12, dy: 4, anchor: "start" },
       "gqa-decode-2023": { dx: -12, dy: 2, anchor: "end" },
       "mla-decode-2024": { dx: 12, dy: 2, anchor: "start" },
-      "mqa-decode-2019": { dx: -12, dy: 10, anchor: "end" },
-      "dsa-v32-decode-2025": { dx: -12, dy: -10, anchor: "end" },
-      "csa2-v41-fp4-2026": { dx: -12, dy: 8, anchor: "end" },
-      "gdn-seq-2025": { dx: -12, dy: 4, anchor: "end" },
+      "mqa-decode-2019": { dx: -12, dy: 4, anchor: "end" },
+      "dsa-v32-decode-2025": { dx: -14, dy: -6, anchor: "end" },
+      "csa2-v41-fp4-2026": { dx: -14, dy: 10, anchor: "end" },
+      "gdn-seq-2025": { dx: -14, dy: 2, anchor: "end" },
       "gdn-chunk-wy-2025": { dx: 12, dy: 40, anchor: "start" },
       "gdp-chunk-wy-2025": { dx: 12, dy: -8, anchor: "start" },
+      "swa-decode-2020": { dx: 14, dy: 6, anchor: "start" },
       "mamba1-scan-2023": { dx: -14, dy: 30, anchor: "end" },
       "mamba2-ssd-2024": { dx: -14, dy: -22, anchor: "end" },
       "mamba3-mimo-2026": { dx: -14, dy: 2, anchor: "end" },
@@ -668,6 +669,7 @@
       labelOffsets["gdn-seq-2025"] = { dx: -12, dy: 4, anchor: "end" };
       labelOffsets["gdn-chunk-wy-2025"] = { dx: 12, dy: 18, anchor: "start" };
       labelOffsets["gdp-chunk-wy-2025"] = { dx: 12, dy: -4, anchor: "start" };
+      labelOffsets["swa-decode-2020"] = { dx: -14, dy: 28, anchor: "end" };
       labelOffsets["mamba1-scan-2023"] = { dx: -12, dy: 4, anchor: "end" };
       labelOffsets["mamba2-ssd-2024"] = { dx: -12, dy: -10, anchor: "end" };
       labelOffsets["mamba3-mimo-2026"] = { dx: -12, dy: 10, anchor: "end" };
@@ -688,6 +690,7 @@
       labelOffsets["gdn-seq-2025"] = { dx: -12, dy: 4, anchor: "end" };
       labelOffsets["gdn-chunk-wy-2025"] = { dx: 0, dy: 24, anchor: "middle" };
       labelOffsets["gdp-chunk-wy-2025"] = { dx: 12, dy: -12, anchor: "start" };
+      labelOffsets["swa-decode-2020"] = { dx: -12, dy: 14, anchor: "end" };
       labelOffsets["mamba1-scan-2023"] = { dx: -12, dy: 4, anchor: "end" };
       labelOffsets["mamba2-ssd-2024"] = { dx: -12, dy: -10, anchor: "end" };
       labelOffsets["mamba3-mimo-2026"] = { dx: -12, dy: 10, anchor: "end" };
@@ -1637,10 +1640,10 @@
 
     return `
       <div>
-        <div class="insp-kicker">6-Axis Unified Atlas · v0.10.0</div>
-        <h2 class="insp-title">Independent Convergence</h2>
+        <div class="insp-kicker">6-Axis Unified Atlas · v0.11.0</div>
+        <h2 class="insp-title">P1·W0 Triad Complete</h2>
         <p class="insp-prose" style="margin-top:8px">
-          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${molecules.length} molecules</strong> — all of <strong>Qwen 1–4</strong> maps cleanly onto these exact 10 cells with zero new slots needed.
+          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${molecules.length} molecules</strong> — adding <strong>Llama 1–4</strong> and <strong>Meta Muse</strong>, which opens <code>Swa</code> (<code>P1·W0·R1</code>) alongside <code>Conv</code> and <code>Eng</code>.
         </p>
       </div>
 

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Unified Computational Atlas",
-  "version": "0.10.0",
-  "stage": "transformer-gdn-mamba-deepseek-qwen",
+  "version": "0.11.0",
+  "stage": "transformer-gdn-mamba-deepseek-qwen-llama-muse",
   "description": "One unified schema, two linked coordinate systems — categorical State Atlas (P × W × R) and quantitative Compute Atlas (A × B × D) — separating Primitives (elements & isotopes), Algorithms (allotropes), and Realizations (measured hardware properties).",
   "mapping": {
     "formula": "M ↦ (P, W, R)_State ⊕ (A, B, D)_Computation",
@@ -361,11 +361,12 @@
         "Encoder bidirectional self-attention & decoder causal masked self-attention (Vaswani et al., 2017)",
         "Encoder–decoder cross-attention & Multi-Head Attention (MHA, h = 8, d_k = d_v = 64 in Base)",
         "MQA — Multi-Query Attention (Shazeer, 2019, arXiv:1911.02150): 1 shared KV head across all h query heads",
-        "GQA — Grouped-Query Attention (Ainslie et al., EMNLP 2023, arXiv:2305.13245): g KV groups (1 < g < h); used in Qwen2/2.5/3",
+        "GQA — Grouped-Query Attention (Ainslie et al., EMNLP 2023, arXiv:2305.13245): g KV groups (1 < g < h); used in Llama 2/3/4, Qwen 2/2.5/3 & Muse (16:1 ratio)",
+        "iRoPE — Interleaved RoPE + NoPE every 4th layer + attn temp scaling (Llama 4, 2025; 10M ctx Scout)",
         "MLA — Multi-head Latent Attention (DeepSeek-V2, 2024, arXiv:2405.04434): low-rank KV latent c_t^{KV} (d_c=512) + decoupled RoPE key (d_R=64) with weight absorption",
         "Gated Attention (Qwen Team, NeurIPS 2025, arXiv:2505.06708): head-specific sigmoid gate SDPA(Q,K,V) ⊙ σ(XW_g) — adds non-linearity, sparsity & removes attention sinks (Qwen3-Next / 3.5)"
       ],
-      "molecules": ["transformer-2017", "deepseek-v2-2024", "deepseek-v3-r1", "qwen-1-2.5", "qwen-3-2025", "qwen-3.5-hybrid"],
+      "molecules": ["transformer-2017", "deepseek-v2-2024", "deepseek-v3-r1", "qwen-1-2.5", "qwen-3-2025", "qwen-3.5-hybrid", "llama-1-2023", "llama-2-2023", "llama-3-2024", "llama-4-2025", "muse-2026"],
       "algorithms": [
         {
           "id": "sda-prefill-naive-2017",
@@ -448,7 +449,7 @@
         "DeepSeekMoE (V2 2024; V3 aux-loss-free balancing, arXiv:2412.19437): sparse Top-K routed experts + always-on shared SwiGLU experts",
         "SiLU multiplicative gating branch x ⊙ SiLU(z) — used in Mamba-1, Mamba-2, and Mamba-3 blocks"
       ],
-      "molecules": ["transformer-2017", "deepseek-v2-2024", "deepseek-v3-r1", "deepseek-v3.2-2025", "deepseek-v4-2026", "deepseek-v4.1-2026", "mamba-1-2023", "mamba-2-2024", "mamba-3-2026", "qwen-1-2.5", "qwen-3-2025", "qwen-3.5-hybrid", "qwen-4-2026"],
+      "molecules": ["transformer-2017", "deepseek-v2-2024", "deepseek-v3-r1", "deepseek-v3.2-2025", "deepseek-v4-2026", "deepseek-v4.1-2026", "mamba-1-2023", "mamba-2-2024", "mamba-3-2026", "qwen-1-2.5", "qwen-3-2025", "qwen-3.5-hybrid", "qwen-4-2026", "llama-1-2023", "llama-2-2023", "llama-3-2024", "llama-4-2025", "muse-2026"],
       "algorithms": [
         {
           "id": "ffn-dense-2017",
@@ -487,7 +488,7 @@
         "QK-Norm (per-head Q/K RMSNorm) — used in Qwen3, Qwen3.5 & Qwen4 for training stability",
         "Companion stateless normalization: final output vocabulary Softmax(z)"
       ],
-      "molecules": ["transformer-2017", "deepseek-v2-2024", "deepseek-v3-r1", "deepseek-v3.2-2025", "deepseek-v4-2026", "deepseek-v4.1-2026", "mamba-1-2023", "mamba-2-2024", "mamba-3-2026", "qwen-1-2.5", "qwen-3-2025", "qwen-3.5-hybrid", "qwen-4-2026"],
+      "molecules": ["transformer-2017", "deepseek-v2-2024", "deepseek-v3-r1", "deepseek-v3.2-2025", "deepseek-v4-2026", "deepseek-v4.1-2026", "mamba-1-2023", "mamba-2-2024", "mamba-3-2026", "qwen-1-2.5", "qwen-3-2025", "qwen-3.5-hybrid", "qwen-4-2026", "llama-1-2023", "llama-2-2023", "llama-3-2024", "llama-4-2025", "muse-2026"],
       "algorithms": [
         {
           "id": "ln-post-2017",
@@ -524,7 +525,7 @@
         "Input source & target embeddings (weight-tied, WMT14 ~37k BPE vocab)",
         "Pre-softmax linear output projection (tied weights Eᵀ)"
       ],
-      "molecules": ["transformer-2017", "deepseek-v2-2024", "deepseek-v3-r1", "deepseek-v3.2-2025", "deepseek-v4-2026", "deepseek-v4.1-2026", "mamba-1-2023", "mamba-2-2024", "mamba-3-2026", "qwen-1-2.5", "qwen-3-2025", "qwen-3.5-hybrid", "qwen-4-2026"],
+      "molecules": ["transformer-2017", "deepseek-v2-2024", "deepseek-v3-r1", "deepseek-v3.2-2025", "deepseek-v4-2026", "deepseek-v4.1-2026", "mamba-1-2023", "mamba-2-2024", "mamba-3-2026", "qwen-1-2.5", "qwen-3-2025", "qwen-3.5-hybrid", "qwen-4-2026", "llama-1-2023", "llama-2-2023", "llama-3-2024", "llama-4-2025", "muse-2026"],
       "algorithms": [
         {
           "id": "emb-gather-2017",
@@ -563,7 +564,7 @@
         "Companion stateless position basis: Sinusoidal PE(pos) (Vaswani 2017 §3.5) & RoPE (Su et al., 2021; decoupled in DeepSeek MLA)",
         "mHC — Manifold-Constrained Hyper-Connections (DeepSeek-AI, 2025, arXiv:2512.24880; V4 & Single-Pass mHC in V4.1-Flash): multi-stream depth-axis residual constrained to the Birkhoff polytope (doubly stochastic mixing, zero cross-token state)"
       ],
-      "molecules": ["transformer-2017", "deepseek-v2-2024", "deepseek-v3-r1", "deepseek-v3.2-2025", "deepseek-v4-2026", "deepseek-v4.1-2026", "mamba-1-2023", "mamba-2-2024", "mamba-3-2026", "qwen-1-2.5", "qwen-3-2025", "qwen-3.5-hybrid", "qwen-4-2026"],
+      "molecules": ["transformer-2017", "deepseek-v2-2024", "deepseek-v3-r1", "deepseek-v3.2-2025", "deepseek-v4-2026", "deepseek-v4.1-2026", "mamba-1-2023", "mamba-2-2024", "mamba-3-2026", "qwen-1-2.5", "qwen-3-2025", "qwen-3.5-hybrid", "qwen-4-2026", "llama-1-2023", "llama-2-2023", "llama-3-2024", "llama-4-2025", "muse-2026"],
       "algorithms": [
         {
           "id": "lin-gemm-2017",
@@ -824,6 +825,44 @@
           "notes": "Near-zero FLOPs and O(1) sequence depth — offloads static factual recall out of early Transformer/MoE layers."
         }
       ]
+    },
+    {
+      "id": "sliding-window-attention",
+      "symbol": "Swa",
+      "name": "Sliding Window Attention",
+      "mechanism": "Fixed-window local KV ring buffer with softmax-normalized attention readout",
+      "origin": "Beltagy, Peters & Cohan (2020), Longformer (arXiv:2004.05150); local window also in Child et al. (2019), Sparse Transformer — deployed in 3:1 hybrid in Meta Muse Glimmer 1.5 (2026)",
+      "period": 1,
+      "write": 0,
+      "read": 1,
+      "geometry": "f",
+      "equation": "s_t = (k, v)_{t−w+1..t};   y_t = softmax(q_t K_{t−w+1..t}ᵀ / √d_k) V_{t−w+1..t}",
+      "plainSummary": "Stores only the last w tokens in a fixed-size ring buffer without blending them (dropping older tokens as new ones arrive), then applies standard smooth softmax attention inside that window.",
+      "analogy": "Keeping only the last few pages on your desk and spotlighting the most relevant lines on those pages — older pages drop off the edge unless a separate global layer keeps them.",
+      "stateProfile": {
+        "scaling": "O(w · d) / O(1) in n",
+        "detail": "Constant KV ring buffer of fixed window w (e.g., w = 2048 in Muse Glimmer 1.5; independent of sequence length n once n ≥ w)."
+      },
+      "caveat": "Completes the P1·W0 triad: Conv (R0 linear FIR) · Swa (R1 softmax local window) · Eng (R2 discrete hash lookup). Sits above the Lossless Recall Boundary (P1 < P4), so modern models like Muse interleave 3× Swa with 1× global Sda.",
+      "isotopes": [
+        "Longformer local & dilated sliding window (Beltagy et al., 2020, arXiv:2004.05150)",
+        "Mistral SWA (w = 4096) & Gemma/Muse local-global interleaving (Muse Glimmer 1.5: w = 2048, 3:1 local:global with GQA 16:1)",
+        "SWA Bounded Replay (DeepSeek-V4.1-Flash deployment optimization)"
+      ],
+      "molecules": ["muse-2026"],
+      "algorithms": [
+        {
+          "id": "swa-decode-2020",
+          "name": "SWA · Dec (w=2k)",
+          "fullName": "Sliding Window Attention Decode (w=2048, GQA 8:1, FP32)",
+          "strategy": "Streams only the fixed w = 2048-token KV ring buffer at every autoregressive decode step — constant per-token work and traffic once n ≥ w.",
+          "origin": "Beltagy et al. (2020), arXiv:2004.05150; Muse Glimmer 1.5 (2026)",
+          "arithmetic": { "expr": "8nd² + 4nwd (w=2048)", "terms": { "nd2": 8, "nd": 8192 } },
+          "bandwidth": { "expr": "2048nd + 16nd (FP32, w=2k, 8:1)", "terms": { "nd": 2064 } },
+          "depth": { "expr": "O(n)", "kind": "n" },
+          "notes": "Linear O(n) total decode traffic (68.7 GB at 16k, 4.3 TB at 1M vs 9 PB dense MHA). Note: Muse Glimmer 1.5 uses an even leaner 16:1 GQA ratio (32 Q : 2 KV heads)."
+        }
+      ]
     }
   ],
   "molecules": [
@@ -1043,6 +1082,87 @@
         "residual-linear-projection"
       ],
       "notes": "Citations reflect public Qwen4 model cards and release documentation (no standalone arXiv ID asserted)."
+    },
+    {
+      "id": "llama-1-2023",
+      "name": "Llama 1 (2023)",
+      "origin": "Touvron et al. (2023), LLaMA: Open and Efficient Foundation Language Models (arXiv:2302.13971)",
+      "summary": "Zero new (P, W, R) cells: popularized the modern dense decoder recipe — MHA (Sda, P4·W0·R1) + SwiGLU (Ffn, P0·W0·R3) + Pre-RMSNorm (Ln, P0·W0·R1) + RoPE (Lin companion, P0·W0·R0) + 32k vocab (Emb, P0·W0·R2).",
+      "specs": "7B / 13B / 33B / 65B dense, MHA, SwiGLU, Pre-RMSNorm, RoPE, 2k ctx, 1T–1.4T tokens.",
+      "trainingNote": "Established the canonical open-weight baseline reused by Qwen 1, Mistral, and Gemma 1.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Every component maps cleanly to existing (P0·W0) and (P4·W0·R1) primitives."
+    },
+    {
+      "id": "llama-2-2023",
+      "name": "Llama 2 (2023)",
+      "origin": "Touvron et al. (2023), Llama 2: Open Foundation and Fine-Tuned Chat Models (arXiv:2307.09288)",
+      "summary": "Zero new (P, W, R) cells: adopts GQA (Sda isotope, P4·W0·R1) in 34B/70B to cut KV-cache data movement (B), doubles context to 4k, and scales training to 2T tokens with RLHF.",
+      "specs": "7B / 13B (MHA) / 34B / 70B (GQA), 4k context, 2T tokens, 32k vocab.",
+      "trainingNote": "GQA moves 34B/70B down in Data Movement (B) on the Compute Atlas without leaving P4·W0·R1.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Same 5 canonical primitives as Llama 1."
+    },
+    {
+      "id": "llama-3-2024",
+      "name": "Llama 3 (2024)",
+      "origin": "Meta Llama Team (2024), The Llama 3 Herd of Models (arXiv:2407.21783)",
+      "summary": "Zero new (P, W, R) cells: standardizes GQA across all scales (8B / 70B / 405B), expands vocabulary to 128k (Emb), extends context to 128k, and scales pretraining to 15T tokens.",
+      "specs": "8B / 70B / 405B dense, GQA across all sizes, 128k vocab, 128k context, ~15T tokens.",
+      "trainingNote": "Pure scaling & GQA standardization across the exact same 5 primitives.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "405B remains one of the largest open-weight dense Transformers."
+    },
+    {
+      "id": "llama-4-2025",
+      "name": "Llama 4 (2025)",
+      "origin": "Meta AI (April 2025 public release), Llama 4 Scout & Maverick",
+      "summary": "Zero new (P, W, R) cells: introduces MoE with a shared expert (Ffn isotope, P0·W0·R3), iRoPE (interleaved RoPE + NoPE every 4th layer + attention temp scaling inside Sda/Lin), and native early-fusion multimodality up to 10M context.",
+      "specs": "Scout: 109B/17B active (16 experts, 10M ctx); Maverick: 400B/17B active (128 experts, 1M ctx); iRoPE + shared expert.",
+      "trainingNote": "iRoPE + NoPE stay inside P4·W0·R1 / P0·W0·R0; MoE + shared expert stays inside P0·W0·R3.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Public release model cards (no standalone arXiv ID asserted)."
+    },
+    {
+      "id": "muse-2026",
+      "name": "Muse (2026)",
+      "origin": "Meta Superintelligence Labs (2026), Muse Spark & Muse Glimmer 1.5 (succeeding Llama)",
+      "summary": "Opens the Swa cell (P1·W0·R1): dense causal decoder using a 3:1 local–global hybrid (3× Sliding Window Attention w=2048 + 1× global GQA 16:1), SwiGLU (~3× ratio), native ViT-G/14 (~1.8B) vision encoder, and DFlash block-diffusion speculative decoding.",
+      "specs": "Glimmer 1.5 (30B): 3:1 SWA (w=2048, RoPE θ=500k) + global GQA (32 Q : 2 KV, 16:1), d=6656, d_ff=19968, 1M+ ctx, 4-bit QAT / DFlash speculative decode.",
+      "trainingNote": "Note: Meta's Muse LLM family (2026) is distinct from Google's masked text-to-image Muse paper (arXiv:2301.00704).",
+      "components": [
+        "sliding-window-attention",
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Public release documentation (no standalone arXiv ID asserted). DFlash speculative decoding and multi-agent context compaction are Level 3 / inference-control primitives."
     }
   ]
 }
