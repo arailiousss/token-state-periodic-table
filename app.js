@@ -360,10 +360,12 @@
   }
 
   function evalCostTerms(terms = {}, n, d) {
+    const logN = Math.max(1, Math.log2(Math.max(2, n)));
     return (
       (terms.n2d || 0) * n * n * d +
       (terms.nd2 || 0) * n * d * d +
       (terms.n2 || 0) * n * n +
+      (terms.nlognd || 0) * n * logN * d +
       (terms.d2 || 0) * d * d +
       (terms.nd || 0) * n * d +
       (terms.n || 0) * n +
@@ -2106,10 +2108,10 @@
 
     return `
       <div>
-        <div class="insp-kicker">6-Axis Unified Atlas · v0.22.0</div>
-        <h2 class="insp-title">79 Models, 17 Atoms</h2>
+        <div class="insp-kicker">6-Axis Unified Atlas · v0.23.0</div>
+        <h2 class="insp-title">90 Models, 20 Atoms</h2>
         <p class="insp-prose" style="margin-top:8px">
-          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${realizationCount} realizations</strong> · <strong>${molecules.length} molecules</strong> — adding <strong>FlashAttention 1–4 + Flash-Decoding + Ring Attention</strong> directly as Level 2/3 allotropes on <code>Sda</code> (0 new cells).
+          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${realizationCount} realizations</strong> · <strong>${molecules.length} molecules</strong> — adding <strong>all of FLA</strong>, opening <strong>P2</strong> (<code>LogLa</code>) plus <strong><code>Fox</code> (P4·W2·R1)</strong> and <strong><code>PaTH</code> (P4·W3·R1)</strong>!
         </p>
       </div>
 

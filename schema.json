@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Unified Computational Atlas",
-  "version": "0.22.0",
-  "stage": "79-molecules-17-primitives-30-algorithms",
+  "version": "0.23.0",
+  "stage": "90-molecules-20-primitives-33-algorithms",
   "description": "One unified schema, two linked coordinate systems — categorical State Atlas (P × W × R) and quantitative Compute Atlas (A × B × D) — separating Primitives (elements & isotopes), Algorithms (allotropes), and Realizations (measured hardware properties).",
   "mapping": {
     "formula": "M ↦ (P, W, R)_State ⊕ (A, B, D)_Computation",
@@ -908,7 +908,18 @@
         "titans-2025",
         "miras-2025",
         "atlas-behrouz-2025",
-        "nested-learning-hope-2025"
+        "nested-learning-hope-2025",
+        "katharopoulos-la-2020",
+        "gla-2024",
+        "based-2024",
+        "hgrn2-2024",
+        "deltanet-2024",
+        "gsa-2024",
+        "nsa-moba-2025",
+        "fox-2025",
+        "path-attn-2025",
+        "log-linear-attn-2025",
+        "comba-mesanet-2025"
       ],
       "algorithms": [
         {
@@ -1039,7 +1050,18 @@
         "titans-2025",
         "miras-2025",
         "atlas-behrouz-2025",
-        "nested-learning-hope-2025"
+        "nested-learning-hope-2025",
+        "katharopoulos-la-2020",
+        "gla-2024",
+        "based-2024",
+        "hgrn2-2024",
+        "deltanet-2024",
+        "gsa-2024",
+        "nsa-moba-2025",
+        "fox-2025",
+        "path-attn-2025",
+        "log-linear-attn-2025",
+        "comba-mesanet-2025"
       ],
       "algorithms": [
         {
@@ -1171,7 +1193,18 @@
         "titans-2025",
         "miras-2025",
         "atlas-behrouz-2025",
-        "nested-learning-hope-2025"
+        "nested-learning-hope-2025",
+        "katharopoulos-la-2020",
+        "gla-2024",
+        "based-2024",
+        "hgrn2-2024",
+        "deltanet-2024",
+        "gsa-2024",
+        "nsa-moba-2025",
+        "fox-2025",
+        "path-attn-2025",
+        "log-linear-attn-2025",
+        "comba-mesanet-2025"
       ],
       "algorithms": [
         {
@@ -1303,7 +1336,18 @@
         "titans-2025",
         "miras-2025",
         "atlas-behrouz-2025",
-        "nested-learning-hope-2025"
+        "nested-learning-hope-2025",
+        "katharopoulos-la-2020",
+        "gla-2024",
+        "based-2024",
+        "hgrn2-2024",
+        "deltanet-2024",
+        "gsa-2024",
+        "nsa-moba-2025",
+        "fox-2025",
+        "path-attn-2025",
+        "log-linear-attn-2025",
+        "comba-mesanet-2025"
       ],
       "algorithms": [
         {
@@ -1361,7 +1405,8 @@
         "KDA — Kimi Delta Attention (Moonshot AI, 2025, arXiv:2510.26692): fine-grained per-channel diagonal gating diag(α_t) + DPLR chunkwise WY; Complex KDA (CKDA, 2026) adds 2D rotations",
         "β_t ∈ [0, 1] (contractive / PSD) vs. β_t ∈ [0, 2] (negative eigenvalues / reflections)",
         "TTT-Linear (Sun et al., 2024, arXiv:2407.04620): f(k)=Wk with L2 loss → exact Delta Rule gradient 2(Wk−v)kᵀ",
-        "Titans-Linear / Momentum (arXiv:2501.00663): linear memory + surprise momentum (S_t, M_t) stays affine in W3"
+        "Titans-Linear / Momentum (arXiv:2501.00663): linear memory + surprise momentum (S_t, M_t) stays affine in W3",
+        "Comba & MesaNet (2025, arXiv:2506.02475 / 2506.05233): SPLR closed-loop feedback & CG locally-optimal RLS"
       ],
       "molecules": [
         "qwen-3.5-hybrid",
@@ -1373,7 +1418,9 @@
         "titans-2025",
         "miras-2025",
         "atlas-behrouz-2025",
-        "nested-learning-hope-2025"
+        "nested-learning-hope-2025",
+        "deltanet-2024",
+        "comba-mesanet-2025"
       ],
       "algorithms": [
         {
@@ -1480,7 +1527,9 @@
         "Mamba-2 SSD (Dao & Gu, ICML 2024, arXiv:2405.21060): scalar-times-identity Ā_t = a_t I, multi-head N=64–128 (Structured State Space Duality)",
         "Mamba-3 (Lahoti et al., 2026, arXiv:2603.15569): exponential-trapezoidal rule (2nd-order) + complex/SO(2) data-dependent RoPE + MIMO rank-r formulation",
         "RWKV-6 Finch (Peng et al., 2024, arXiv:2404.05892): matrix-valued state with data-dependent LoRA decay w_t = exp(−exp(LoRA(x_t)))",
-        "minLSTM / minGRU (Feng et al., 2024, arXiv:2410.01201): classic LSTM/GRU stripped of h_{t−1} gate deps & tanh — collapses W4 → P1·W2·R0"
+        "minLSTM / minGRU (Feng et al., 2024, arXiv:2410.01201): classic LSTM/GRU stripped of h_{t−1} gate deps & tanh — collapses W4 → P1·W2·R0",
+        "GLA (Yang et al., 2024, arXiv:2312.06635): data-dependent diagonal decay launching FLA chunkwise kernels",
+        "HGRN2 (Qin et al., 2024, arXiv:2404.07904): outer-product state expansion on hierarchically gated linear RNN"
       ],
       "molecules": [
         "mamba-1-2023",
@@ -1499,7 +1548,9 @@
         "zamba-1-2024",
         "zamba2-2024",
         "zamba2-vl-2026",
-        "min-rnn-2024"
+        "min-rnn-2024",
+        "gla-2024",
+        "hgrn2-2024"
       ],
       "algorithms": [
         {
@@ -1630,7 +1681,9 @@
         "zamba2-vl-2026",
         "xlstm-2024",
         "ttt-2024",
-        "titans-2025"
+        "titans-2025",
+        "deltanet-2024",
+        "comba-mesanet-2025"
       ],
       "algorithms": [
         {
@@ -1683,7 +1736,8 @@
         "CSA & HCA — DeepSeek-V4 (arXiv:2606.19348): Compressed Sparse Attention + Heavily Compressed Attention hybrid (1M ctx)",
         "CSA2 — DeepSeek-V4.1-Flash (arXiv:2609.19969): cross-layer KV reuse (Full/Reindex/Reuse) + FP4 KV cache (890 B/tok global) + SWA Bounded Replay",
         "QSA — Qwen Sparse Attention (Qwen4, 2026): groups history into 4-token chunks, scores via lightweight indexer, selects top-512 chunks (2,048 tokens) every 4th layer",
-        "MiniMax-M4 MSA2 (arXiv:2612.11484): 4-to-1 pooled indexer selecting 128×16-token blocks over shared-KV MQA + MFlashKV SSD offload"
+        "MiniMax-M4 MSA2 (arXiv:2612.11484): 4-to-1 pooled indexer selecting 128×16-token blocks over shared-KV MQA + MFlashKV SSD offload",
+        "NSA & MoBA (2025, arXiv:2502.11089 / 2502.13189): trainable hierarchical & block-routed sparse attention"
       ],
       "molecules": [
         "deepseek-v3.2-2025",
@@ -1691,7 +1745,8 @@
         "deepseek-v4.1-2026",
         "qwen-4-2026",
         "glm-5-2026",
-        "minimax-m4-2026"
+        "minimax-m4-2026",
+        "nsa-moba-2025"
       ],
       "algorithms": [
         {
@@ -1841,7 +1896,8 @@
         "titans-2025",
         "miras-2025",
         "atlas-behrouz-2025",
-        "nested-learning-hope-2025"
+        "nested-learning-hope-2025",
+        "based-2024"
       ],
       "algorithms": [
         {
@@ -1891,10 +1947,14 @@
       "caveat": "Opens column W1 (Fixed Rule / LTI): decay w is learned once per channel and does NOT depend on incoming tokens x_t. Pair with Token Shift (Conv k=2 isotope) and ReLU² channel mix (Ffn isotope).",
       "isotopes": [
         "RWKV-4 WKV with current-token bonus u (EMNLP 2023, arXiv:2305.13048)",
-        "Classic exponential moving average (EMA) / linear attention with fixed decay"
+        "Classic exponential moving average (EMA) / linear attention with fixed decay",
+        "Linear Attention (Katharopoulos et al., 2020, arXiv:2006.16236): undecayed kernel features + running denominator normalizer",
+        "BASED Taylor branch (Arora et al., 2024, arXiv:2402.18668): 2nd-order Taylor exp approximation + local Swa"
       ],
       "molecules": [
-        "rwkv-4-2023"
+        "rwkv-4-2023",
+        "katharopoulos-la-2020",
+        "based-2024"
       ],
       "algorithms": [
         {
@@ -2180,11 +2240,13 @@
       "caveat": "Collapses out of W4 (sequential-only) into W2 (input-gated affine, chunkwise-parallel!) while R1 keeps its denominator-normalized readout distinct from S6 (P1·W2·R0).",
       "isotopes": [
         "mLSTM (Beck et al., 2024, arXiv:2405.04517): covariance update + exponential gating + normalizer",
-        "xLSTM-7B mLSTM (arXiv:2503.13427): optimized output-gated chunkwise-parallel kernels over 2.3T tokens"
+        "xLSTM-7B mLSTM (arXiv:2503.13427): optimized output-gated chunkwise-parallel kernels over 2.3T tokens",
+        "Gated Slot Attention / GSA (Zhang et al., 2024, arXiv:2409.07146): gated bounded slots + softmax readout (P1·W2·R1)"
       ],
       "molecules": [
         "xlstm-2024",
-        "xlstm-7b-2025"
+        "xlstm-7b-2025",
+        "gsa-2024"
       ],
       "algorithms": [
         {
@@ -2213,6 +2275,166 @@
             "chunk": 64
           },
           "notes": "Moving from W4 (sLSTM/LSTM) to W2 (mLSTM) collapses depth from O(n) to O(n/C) and enables Tensor-Core chunk throughput."
+        }
+      ]
+    },
+    {
+      "id": "log-linear-attention",
+      "symbol": "LogLa",
+      "name": "Log-Linear Attention",
+      "mechanism": "Fenwick-tree / H-matrix hierarchy of O(log n) gated linear states with linear readout",
+      "origin": "Guo et al. (2025), Log-Linear Attention (arXiv:2506.04761, MIT / Princeton / Together AI)",
+      "period": 2,
+      "write": 2,
+      "read": 0,
+      "geometry": "p",
+      "equation": "y_t = Σ_{ℓ=0}^{⌈log₂ t⌉} q_tᵀ S_{t,ℓ}   (Fenwick-tree buckets of size 2^ℓ, gated linear update)",
+      "plainSummary": "Bridges fixed-size linear attention (P1) and full KV caches (P4) by maintaining a tiny, logarithmically growing stack of O(log n) gated memory buckets — giving finer recent memory and coarser ancient memory in P2.",
+      "analogy": "Keeping today's notes individually, last week's notes summarized by day, last year's by month — only log₂(n) folders ever needed.",
+      "stateProfile": {
+        "scaling": "O(log n · d²) / P2 Logarithmic",
+        "detail": "⌈log₂ n⌉ matrix buckets in ℝ^{d_h×d_h} per head — grows strictly logarithmically with sequence length n (first occupant of row P2!)."
+      },
+      "caveat": "First canonical occupant of the entire P2 (Logarithmic) row! Trades O(log n) state & O(n log n) compute for far stronger long-range recall than fixed P1 states.",
+      "isotopes": [
+        "Log-Linear Attention (Guo et al., 2025, arXiv:2506.04761): Fenwick-tree H-matrix decomposition atop Mamba-2 / GDN"
+      ],
+      "molecules": [
+        "log-linear-attn-2025"
+      ],
+      "algorithms": [
+        {
+          "id": "logla-chunk-2025",
+          "name": "LogLA · Chk",
+          "fullName": "Log-Linear Attention · Hierarchical Chunk Kernel (C=64, FP32)",
+          "strategy": "Chunkwise Tensor-Core intra-chunk attention + Fenwick-tree O(log n) bucket aggregation across chunks.",
+          "origin": "Guo et al. (2025), arXiv:2506.04761 §3",
+          "arithmetic": {
+            "expr": "8nd² + 64 n log₂(n) · d",
+            "terms": {
+              "nd2": 8,
+              "nlognd": 64
+            }
+          },
+          "bandwidth": {
+            "expr": "(1/64)nd² + 32nd (FP32)",
+            "terms": {
+              "nd2": 0.015625,
+              "nd": 32
+            }
+          },
+          "depth": {
+            "expr": "O(n/C)",
+            "kind": "n_over_c",
+            "chunk": 64
+          },
+          "notes": "Scales cleanly in O(n log n) — bridges fixed P1 chunked SSMs and full P4 attention."
+        }
+      ]
+    },
+    {
+      "id": "forgetting-attention",
+      "symbol": "Fox",
+      "name": "Forgetting Transformer (FoX)",
+      "mechanism": "Full KV-cache softmax attention modulated by a data-dependent scalar forget gate",
+      "origin": "Lin et al. (2025), Forgetting Transformer: Softmax Attention with a Forget Gate (ICLR 2025, arXiv:2503.02130)",
+      "period": 4,
+      "write": 2,
+      "read": 1,
+      "geometry": "p",
+      "equation": "logit_{i,j} = q_iᵀ k_j / √d_k + Σ_{t=j+1}^{i} log f_t;   y_i = softmax(logit_i) V",
+      "plainSummary": "Keeps the full token-by-token KV cache of standard attention (P4) and softmax readout (R1), but adds a learned input-gated forget knob (W2) so the model can smoothly decay stale tokens without needing RoPE.",
+      "analogy": "A full open notebook (attention) where every page gradually dims at a speed decided by what you just read.",
+      "stateProfile": {
+        "scaling": "O(n · d) / P4 Linear",
+        "detail": "Same full KV cache as Sda plus scalar cumulative log-decay log F_i per token/head."
+      },
+      "caveat": "First canonical occupant of P4·W2·R1 — upgrades Sda from W0 (no forgetting) to W2 (input-gated forgetting) while keeping full O(n) KV storage.",
+      "isotopes": [
+        "FoX (Lin et al., 2025, arXiv:2503.02130): data-dependent forget gate inside FlashAttention-style online softmax"
+      ],
+      "molecules": [
+        "fox-2025"
+      ],
+      "algorithms": [
+        {
+          "id": "fox-tiled-2025",
+          "name": "FoX · Tiled",
+          "fullName": "Forgetting Transformer · Tiled Online-Softmax + Forget Bias (FP32)",
+          "strategy": "FlashAttention-style SRAM tiling adding prefix-sum log-forget bias F_i − F_j directly inside the online softmax loop.",
+          "origin": "Lin et al. (2025), arXiv:2503.02130 §2.2 (fla.ops.forgetting_attn)",
+          "arithmetic": {
+            "expr": "4n²d + 8nd² + 12n²",
+            "terms": {
+              "n2d": 4,
+              "nd2": 8,
+              "n2": 12
+            }
+          },
+          "bandwidth": {
+            "expr": "20nd (FP32 Q,K,V,O + log-forget prefix)",
+            "terms": {
+              "nd": 20
+            }
+          },
+          "depth": {
+            "expr": "O(log n)",
+            "kind": "log2n"
+          },
+          "notes": "Sits right next to FA-1/2 on B while adding input-gated W2 forgetting to full P4 attention."
+        }
+      ]
+    },
+    {
+      "id": "path-attention",
+      "symbol": "PaTH",
+      "name": "PaTH Attention",
+      "mechanism": "Full KV-cache softmax attention with accumulated data-dependent Householder key/query transforms",
+      "origin": "Yang et al. (2025), PaTH Attention: Position Encoding via Accumulating Householder Transformations (NeurIPS 2025, arXiv:2505.16381)",
+      "period": 4,
+      "write": 3,
+      "read": 1,
+      "geometry": "p",
+      "equation": "logit_{i,j} = q_iᵀ (∏_{t=j+1}^{i} (I − β_t w_t w_tᵀ)) k_j / √d_k;   y_i = softmax(logit_i) V",
+      "plainSummary": "Replaces fixed RoPE rotations with a chain of content-dependent Householder reflections between every query and key — giving full O(n) softmax attention (P4·R1) noncommutative state-tracking algebra (W3).",
+      "analogy": "Instead of measuring distance on a fixed ruler (RoPE), every token between j and i tilts a mirror — so order matters deeply along the path.",
+      "stateProfile": {
+        "scaling": "O(n · d) / P4 Linear",
+        "detail": "Full KV cache plus per-token reflection vectors w_t and scalars β_t (parallelized via compact WY representation)."
+      },
+      "caveat": "First canonical occupant of P4·W3·R1 — pairs full P4 lossless recall with noncommutative W3 Householder products (generalizing RoPE and enabling exact path-dependent tracking).",
+      "isotopes": [
+        "PaTH Attention (Yang et al., 2025, arXiv:2505.16381): cumulative Householder relative position encoding"
+      ],
+      "molecules": [
+        "path-attn-2025"
+      ],
+      "algorithms": [
+        {
+          "id": "path-wy-2025",
+          "name": "PaTH · WY",
+          "fullName": "PaTH Attention · Flash/WY-Fused Householder Attention (FP32)",
+          "strategy": "Represents products of Householder reflections across chunks via compact WY factorization fused into FlashAttention tiling.",
+          "origin": "Yang et al. (2025), arXiv:2505.16381 §3 (fla.ops.path_attn)",
+          "arithmetic": {
+            "expr": "4n²d + 10nd² + 256nd",
+            "terms": {
+              "n2d": 4,
+              "nd2": 10,
+              "nd": 256
+            }
+          },
+          "bandwidth": {
+            "expr": "28nd (FP32 Q,K,V,O + w_t, β_t, WY tiles)",
+            "terms": {
+              "nd": 28
+            }
+          },
+          "depth": {
+            "expr": "O(log n)",
+            "kind": "log2n"
+          },
+          "notes": "Sits just above FA-1/2 in A/B while unlocking full noncommutative W3 dynamics over P4 KV caches."
         }
       ]
     }
@@ -3540,6 +3762,185 @@
         "residual-linear-projection"
       ],
       "notes": "Extends Titans/MIRAS/ATLAS into unified continual-learning optimization."
+    },
+    {
+      "id": "katharopoulos-la-2020",
+      "name": "Linear Attention (2020)",
+      "origin": "Katharopoulos et al. (2020), Transformers are RNNs: Fast Autoregressive Transformers with Linear Attention (ICML 2020, arXiv:2006.16236)",
+      "summary": "Zero new (P, W, R) cells: replaces softmax exp(qᵀk) with kernel features φ(q)ᵀφ(k) and running normalizer z_t (undecayed λ=1 outer-product — Wkv4, P1·W1·R1).",
+      "specs": "S_t = S_{t−1} + φ(k_t)v_tᵀ, z_t = z_{t−1} + φ(k_t), y_t = φ(q_t)ᵀS_t / (φ(q_t)ᵀz_t); O(n) compute, O(1) decode state.",
+      "trainingNote": "Foundational linear-Transformer precursor inside FLA (fla.ops.linear_attn).",
+      "components": [
+        "rwkv-4-wkv",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Original paper launching the entire linear-attention/RNN equivalence lineage."
+    },
+    {
+      "id": "gla-2024",
+      "name": "GLA (2024)",
+      "origin": "Yang et al. (2024), Gated Linear Attention Transformers with Hardware-Efficient Training (ICML 2024, arXiv:2312.06635)",
+      "summary": "Zero new (P, W, R) cells: data-dependent diagonal decay α_t over matrix state S_t (S6, P1·W2·R0) paired with the chunkwise Tensor-Core kernel that launched the FLA library.",
+      "specs": "S_t = diag(α_t) S_{t−1} + k_t v_tᵀ; hardware-aligned chunkwise training avoiding cumsum bottlenecks.",
+      "trainingNote": "Same P1·W2·R0 class as Mamba S6 — major Level 2 FLA chunkwise kernel contribution.",
+      "components": [
+        "selective-state-space-s6",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Foundational paper of fla-org/flash-linear-attention."
+    },
+    {
+      "id": "based-2024",
+      "name": "BASED (2024)",
+      "origin": "Arora et al. (2024), Simple linear attention language models balance the recall-throughput tradeoff (arXiv:2402.18668)",
+      "summary": "Zero new (P, W, R) cells: pairs 2nd-order Taylor linear attention (Wkv4, P1·W1·R1) with tiny sliding-window attention (Swa, P1·W0·R1) to balance recall and throughput.",
+      "specs": "Taylor exp(qᵀk) ≈ 1 + qᵀk + (qᵀk)²/2 linear branch + small local Swa branch; strictly O(1) memory.",
+      "trainingNote": "Classic P1 recall-throughput hybrid inside FLA (fla.ops.based).",
+      "components": [
+        "rwkv-4-wkv",
+        "sliding-window-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Stanford Hazy Research hybrid baseline."
+    },
+    {
+      "id": "hgrn2-2024",
+      "name": "HGRN2 (2024)",
+      "origin": "Qin et al. (2024), HGRN2: Gated Linear RNNs with State Expansion (arXiv:2404.07904)",
+      "summary": "Zero new (P, W, R) cells: adds parameter-free outer-product state expansion atop hierarchically gated linear RNNs (S6, P1·W2·R0).",
+      "specs": "Expanded outer-product matrix state with data-dependent lower-bounded decay gates; linear O(n) parallel training.",
+      "trainingNote": "Implemented in FLA (fla.ops.hgrn); same P1·W2·R0 cell as GLA and Mamba S6.",
+      "components": [
+        "selective-state-space-s6",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "OpenNLPLab / MIT / Shanghai AI Lab gated linear RNN."
+    },
+    {
+      "id": "deltanet-2024",
+      "name": "DeltaNet (2024)",
+      "origin": "Yang et al. (2024), Parallelizing Linear Transformers with the Delta Rule over Sequence Length (NeurIPS 2024, arXiv:2406.06484)",
+      "summary": "Zero new (P, W, R) cells: parallelizes the classic Delta Rule (Schlag et al. 2021) over sequence length via compact WY products of Householder matrices — canonical FLA kernel inside Gdn (P1·W3·R0).",
+      "specs": "S_t = S_{t−1} − β_t(S_{t−1}k_t − v_t)k_tᵀ; chunkwise WY training scaled to 1.3B / 100B tokens.",
+      "trainingNote": "Predecessor to Gated DeltaNet (2412.06464); no forget gate α_t yet.",
+      "components": [
+        "gated-deltanet",
+        "causal-depthwise-conv1d",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Landmark parallel Householder WY breakthrough in FLA."
+    },
+    {
+      "id": "gsa-2024",
+      "name": "Gated Slot Attention (2024)",
+      "origin": "Zhang, Yang et al. (2024), Gated Slot Attention for Efficient Linear-Time Sequence Modeling (NeurIPS 2024, arXiv:2409.07146)",
+      "summary": "Zero new (P, W, R) cells: adds GLA-style gating to bounded-memory slots (ABC) with softmax readout — same P1·W2·R1 cell as mLSTM!",
+      "specs": "Fixed M bounded memory slots updated via input-gated recurrence (W2) and queried via softmax over slots (R1).",
+      "trainingNote": "Implemented in FLA (fla.ops.gsa); complements mLSTM inside P1·W2·R1.",
+      "components": [
+        "xlstm-mlstm",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Slots-with-softmax alternative to mLSTM exponential normalizer."
+    },
+    {
+      "id": "nsa-moba-2025",
+      "name": "NSA & MoBA (2025)",
+      "origin": "Yuan et al. (2025), Native Sparse Attention (arXiv:2502.11089); Lu et al. (2025), MoBA (arXiv:2502.13189)",
+      "summary": "Zero new (P, W, R) cells: hardware-aligned, natively trainable block-sparse attention mechanisms in FLA — dynamic top-k block routing atop full O(n) KV cache (Dsa, P4·W0·R2).",
+      "specs": "NSA: compressed + selected + sliding window branches; MoBA: MoE-style top-k block routing over KV chunks.",
+      "trainingNote": "Both live in Dsa (P4·W0·R2) as discrete/routed dynamic sparse attention isotopes.",
+      "components": [
+        "deepseek-sparse-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Core sparse-attention operators in fla.ops.nsa & fla.ops.moba."
+    },
+    {
+      "id": "fox-2025",
+      "name": "Forgetting Transformer (FoX)",
+      "origin": "Lin et al. (2025), Forgetting Transformer: Softmax Attention with a Forget Gate (ICLR 2025, arXiv:2503.02130)",
+      "summary": "Opens P4·W2·R1 (Fox): brings input-gated exponential forgetting (W2) straight into full O(n) softmax attention (P4·R1), enabling strong length extrapolation without RoPE.",
+      "specs": "Full KV cache + scalar log-forget gate per token/head; FlashAttention-style tiled Triton kernel (fla.ops.forgetting_attn).",
+      "trainingNote": "Bridges Sda (P4·W0·R1) and gated recurrences (W2) by keeping full KV storage.",
+      "components": [
+        "forgetting-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "First canonical occupant of P4·W2·R1."
+    },
+    {
+      "id": "path-attn-2025",
+      "name": "PaTH Attention (2025)",
+      "origin": "Yang et al. (2025), PaTH Attention: Position Encoding via Accumulating Householder Transformations (NeurIPS 2025, arXiv:2505.16381)",
+      "summary": "Opens P4·W3·R1 (PaTH): replaces static RoPE with accumulated data-dependent Householder reflections between queries and keys — full P4 recall with noncommutative W3 path dynamics.",
+      "specs": "Compact WY factorization fused with FlashAttention tiling (fla.ops.path_attn); beats RoPE on state-tracking & extrapolation.",
+      "trainingNote": "First canonical occupant of P4·W3·R1 — unifies Householder Delta algebra (W3) with exact softmax attention (P4·R1).",
+      "components": [
+        "path-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Flagship data-dependent positional attention operator in FLA."
+    },
+    {
+      "id": "log-linear-attn-2025",
+      "name": "Log-Linear Attention (2025)",
+      "origin": "Guo et al. (2025), Log-Linear Attention (arXiv:2506.04761)",
+      "summary": "Opens P2·W2·R0 (LogLa) — the VERY FIRST occupant of row P2 (Logarithmic memory)! Uses a Fenwick-tree hierarchy of O(log n) gated linear states in O(n log n) compute.",
+      "specs": "⌈log₂ n⌉ hierarchical state buckets per head; implemented atop Mamba-2 & GDN in FLA.",
+      "trainingNote": "Proves P2 is practically reachable and bridges fixed P1 states and full P4 KV caches.",
+      "components": [
+        "log-linear-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "First occupant of the entire P2 Logarithmic row!"
+    },
+    {
+      "id": "comba-mesanet-2025",
+      "name": "Comba & MesaNet (2025)",
+      "origin": "Hu et al. (2025), Comba (arXiv:2506.02475); von Oswald et al. (2025), MesaNet (arXiv:2506.05233)",
+      "summary": "Zero new (P, W, R) cells: Comba adds scalar-plus-low-rank (SPLR) closed-loop feedback to bilinear RNNs; MesaNet solves exact locally optimal RLS test-time regression via conjugate gradients — both FLA isotopes on Gdn (P1·W3·R0).",
+      "specs": "Comba: SPLR state + output feedback Triton kernel; MesaNet: chunkwise-parallel CG solver over associative regression loss.",
+      "trainingNote": "High-precision online control/optimization isotopes inside fla.ops.comba & fla.ops.mesa_net.",
+      "components": [
+        "gated-deltanet",
+        "causal-depthwise-conv1d",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Latest bilinear / locally-optimal test-time learners in FLA."
     }
   ]
 }
