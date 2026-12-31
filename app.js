@@ -507,10 +507,11 @@
             }
           }
           if (pts.length >= 2) {
-            const last = pts[pts.length - 1].split(",");
-            const insideY = Number(last[1]) + 15;
+            const anchorIdx = it.ratio === 64 ? Math.max(1, Math.floor(pts.length * 0.22)) : pts.length - 1;
+            const anchorPt = pts[anchorIdx].split(",");
+            const insideY = Number(anchorPt[1]) + 15;
             refSvg += `<polyline points="${pts.join(" ")}" fill="none" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="5 5" opacity="0.72" />`;
-            refSvg += `<text x="${Number(last[0]) - 8}" y="${insideY}" text-anchor="end" font-size="9.5" fill="var(--ink-muted)" font-family="var(--font-mono)" paint-order="stroke" stroke="var(--bg-surface)" stroke-width="3">${it.label}</text>`;
+            refSvg += `<text x="${Number(anchorPt[0]) - 6}" y="${insideY}" text-anchor="${it.ratio === 64 ? "start" : "end"}" font-size="9.5" fill="var(--ink-muted)" font-family="var(--font-mono)" paint-order="stroke" stroke="var(--bg-surface)" stroke-width="3">${it.label}</text>`;
           }
         });
       } else {
@@ -635,8 +636,9 @@
       "ffn-dense-2017": { dx: 11, dy: 4, anchor: "start" },
       "sda-prefill-naive-2017": { dx: 12, dy: 4, anchor: "start" },
       "sda-decode-kv-2017": { dx: 12, dy: 4, anchor: "start" },
-      "gdp-seq-2025": { dx: -12, dy: 4, anchor: "end" },
-      "gdp-chunk-wy-2025": { dx: -12, dy: 4, anchor: "end" },
+      "gdn-seq-2025": { dx: -12, dy: 4, anchor: "end" },
+      "gdn-chunk-wy-2025": { dx: -12, dy: 10, anchor: "end" },
+      "gdp-chunk-wy-2025": { dx: 12, dy: -4, anchor: "start" },
     };
     if (pair === "AD" || pair === "BD") {
       labelOffsets["ln-post-2017"] = { dx: 0, dy: -13, anchor: "middle" };
@@ -644,16 +646,18 @@
       labelOffsets["lin-gemm-2017"] = { dx: 0, dy: -26, anchor: "middle" };
       labelOffsets["sda-prefill-naive-2017"] = { dx: 11, dy: 4, anchor: "start" };
       labelOffsets["sda-decode-kv-2017"] = { dx: -12, dy: -13, anchor: "end" };
-      labelOffsets["gdp-seq-2025"] = { dx: -12, dy: 14, anchor: "end" };
-      labelOffsets["gdp-chunk-wy-2025"] = { dx: -12, dy: 4, anchor: "end" };
+      labelOffsets["gdn-seq-2025"] = { dx: -12, dy: 4, anchor: "end" };
+      labelOffsets["gdn-chunk-wy-2025"] = { dx: -12, dy: 12, anchor: "end" };
+      labelOffsets["gdp-chunk-wy-2025"] = { dx: 12, dy: -10, anchor: "start" };
     }
     if (pair === "BD") {
       labelOffsets["emb-gather-2017"] = { dx: -14, dy: -14, anchor: "end" };
       labelOffsets["ln-post-2017"] = { dx: -14, dy: -27, anchor: "end" };
       labelOffsets["lin-gemm-2017"] = { dx: 10, dy: -14, anchor: "start" };
       labelOffsets["ffn-dense-2017"] = { dx: 11, dy: -14, anchor: "start" };
-      labelOffsets["gdp-chunk-wy-2025"] = { dx: 12, dy: 4, anchor: "start" };
-      labelOffsets["gdp-seq-2025"] = { dx: -12, dy: 4, anchor: "end" };
+      labelOffsets["gdn-seq-2025"] = { dx: -12, dy: 4, anchor: "end" };
+      labelOffsets["gdn-chunk-wy-2025"] = { dx: -12, dy: 10, anchor: "end" };
+      labelOffsets["gdp-chunk-wy-2025"] = { dx: 12, dy: -12, anchor: "start" };
     }
 
     pts.forEach((pt) => {
@@ -1596,10 +1600,10 @@
 
     return `
       <div>
-        <div class="insp-kicker">6-Axis Unified Atlas · v0.5.0</div>
+        <div class="insp-kicker">6-Axis Unified Atlas · v0.6.0</div>
         <h2 class="insp-title">Two Eras, One Map</h2>
         <p class="insp-prose" style="margin-top:8px">
-          <strong>${entries.length} primitives</strong> across <strong>${algorithmCount} algorithms</strong> — comparing <em>Transformer (2017)</em> directly against <strong>Gated DeltaProduct (2025)</strong> at <code>P1 · W3 · R0</code>.
+          <strong>${entries.length} primitives</strong> across <strong>${algorithmCount} algorithms</strong> — comparing <em>Transformer (2017)</em> directly against <strong>Gated DeltaNet (<code>Gdn</code>)</strong> &amp; its rank-<code>nₕ</code> isotope <strong>Gated DeltaProduct</strong> at <code>P1 · W3 · R0</code>.
         </p>
       </div>
 

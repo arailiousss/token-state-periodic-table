@@ -1,8 +1,8 @@
 // Generated deterministically from schema.json — do not edit by hand.
 window.ATLAS_SCHEMA = {
   "title": "Unified Computational Atlas",
-  "version": "0.5.0",
-  "stage": "transformer-2017-plus-gdp",
+  "version": "0.6.0",
+  "stage": "transformer-plus-gdn-family",
   "description": "One unified schema, two linked coordinate systems — categorical State Atlas (P × W × R) and quantitative Compute Atlas (A × B × D) — separating Primitives (elements & isotopes), Algorithms (allotropes), and Realizations (measured hardware properties).",
   "mapping": {
     "formula": "M ↦ (P, W, R)_State ⊕ (A, B, D)_Computation",
@@ -748,48 +748,48 @@ window.ATLAS_SCHEMA = {
       ]
     },
     {
-      "id": "gated-deltaproduct",
-      "symbol": "Gdp",
-      "name": "Gated DeltaProduct",
-      "mechanism": "Gated non-commutative matrix recurrence using products of n_h generalized Householder reflections",
-      "origin": "Siems, Carstensen, Zela, Hutter, Pontil & Grazzi (2025), DeltaProduct: Improving State-Tracking in Linear RNNs via Householder Products, NeurIPS 2025 (arXiv:2502.10297)",
+      "id": "gated-deltanet",
+      "symbol": "Gdn",
+      "name": "Gated DeltaNet",
+      "mechanism": "Gated non-commutative rank-1 delta recurrence (generalized as Gated DeltaProduct for n_h > 1)",
+      "origin": "Yang, Kautz & Hatamizadeh (2025), Gated Delta Networks: Improving Mamba2 with Delta Rule, ICLR 2025 (arXiv:2412.06464) — ancestor: DeltaNet (Schlag et al., 2021; Yang et al., 2024); rank-n_h isotope: DeltaProduct (Siems et al., NeurIPS 2025, arXiv:2502.10297)",
       "period": 1,
       "write": 3,
       "read": 0,
       "geometry": "p",
-      "equation": "H_{t,j} = I − β_{t,j} k_{t,j} k_{t,j}ᵀ;   A_t = g_t ∏_{j=1}^{n_h} H_{t,j};   S_t = A_t S_{t−1} + B_t;   y_t = S_tᵀ q_t",
-      "plainSummary": "Keeps a fixed-size matrix notepad independent of sequence length, gently fades old memory with a forget gate g_t, then applies n_h order-sensitive linear updates (generalized Householder reflections) per token before reading out with a simple dot product.",
-      "analogy": "Instead of flipping one switch or rotating a Rubik's cube once per word, you fade the slate slightly and perform n_h controlled rotations per word — staying fixed-size while tracking much harder sequences of changes.",
+      "equation": "S_t = S_{t−1} · (α_t (I − β_t k_t k_tᵀ)) + β_t v_t k_tᵀ;   o_t = S_t q_t",
+      "plainSummary": "Keeps a fixed-size matrix notepad independent of sequence length. When a new token arrives, it combines rapid global fading (forget gate α_t, like Mamba-2) with a targeted erase-and-rewrite step (delta rule β_t), then reads out with a simple linear dot product.",
+      "analogy": "Like updating a whiteboard with both a dimmer dial (fade everything fast when context shifts) and a precision eraser-pen (overwrite one specific key without smearing the rest).",
       "stateProfile": {
         "scaling": "O(d²) per layer / O(1) in n",
         "detail": "Fixed-size matrix state S_t ∈ ℝ^{d_h × d_h} per head (2.1 MB total in FP32 at d=2048, h=8 — constant regardless of sequence length n)."
       },
-      "caveat": "Crosses the Order-Matters boundary (W3) yet stays left of W4 (affine LTV composition still admits WY parallel chunks). Non-commutativity alone is necessary, not sufficient, for non-solvable group tracking — choosing β_{t,j} ∈ (0, 2] and higher n_h supplies negative eigenvalues for permutation/dihedral word problems. Sits above the Lossless Recall Boundary (P1 < P4).",
+      "caveat": "Both Gated DeltaNet (n_h=1) and Gated DeltaProduct (n_h>1) occupy the EXACT same P1·W3·R0 cell — Gated DeltaProduct is a higher-rank Householder-product isotope of this family, NOT a new element. Non-commutativity (W3) is necessary, not sufficient, for non-solvable group tracking; β ∈ (0, 2] and n_h > 1 add negative eigenvalues for richer permutation/dihedral tracking. Sits above the Lossless Recall Boundary (P1 < P4).",
       "isotopes": [
-        "n_h = 1, g_t = 1: reduces to DeltaNet (Schlag et al., 2021 / Yang et al., 2024)",
-        "n_h = 1, g_t ∈ [0, 1]: reduces to Gated DeltaNet (Yang et al., 2024)",
-        "n_h > 1, g_t = 1: DeltaProduct (tunable rank-n_h Householder transition)",
-        "n_h > 1, g_t ∈ [0, 1]: Gated DeltaProduct (forget gate + rank-n_h Householder)",
-        "β_{t,j} ∈ [0, 1] (PSD/contractive) vs. β_{t,j} ∈ [0, 2] (reflections, negative eigenvalues)"
+        "DeltaNet (Schlag et al., 2021; Yang et al., 2024): α_t = 1, n_h = 1 (un-gated ancestor)",
+        "Gated DeltaNet (Yang, Kautz & Hatamizadeh, ICLR 2025): α_t ∈ (0, 1), n_h = 1 (canonical entry)",
+        "DeltaProduct (Siems et al., NeurIPS 2025): α_t = 1, n_h > 1 Householder reflections/token",
+        "Gated DeltaProduct (Siems et al., NeurIPS 2025): α_t ∈ (0, 1), n_h > 1 Householder reflections/token",
+        "β_t ∈ [0, 1] (contractive / PSD) vs. β_t ∈ [0, 2] (negative eigenvalues / reflections)"
       ],
       "molecules": [],
       "algorithms": [
         {
-          "id": "gdp-seq-2025",
-          "name": "Gdp · Seq",
-          "fullName": "Naive Sequential Recurrence (n_h=2, h=8, FP32)",
-          "strategy": "Applies n_h = 2 generalized Householder updates token-by-token, reloading and writing back the dense d_h × d_h matrix state from HBM at every step.",
-          "origin": "Siems et al. (2025), arXiv:2502.10297 §3",
+          "id": "gdn-seq-2025",
+          "name": "Gdn · Seq",
+          "fullName": "Gated DeltaNet · Naive Sequential Recurrence (n_h=1, h=8, FP32)",
+          "strategy": "Applies the single gated rank-1 delta update token-by-token, reloading and writing back the dense d_h × d_h state matrix from HBM every step.",
+          "origin": "Yang, Kautz & Hatamizadeh (2025), arXiv:2412.06464 §2",
           "arithmetic": {
-            "expr": "13nd² (n_h=2, h=8)",
+            "expr": "8.5nd² (n_h=1, h=8)",
             "terms": {
-              "nd2": 13
+              "nd2": 8.5
             }
           },
           "bandwidth": {
-            "expr": "2nd² (FP32 state reload)",
+            "expr": "nd² + 32nd (FP32 state reload)",
             "terms": {
-              "nd2": 2,
+              "nd2": 1,
               "nd": 32
             }
           },
@@ -797,16 +797,43 @@ window.ATLAS_SCHEMA = {
             "expr": "O(n)",
             "kind": "n"
           },
-          "notes": "Linear O(n) arithmetic and constant state size, yet naive per-token state reload burns 137 GB at (n=16k, d=2048) and runs sequentially in n steps."
+          "notes": "Linear O(n) arithmetic and constant state size, yet naive per-token state reload burns 69.8 GB at (n=16k, d=2048) and runs sequentially in n steps."
+        },
+        {
+          "id": "gdn-chunk-wy-2025",
+          "name": "Gdn · WY",
+          "fullName": "Gated DeltaNet · Chunkwise Parallel WY (C=64, n_h=1, h=8, FP32)",
+          "strategy": "Uses an extended WY matrix representation over chunks of C = 64 tokens so intra-chunk gated delta updates run as Tensor-Core GEMMs while state moves only across chunk boundaries.",
+          "origin": "Yang, Kautz & Hatamizadeh (2025), arXiv:2412.06464 §3.2",
+          "arithmetic": {
+            "expr": "8.5nd² + 384nd (C=64)",
+            "terms": {
+              "nd2": 8.5,
+              "nd": 384
+            }
+          },
+          "bandwidth": {
+            "expr": "(1/64)nd² + 32nd (FP32)",
+            "terms": {
+              "nd2": 0.015625,
+              "nd": 32
+            }
+          },
+          "depth": {
+            "expr": "O(n/C)",
+            "kind": "n_over_c",
+            "chunk": 64
+          },
+          "notes": "Same Gdn primitive, ~32× less data movement (2.15 GB vs 69.8 GB at n=16k) and 64× shorter depth (256 sequential chunks; full O(log n) scan also possible via affine monoid composition)."
         },
         {
           "id": "gdp-chunk-wy-2025",
-          "name": "Gdp · WY",
-          "fullName": "Chunkwise Parallel WY Reduction (C=64, n_h=2, h=8, FP32)",
-          "strategy": "Groups tokens into chunks of C = 64, packs the n_h·C affine Householder updates via the WY representation into dense Tensor-Core GEMMs, and passes state across chunk boundaries only.",
-          "origin": "Siems et al. (2025), arXiv:2502.10297 §3.2 / FLA",
+          "name": "Gdp · WY (nₕ=2)",
+          "fullName": "Gated DeltaProduct Isotope · Chunkwise WY (C=64, n_h=2, h=8, FP32)",
+          "strategy": "Higher-rank isotope (Siems et al., NeurIPS 2025): packs n_h = 2 generalized Householder reflections per token into the same chunkwise WY framework.",
+          "origin": "Siems et al. (2025), arXiv:2502.10297 §3.2",
           "arithmetic": {
-            "expr": "13nd² + 768nd (C=64)",
+            "expr": "13nd² + 768nd (C=64, n_h=2)",
             "terms": {
               "nd2": 13,
               "nd": 768
@@ -824,7 +851,7 @@ window.ATLAS_SCHEMA = {
             "kind": "n_over_c",
             "chunk": 64
           },
-          "notes": "Same primitive, ~43× less data movement (3.2 GB vs 137 GB at n=16k) and 64× shorter depth (n/C = 256 sequential chunks; full O(log n) prefix scan is also possible via affine monoid composition)."
+          "notes": "Isotope sharing P1·W3·R0: ~1.54× more math and ~1.50× more data movement than Gdn·WY (n_h=1) in exchange for richer diagonal-plus-rank-2 state-tracking expressivity."
         }
       ]
     }
