@@ -633,6 +633,7 @@
     const sel = state.selection;
     const labelOffsets = {
       "emb-gather-2017": { dx: 0, dy: -13, anchor: "middle" },
+      "engram-prefetch-2026": { dx: 0, dy: -15, anchor: "middle" },
       "ln-post-2017": { dx: 11, dy: -12, anchor: "start" },
       "conv1d-k4-2023": { dx: 11, dy: 14, anchor: "start" },
       "lin-gemm-2017": { dx: 0, dy: -13, anchor: "middle" },
@@ -642,6 +643,8 @@
       "gqa-decode-2023": { dx: -12, dy: 2, anchor: "end" },
       "mla-decode-2024": { dx: 12, dy: 2, anchor: "start" },
       "mqa-decode-2019": { dx: -12, dy: 10, anchor: "end" },
+      "dsa-v32-decode-2025": { dx: -12, dy: -10, anchor: "end" },
+      "csa2-v41-fp4-2026": { dx: -12, dy: 8, anchor: "end" },
       "gdn-seq-2025": { dx: -12, dy: 4, anchor: "end" },
       "gdn-chunk-wy-2025": { dx: 12, dy: 40, anchor: "start" },
       "gdp-chunk-wy-2025": { dx: 12, dy: -8, anchor: "start" },
@@ -650,8 +653,9 @@
       "mamba3-mimo-2026": { dx: -14, dy: 2, anchor: "end" },
     };
     if (pair === "AD" || pair === "BD") {
+      labelOffsets["engram-prefetch-2026"] = { dx: 0, dy: -27, anchor: "middle" };
       labelOffsets["ln-post-2017"] = { dx: 0, dy: -14, anchor: "middle" };
-      labelOffsets["conv1d-k4-2023"] = { dx: 0, dy: -27, anchor: "middle" };
+      labelOffsets["conv1d-k4-2023"] = { dx: 0, dy: -40, anchor: "middle" };
       labelOffsets["ffn-dense-2017"] = { dx: 11, dy: -12, anchor: "start" };
       labelOffsets["lin-gemm-2017"] = { dx: 0, dy: -14, anchor: "middle" };
       labelOffsets["sda-prefill-naive-2017"] = { dx: 11, dy: 4, anchor: "start" };
@@ -659,6 +663,8 @@
       labelOffsets["gqa-decode-2023"] = { dx: 12, dy: 6, anchor: "start" };
       labelOffsets["mla-decode-2024"] = { dx: -12, dy: -14, anchor: "end" };
       labelOffsets["mqa-decode-2019"] = { dx: -12, dy: 18, anchor: "end" };
+      labelOffsets["dsa-v32-decode-2025"] = { dx: -14, dy: -24, anchor: "end" };
+      labelOffsets["csa2-v41-fp4-2026"] = { dx: -14, dy: 28, anchor: "end" };
       labelOffsets["gdn-seq-2025"] = { dx: -12, dy: 4, anchor: "end" };
       labelOffsets["gdn-chunk-wy-2025"] = { dx: 12, dy: 18, anchor: "start" };
       labelOffsets["gdp-chunk-wy-2025"] = { dx: 12, dy: -4, anchor: "start" };
@@ -668,14 +674,17 @@
     }
     if (pair === "BD") {
       labelOffsets["emb-gather-2017"] = { dx: -14, dy: -14, anchor: "end" };
-      labelOffsets["ln-post-2017"] = { dx: -14, dy: -27, anchor: "end" };
-      labelOffsets["conv1d-k4-2023"] = { dx: -14, dy: -40, anchor: "end" };
+      labelOffsets["engram-prefetch-2026"] = { dx: -14, dy: -27, anchor: "end" };
+      labelOffsets["ln-post-2017"] = { dx: -14, dy: -40, anchor: "end" };
+      labelOffsets["conv1d-k4-2023"] = { dx: -14, dy: -53, anchor: "end" };
       labelOffsets["lin-gemm-2017"] = { dx: 10, dy: -14, anchor: "start" };
       labelOffsets["ffn-dense-2017"] = { dx: 11, dy: -14, anchor: "start" };
       labelOffsets["sda-decode-kv-2017"] = { dx: 11, dy: -4, anchor: "start" };
       labelOffsets["gqa-decode-2023"] = { dx: 11, dy: 15, anchor: "start" };
       labelOffsets["mla-decode-2024"] = { dx: -11, dy: -12, anchor: "end" };
       labelOffsets["mqa-decode-2019"] = { dx: -11, dy: 14, anchor: "end" };
+      labelOffsets["dsa-v32-decode-2025"] = { dx: 0, dy: -18, anchor: "middle" };
+      labelOffsets["csa2-v41-fp4-2026"] = { dx: -12, dy: 20, anchor: "end" };
       labelOffsets["gdn-seq-2025"] = { dx: -12, dy: 4, anchor: "end" };
       labelOffsets["gdn-chunk-wy-2025"] = { dx: 0, dy: 24, anchor: "middle" };
       labelOffsets["gdp-chunk-wy-2025"] = { dx: 12, dy: -12, anchor: "start" };
@@ -1628,10 +1637,10 @@
 
     return `
       <div>
-        <div class="insp-kicker">6-Axis Unified Atlas · v0.8.0</div>
-        <h2 class="insp-title">Mamba Trilogy + Attention</h2>
+        <div class="insp-kicker">6-Axis Unified Atlas · v0.9.0</div>
+        <h2 class="insp-title">DeepSeek R1–V4.1 + Mamba</h2>
         <p class="insp-prose" style="margin-top:8px">
-          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${molecules.length} molecules</strong> — compare <code>S6</code> (Mamba-1/2/3 in <code>W2</code>), <code>Gdn</code> (<code>W3</code>), and <code>Sda</code> (<code>P4</code>).
+          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${molecules.length} molecules</strong> — adding <code>Dsa</code> (<code>P4·W0·R2</code>) and <code>Eng</code> (<code>P1·W0·R2</code>) across DeepSeek V3/R1 → V3.2 → V4 → V4.1-Flash.
         </p>
       </div>
 

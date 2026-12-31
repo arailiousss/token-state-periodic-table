@@ -1,8 +1,8 @@
 // Generated deterministically from schema.json — do not edit by hand.
 window.ATLAS_SCHEMA = {
   "title": "Unified Computational Atlas",
-  "version": "0.8.0",
-  "stage": "transformer-kv-gdn-mamba-trilogy",
+  "version": "0.9.0",
+  "stage": "transformer-gdn-mamba-deepseek-r1-v4.1",
   "description": "One unified schema, two linked coordinate systems — categorical State Atlas (P × W × R) and quantitative Compute Atlas (A × B × D) — separating Primitives (elements & isotopes), Algorithms (allotropes), and Realizations (measured hardware properties).",
   "mapping": {
     "formula": "M ↦ (P, W, R)_State ⊕ (A, B, D)_Computation",
@@ -478,7 +478,8 @@ window.ATLAS_SCHEMA = {
       ],
       "molecules": [
         "transformer-2017",
-        "deepseek-v2-2024"
+        "deepseek-v2-2024",
+        "deepseek-v3-r1"
       ],
       "algorithms": [
         {
@@ -633,13 +634,17 @@ window.ATLAS_SCHEMA = {
       "caveat": "On the zero-bit terminal state space S = {•}, every map is vacuously constant in s_t. Inside P0, R0–R3 classify the pointwise input-to-output operator itself (here R3: nonlinear MLP).",
       "isotopes": [
         "Base model: d_model = 512, d_ff = 2048; Big model: d_model = 1024, d_ff = 4096 (Vaswani et al., 2017)",
-        "SwiGLU FFN (Shazeer, 2020) — used in T5.1.1/GQA and DeepSeek-V2",
-        "DeepSeekMoE (DeepSeek-V2, 2024, arXiv:2405.04434): sparse Top-K routed experts (R2-like discrete gating) + always-on shared SwiGLU experts (R3)",
+        "SwiGLU FFN (Shazeer, 2020) — used in T5.1.1/GQA and DeepSeek-V2/V3/V4",
+        "DeepSeekMoE (V2 2024; V3 aux-loss-free balancing, arXiv:2412.19437): sparse Top-K routed experts + always-on shared SwiGLU experts",
         "SiLU multiplicative gating branch x ⊙ SiLU(z) — used in Mamba-1, Mamba-2, and Mamba-3 blocks"
       ],
       "molecules": [
         "transformer-2017",
         "deepseek-v2-2024",
+        "deepseek-v3-r1",
+        "deepseek-v3.2-2025",
+        "deepseek-v4-2026",
+        "deepseek-v4.1-2026",
         "mamba-1-2023",
         "mamba-2-2024",
         "mamba-3-2026"
@@ -699,6 +704,10 @@ window.ATLAS_SCHEMA = {
       "molecules": [
         "transformer-2017",
         "deepseek-v2-2024",
+        "deepseek-v3-r1",
+        "deepseek-v3.2-2025",
+        "deepseek-v4-2026",
+        "deepseek-v4.1-2026",
         "mamba-1-2023",
         "mamba-2-2024",
         "mamba-3-2026"
@@ -756,6 +765,10 @@ window.ATLAS_SCHEMA = {
       "molecules": [
         "transformer-2017",
         "deepseek-v2-2024",
+        "deepseek-v3-r1",
+        "deepseek-v3.2-2025",
+        "deepseek-v4-2026",
+        "deepseek-v4.1-2026",
         "mamba-1-2023",
         "mamba-2-2024",
         "mamba-3-2026"
@@ -808,11 +821,16 @@ window.ATLAS_SCHEMA = {
       "isotopes": [
         "Residual skip connection: x + Sublayer(x) (§3.1)",
         "Output logit linear head: h W_vocab (tied with E, §3.4)",
-        "Companion stateless position basis: Sinusoidal PE(pos) (Vaswani 2017 §3.5) & RoPE (Su et al., 2021; decoupled in DeepSeek-V2 MLA)"
+        "Companion stateless position basis: Sinusoidal PE(pos) (Vaswani 2017 §3.5) & RoPE (Su et al., 2021; decoupled in DeepSeek MLA)",
+        "mHC — Manifold-Constrained Hyper-Connections (DeepSeek-AI, 2025, arXiv:2512.24880; V4 & Single-Pass mHC in V4.1-Flash): multi-stream depth-axis residual constrained to the Birkhoff polytope (doubly stochastic mixing, zero cross-token state)"
       ],
       "molecules": [
         "transformer-2017",
         "deepseek-v2-2024",
+        "deepseek-v3-r1",
+        "deepseek-v3.2-2025",
+        "deepseek-v4-2026",
+        "deepseek-v4.1-2026",
         "mamba-1-2023",
         "mamba-2-2024",
         "mamba-3-2026"
@@ -1117,6 +1135,143 @@ window.ATLAS_SCHEMA = {
           "notes": "Tiny memory-bound local token mixer (~1 op/byte in FP32, 268 MB at 16k) with O(1) sequence depth."
         }
       ]
+    },
+    {
+      "id": "deepseek-sparse-attention",
+      "symbol": "Dsa",
+      "name": "Dynamic Sparse Attention",
+      "mechanism": "Top-K sparse retrieval over a linear KV cache via a learned Lightning Indexer (DSA, CSA/HCA, CSA2)",
+      "origin": "DeepSeek-AI (2025), DeepSeek-V3.2 (arXiv:2512.02556); evolved in DeepSeek-V4 (arXiv:2606.19348) & DeepSeek-V4.1-Flash (arXiv:2609.19969)",
+      "period": 4,
+      "write": 0,
+      "read": 2,
+      "geometry": "f",
+      "equation": "I_{t,s} = Indexer(h_t, h_s);   S_t = TopK_k(I_{t, 1..t});   y_t = Attn(q_t, K[S_t], V[S_t])",
+      "plainSummary": "Still stores the full sequence history, but instead of reading every single past word carefully, a tiny fast scout (the Lightning Indexer) scores all past tokens and hands only the top-k most relevant entries (e.g., k = 2048) to full attention.",
+      "analogy": "Using a fast table-of-contents skimmer to pick the top 2,000 relevant lines out of a 1,000,000-line book before reading them carefully.",
+      "stateProfile": {
+        "scaling": "O(n) persistent KV cache (compressed)",
+        "detail": "Retains linear O(n) context history (P4), compressed aggressively in DeepSeek-V4.1-Flash (CSA2 cross-layer reuse + FP4 KV caching) down to 890 bytes/token globally."
+      },
+      "caveat": "Unlike dense Sda (R1: smooth weights over all n keys), DSA introduces a hard discrete Top-K selection stage (R2). At 1M context, selecting k=2048 slashes attention core compute by ~500× while preserving long-range retrieval.",
+      "isotopes": [
+        "DSA — DeepSeek-V3.2 (arXiv:2512.02556): Lightning Indexer + Top-K (k=2048) over MLA cache (128k ctx)",
+        "CSA & HCA — DeepSeek-V4 (arXiv:2606.19348): Compressed Sparse Attention + Heavily Compressed Attention hybrid (1M ctx)",
+        "CSA2 — DeepSeek-V4.1-Flash (arXiv:2609.19969): cross-layer KV reuse (Full/Reindex/Reuse) + FP4 KV cache (890 B/tok global) + SWA Bounded Replay"
+      ],
+      "molecules": [
+        "deepseek-v3.2-2025",
+        "deepseek-v4-2026",
+        "deepseek-v4.1-2026"
+      ],
+      "algorithms": [
+        {
+          "id": "dsa-v32-decode-2025",
+          "name": "DSA · V3.2",
+          "fullName": "DeepSeek-V3.2 DSA Decode (k=2048, MLA latent, FP32)",
+          "strategy": "Lightning Indexer scans cached tokens, selects Top-K (k=2048), and runs absorbed MLA attention strictly on those k entries.",
+          "origin": "DeepSeek-AI (2025), arXiv:2512.02556",
+          "arithmetic": {
+            "expr": "8nd² + 4096nd + 64n² (k=2048)",
+            "terms": {
+              "nd2": 8,
+              "nd": 4096,
+              "n2": 64
+            }
+          },
+          "bandwidth": {
+            "expr": "4·(k·576 + 4d)·n (FP32, k=2048)",
+            "terms": {
+              "nd": 16,
+              "n": 4718592
+            }
+          },
+          "depth": {
+            "expr": "O(n)",
+            "kind": "n"
+          },
+          "notes": "Cuts decode traffic vs full MLA dramatically at long contexts (1M tokens: ~4.7 TB vs >1 PB for absorbed dense MLA at FP32) and drops attention core math from O(n²) to O(n·k)."
+        },
+        {
+          "id": "csa2-v41-fp4-2026",
+          "name": "CSA2 · FP4",
+          "fullName": "DeepSeek-V4.1-Flash CSA2 Decode (k=2048, FP4 890 B/tok global)",
+          "strategy": "Cross-layer KV cache reuse (Full/Reindex/Reuse) + FP4 main KV quantization (890 bytes/token global HBM footprint — Level 3 precision + Level 2 sparsity).",
+          "origin": "DeepSeek-AI (2026), arXiv:2609.19969",
+          "arithmetic": {
+            "expr": "8nd² + 4096nd + 64n² (k=2048)",
+            "terms": {
+              "nd2": 8,
+              "nd": 4096,
+              "n2": 64
+            }
+          },
+          "bandwidth": {
+            "expr": "890·k·n (FP4 global, 1/4 V4-Flash)",
+            "terms": {
+              "n": 1822720,
+              "nd": 4
+            }
+          },
+          "depth": {
+            "expr": "O(n)",
+            "kind": "n"
+          },
+          "notes": "At 1M tokens, reduces fetched KV traffic to ~1.8 TB (vs ~9 PB MHA FP32 — ~5,000× lower!) by combining discrete sparsity (CSA2) with FP4 KV caching."
+        }
+      ]
+    },
+    {
+      "id": "engram-ngram-lookup",
+      "symbol": "Eng",
+      "name": "Engram N-gram Lookup",
+      "mechanism": "O(1) deterministic multi-gram hash table gather from off-chip conditional memory",
+      "origin": "DeepSeek-AI (2026), Conditional Memory via Scalable Lookup (arXiv:2601.07372); DeepSeek-V4.1-Flash (196B sparse, arXiv:2609.19969)",
+      "period": 1,
+      "write": 0,
+      "read": 2,
+      "geometry": "f",
+      "equation": "h = hash(x_{t−m+1}, …, x_t);   e_t = T[h];   y_t = x_t + Gate(x_t, e_t) ⊙ e_t",
+      "plainSummary": "Keeps only a tiny fixed window of the last few token IDs, hashes them directly to an address in a massive learned memory table (hosted in DRAM/NVMe), and blends the fetched fact straight into the model.",
+      "analogy": "Keeping a pocket index of the last 3 words so you can jump straight to the exact shelf in a giant library in one step — zero searching.",
+      "stateProfile": {
+        "scaling": "O(m) token-ID window / O(1) in n",
+        "detail": "Growing cross-token sequence state is O(1) (tiny fixed n-gram ID window). The 196B-parameter table in V4.1-Flash is static learned memory prefetched deterministically from host DRAM/NVMe."
+      },
+      "caveat": "Unlike Conv (P1·W0·R0, linear FIR dot product) and Emb (P0·W0·R2, single-token lookup), Engram tracks a tiny fixed n-gram ID buffer (P1·W0) and performs a discrete hash lookup (R2).",
+      "isotopes": [
+        "Engram 27B scaling-law study (arXiv:2601.07372): U-shaped optimal MoE vs. static memory allocation",
+        "DeepSeek-V4.1-Flash (arXiv:2609.19969): 196B sparse Engram conditional memory parameters"
+      ],
+      "molecules": [
+        "deepseek-v4.1-2026"
+      ],
+      "algorithms": [
+        {
+          "id": "engram-prefetch-2026",
+          "name": "Engram",
+          "fullName": "Deterministic O(1) N-gram Hash Lookup + Prefetch",
+          "strategy": "Because token hashes are deterministic, host-DRAM/NVMe rows are prefetched ahead of the layer and gated directly into the residual stream.",
+          "origin": "DeepSeek-AI (2026), arXiv:2601.07372 §3",
+          "arithmetic": {
+            "expr": "4nd (hash + gate)",
+            "terms": {
+              "nd": 4
+            }
+          },
+          "bandwidth": {
+            "expr": "4·(2nd) (FP32 row gather)",
+            "terms": {
+              "nd": 8
+            }
+          },
+          "depth": {
+            "expr": "O(1)",
+            "kind": "const"
+          },
+          "notes": "Near-zero FLOPs and O(1) sequence depth — offloads static factual recall out of early Transformer/MoE layers."
+        }
+      ]
     }
   ],
   "molecules": [
@@ -1202,6 +1357,71 @@ window.ATLAS_SCHEMA = {
         "residual-linear-projection"
       ],
       "notes": "Even with complex/SO(2) rotations, planar 2×2 rotations commute — so Mamba-3 remains in W2, cleanly distinct from non-commutative W3 (Gated DeltaNet / DeltaProduct)."
+    },
+    {
+      "id": "deepseek-v3-r1",
+      "name": "DeepSeek-V3 / R1",
+      "origin": "DeepSeek-V3 (arXiv:2412.19437, Dec 2024) & DeepSeek-R1 (arXiv:2501.12948, Jan 2025)",
+      "summary": "Shares DeepSeek-V2's exact (P, W, R) primitives — adding auxiliary-loss-free MoE balancing, Multi-Token Prediction (MTP) heads, FP8 block-wise training, DualPipe overlap, and (in R1) GRPO reinforcement learning for long Chain-of-Thought reasoning.",
+      "specs": "671B total / 37B active MoE params, 14.8T pretraining tokens, MLA + aux-loss-free DeepSeekMoE + MTP, FP8 training on H800 cluster.",
+      "trainingNote": "GRPO (R1) is a post-training RL objective, while FP8 & DualPipe are Level 3 realization primitives — zero new inference sequence-state elements.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "R1 is built directly on V3-Base; neither adds a new cell in (P, W, R)."
+    },
+    {
+      "id": "deepseek-v3.2-2025",
+      "name": "DeepSeek-V3.2 (2025)",
+      "origin": "DeepSeek-AI (2025), DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models (arXiv:2512.02556)",
+      "summary": "Opens the new Dsa cell (P4·W0·R2) via DeepSeek Sparse Attention (DSA): a lightweight Lightning Indexer dynamically selects the top-k (k = 2048) KV entries per query, dropping long-context attention from O(n²) to O(n·k).",
+      "specs": "MLA + Lightning Indexer Top-K sparse attention (k = 2048), dense warm-up then joint sparse training, 128k context, custom DeepGEMM / FlashMLA kernels.",
+      "trainingNote": "Moves attention from R1 (smooth dense softmax over all n tokens) to R2 (hard discrete Top-K selection over the KV cache).",
+      "components": [
+        "deepseek-sparse-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Follows DeepSeek-V3.2-Exp (Sep 2025)."
+    },
+    {
+      "id": "deepseek-v4-2026",
+      "name": "DeepSeek-V4 (2026)",
+      "origin": "DeepSeek-AI (2026), DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence (arXiv:2606.19348)",
+      "summary": "Scales sparse attention to 1M-token context via hybrid Compressed Sparse Attention (CSA) + Heavily Compressed Attention (HCA), introduces Manifold-Constrained Hyper-Connections (mHC, arXiv:2512.24880) on the residual stream, and trains with the Muon optimizer.",
+      "specs": "Pro: 1.6T total / 49B active; Flash: 284B total / 13B active; 1M context window; CSA + HCA + mHC + Muon.",
+      "trainingNote": "mHC constrains multi-stream depth-axis residual mixing to the Birkhoff polytope (zero cross-token state, companion inside P0·W0·R0).",
+      "components": [
+        "deepseek-sparse-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Muon is a training optimizer (outside inference state-space classification)."
+    },
+    {
+      "id": "deepseek-v4.1-2026",
+      "name": "DeepSeek-V4.1-Flash",
+      "origin": "DeepSeek-AI (2026), DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression (arXiv:2609.19969)",
+      "summary": "Combines CSA2 (cross-layer KV reuse + FP4 KV cache, 890 B/tok global) + SWA Bounded Replay + Single-Pass mHC + Causal Encoder-Decoder (20E+20D, 8B prefill / 16B decode active) + Engram conditional memory (196B sparse, P1·W0·R2) + DSpark speculative decoding.",
+      "specs": "552B backbone (+196B sparse Engram), 8B prefill / 16B decode active (CED), 890 B/tok global HBM KV cache (FP4), 1M context.",
+      "trainingNote": "Opens P1·W0·R2 (Engram O(1) n-gram hash lookup) and compresses P4·W0·R2 (CSA2+FP4) to ~1/4 of V4-Flash KV footprint.",
+      "components": [
+        "deepseek-sparse-attention",
+        "engram-ngram-lookup",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "SWA Bounded Replay minimizes persistent host/SSD KV footprint (~1/8 baseline) during long-horizon agent loops."
     }
   ]
 };

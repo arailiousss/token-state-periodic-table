@@ -1,10 +1,13 @@
-# Token-State & Compute Atlas (`v0.8.0` — Attention, GDN & Mamba Trilogy)
+# Token-State & Compute Atlas (`v0.9.0` — DeepSeek R1–V4.1, Mamba 1–3 & GDN)
 
-One unified schema, two linked coordinate systems, and three separated levels of abstraction — **`8 / 124` primitives**, **`16` algorithms**, **`5` molecules** (`Transformer (2017)`, `DeepSeek-V2 (2024)`, `Mamba-1 (2023)`, `Mamba-2 (2024)`, `Mamba-3 (2026)`). Covers:
+One unified schema, two linked coordinate systems, and three separated levels of abstraction — **`10 / 124` primitives**, **`19` algorithms**, **`9` molecules**. Covers:
 - *Attention Is All You Need* (Vaswani et al., 2017, `arXiv:1706.03762`)
-- **MQA** (Shazeer, 2019, `arXiv:1911.02150`), **GQA** (Ainslie et al., EMNLP 2023, `arXiv:2305.13245`), and **MLA** (DeepSeek-V2, 2024, `arXiv:2405.04434`) — all isotopes of **`Sda` (`P4 · W0 · R1`)** separating along Data Movement (`B`).
-- **Mamba-1** (Gu & Dao, 2023/COLM 2024, `arXiv:2312.00752`), **Mamba-2 / SSD** (Dao & Gu, ICML 2024, `arXiv:2405.21060`), and **Mamba-3** (Lahoti et al., 2026, `arXiv:2603.15569`) — opening **`S6` (`P1 · W2 · R0`)** (real diagonal → scalar·I → commutative complex $SO(2)$ RoPE + trapezoidal + MIMO) and **`Conv` (`P1 · W0 · R0`, `d_conv = 4`)**.
-- **Gated DeltaNet** (Yang, Kautz & Hatamizadeh, ICLR 2025, `arXiv:2412.06464`) with **Gated DeltaProduct** (Siems et al., NeurIPS 2025, `arXiv:2502.10297`) as its rank-$n_h$ isotope inside **`P1 · W3 · R0`**.
+- **MQA** (Shazeer, 2019, `arXiv:1911.02150`), **GQA** (Ainslie et al., EMNLP 2023, `arXiv:2305.13245`), **MLA** (`DeepSeek-V2`, `arXiv:2405.04434`) — isotopes of **`Sda` (`P4 · W0 · R1`)**
+- **DeepSeek-V3 / R1** (`arXiv:2412.19437`, `arXiv:2501.12948`) — aux-loss-free DeepSeekMoE, MTP, FP8, DualPipe, GRPO (zero new inference sequence-state cells)
+- **DeepSeek-V3.2** (`arXiv:2512.02556`) — opens **`Dsa` (`P4 · W0 · R2`)** (Lightning Indexer Top-K sparse attention)
+- **mHC** (`arXiv:2512.24880`), **Engram** (`arXiv:2601.07372`), **DeepSeek-V4** (`arXiv:2606.19348`, CSA/HCA + mHC + Muon), and **DeepSeek-V4.1-Flash** (`arXiv:2609.19969`, CED + CSA2 FP4 `890 B/tok` + SWA Bounded Replay + Single-Pass mHC + `196B` Engram) — opens **`Eng` (`P1 · W0 · R2`)**
+- **Mamba-1** (`arXiv:2312.00752`), **Mamba-2 / SSD** (`arXiv:2405.21060`), **Mamba-3** (`arXiv:2603.15569`) — **`S6` (`P1 · W2 · R0`)** & **`Conv` (`P1 · W0 · R0`)**
+- **Gated DeltaNet** (`arXiv:2412.06464`) & **Gated DeltaProduct** isotope (`arXiv:2502.10297`) — **`Gdn` (`P1 · W3 · R0`)**
 
 The previous 53-entry `v0.2.0` catalog remains preserved in Git at tag `v0.2.0-archive`.
 
