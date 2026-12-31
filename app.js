@@ -2035,10 +2035,10 @@
 
     return `
       <div>
-        <div class="insp-kicker">6-Axis Unified Atlas · v0.19.0</div>
-        <h2 class="insp-title">66 Models, 14 Atoms</h2>
+        <div class="insp-kicker">6-Axis Unified Atlas · v0.20.0</div>
+        <h2 class="insp-title">71 Models, 17 Atoms</h2>
         <p class="insp-prose" style="margin-top:8px">
-          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${molecules.length} molecules</strong> — adding all of <strong>AI21 Jamba</strong> (1.0, 1.5, Reasoning 3B, 2) and <strong>Zyphra Zamba</strong> (Zamba, Zamba2, Zamba2-VL) with zero new slots needed.
+          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${molecules.length} molecules</strong> — opening <strong>P1·W4</strong> (<code>Gru</code>, <code>Lstm</code>) and <strong>P1·W2·R1</strong> (<code>mLstm</code>), plus <code>minLSTM/minGRU</code> collapsing back into <code>S6</code>.
         </p>
       </div>
 

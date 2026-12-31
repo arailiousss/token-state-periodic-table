@@ -2,8 +2,8 @@
 window.ATLAS_SCHEMA = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Unified Computational Atlas",
-  "version": "0.19.0",
-  "stage": "66-molecules-14-primitives",
+  "version": "0.20.0",
+  "stage": "71-molecules-17-primitives",
   "description": "One unified schema, two linked coordinate systems — categorical State Atlas (P × W × R) and quantitative Compute Atlas (A × B × D) — separating Primitives (elements & isotopes), Algorithms (allotropes), and Realizations (measured hardware properties).",
   "mapping": {
     "formula": "M ↦ (P, W, R)_State ⊕ (A, B, D)_Computation",
@@ -758,7 +758,9 @@ window.ATLAS_SCHEMA = {
         "jamba-2-2025",
         "zamba-1-2024",
         "zamba2-2024",
-        "zamba2-vl-2026"
+        "zamba2-vl-2026",
+        "xlstm-2024",
+        "xlstm-7b-2025"
       ],
       "algorithms": [
         {
@@ -879,7 +881,9 @@ window.ATLAS_SCHEMA = {
         "jamba-2-2025",
         "zamba-1-2024",
         "zamba2-2024",
-        "zamba2-vl-2026"
+        "zamba2-vl-2026",
+        "xlstm-2024",
+        "xlstm-7b-2025"
       ],
       "algorithms": [
         {
@@ -998,7 +1002,12 @@ window.ATLAS_SCHEMA = {
         "jamba-2-2025",
         "zamba-1-2024",
         "zamba2-2024",
-        "zamba2-vl-2026"
+        "zamba2-vl-2026",
+        "lstm-1997",
+        "gru-2014",
+        "xlstm-2024",
+        "min-rnn-2024",
+        "xlstm-7b-2025"
       ],
       "algorithms": [
         {
@@ -1117,7 +1126,12 @@ window.ATLAS_SCHEMA = {
         "jamba-2-2025",
         "zamba-1-2024",
         "zamba2-2024",
-        "zamba2-vl-2026"
+        "zamba2-vl-2026",
+        "lstm-1997",
+        "gru-2014",
+        "xlstm-2024",
+        "min-rnn-2024",
+        "xlstm-7b-2025"
       ],
       "algorithms": [
         {
@@ -1286,7 +1300,8 @@ window.ATLAS_SCHEMA = {
         "Mamba-1 S6 (Gu & Dao, 2023/COLM 2024, arXiv:2312.00752): real diagonal Ā_t, N=16, ZOH discretization",
         "Mamba-2 SSD (Dao & Gu, ICML 2024, arXiv:2405.21060): scalar-times-identity Ā_t = a_t I, multi-head N=64–128 (Structured State Space Duality)",
         "Mamba-3 (Lahoti et al., 2026, arXiv:2603.15569): exponential-trapezoidal rule (2nd-order) + complex/SO(2) data-dependent RoPE + MIMO rank-r formulation",
-        "RWKV-6 Finch (Peng et al., 2024, arXiv:2404.05892): matrix-valued state with data-dependent LoRA decay w_t = exp(−exp(LoRA(x_t)))"
+        "RWKV-6 Finch (Peng et al., 2024, arXiv:2404.05892): matrix-valued state with data-dependent LoRA decay w_t = exp(−exp(LoRA(x_t)))",
+        "minLSTM / minGRU (Feng et al., 2024, arXiv:2410.01201): classic LSTM/GRU stripped of h_{t−1} gate deps & tanh — collapses W4 → P1·W2·R0"
       ],
       "molecules": [
         "mamba-1-2023",
@@ -1304,7 +1319,8 @@ window.ATLAS_SCHEMA = {
         "jamba-2-2025",
         "zamba-1-2024",
         "zamba2-2024",
-        "zamba2-vl-2026"
+        "zamba2-vl-2026",
+        "min-rnn-2024"
       ],
       "algorithms": [
         {
@@ -1432,7 +1448,8 @@ window.ATLAS_SCHEMA = {
         "jamba-2-2025",
         "zamba-1-2024",
         "zamba2-2024",
-        "zamba2-vl-2026"
+        "zamba2-vl-2026",
+        "xlstm-2024"
       ],
       "algorithms": [
         {
@@ -1831,6 +1848,172 @@ window.ATLAS_SCHEMA = {
             "kind": "n"
           },
           "notes": "Radical outlier on the Compute Atlas: ~262k integer ops and ~655 KB at n=16k — orders of magnitude smaller in FLOPs and bytes than every neural attention dot, while running strictly sequentially (D=n)."
+        }
+      ]
+    },
+    {
+      "id": "gru-cell",
+      "symbol": "Gru",
+      "name": "Gated Recurrent Unit (GRU)",
+      "mechanism": "Hidden-state-dependent reset & update gates over fixed vector state with direct linear readout",
+      "origin": "Cho et al. (2014), Learning Phrase Representations using RNN Encoder-Decoder for Statistical Machine Translation (EMNLP 2014, arXiv:1406.1078)",
+      "period": 1,
+      "write": 4,
+      "read": 0,
+      "geometry": "p",
+      "equation": "z_t = σ(W_z x_t + U_z h_{t−1});  r_t = σ(W_r x_t + U_r h_{t−1});  h̃_t = tanh(W x_t + U(r_t ⊙ h_{t−1}));  h_t = (1 − z_t) ⊙ h_{t−1} + z_t ⊙ h̃_t",
+      "plainSummary": "Maintains a single fixed-size summary vector updated through nonlinear reset and update gates that look at the previous hidden state, then outputs that hidden state directly.",
+      "analogy": "A single whiteboard you erase and overwrite using rules that depend on what is already written on it — then hand straight to the next layer.",
+      "stateProfile": {
+        "scaling": "O(d) / O(1) in n",
+        "detail": "Vector hidden state h_t ∈ ℝ^d (8 KB FP32 at d=2048 — constant in n)."
+      },
+      "caveat": "Because gates depend on h_{t−1}, GRU sits in W4 (strictly sequential D = O(n)). Stripping h_{t−1} from gates and dropping tanh (minGRU, arXiv:2410.01201) collapses it left into S6 (P1·W2·R0) for parallel scan.",
+      "isotopes": [
+        "GRU (Cho et al., 2014, arXiv:1406.1078): reset + update gates, direct state readout (R0)",
+        "minGRU (Feng et al., 2024, arXiv:2410.01201): strips h_{t−1} gate deps & tanh — collapses to P1·W2·R0"
+      ],
+      "molecules": [
+        "gru-2014"
+      ],
+      "algorithms": [
+        {
+          "id": "gru-seq-2014",
+          "name": "GRU · Seq",
+          "fullName": "GRU · Sequential Step-by-Step Recurrence (FP32)",
+          "strategy": "Strict step-by-step evaluation across t = 1..n (no parallel scan because gates read h_{t−1}).",
+          "origin": "Cho et al. (2014), arXiv:1406.1078 §2.2",
+          "arithmetic": {
+            "expr": "6nd² + 12nd",
+            "terms": {
+              "nd2": 6,
+              "nd": 12
+            }
+          },
+          "bandwidth": {
+            "expr": "12nd + 12d² (FP32, weights reused)",
+            "terms": {
+              "nd": 12,
+              "d2": 12
+            }
+          },
+          "depth": {
+            "expr": "O(n)",
+            "kind": "n"
+          },
+          "notes": "Weights (3×d×d) are reused per step at batch/cache; critical-path depth is strictly O(n) in W4."
+        }
+      ]
+    },
+    {
+      "id": "lstm-cell",
+      "symbol": "Lstm",
+      "name": "Long Short-Term Memory (LSTM)",
+      "mechanism": "Hidden-state-dependent input/forget/output gates over constant error carousel with nonlinear tanh readout",
+      "origin": "Hochreiter & Schmidhuber (1997), Neural Computation 9(8):1735–1780 (doi:10.1162/neco.1997.9.8.1735); forget gate: Gers et al. (2000), doi:10.1162/089976600300015015",
+      "period": 1,
+      "write": 4,
+      "read": 3,
+      "geometry": "p",
+      "equation": "c_t = f_t ⊙ c_{t−1} + i_t ⊙ tanh(W_c x_t + U_c h_{t−1});   h_t = o_t ⊙ tanh(c_t)",
+      "plainSummary": "Stores a fixed-size memory cell updated with nonlinear gates that inspect the previous hidden state, then passes the cell through an output-gated tanh curve before emitting the answer.",
+      "analogy": "A guarded safe with a viewing filter: gates decide what stays or enters based on current contents, and a nonlinear lens (o_t ⊙ tanh) shapes what gets read out.",
+      "stateProfile": {
+        "scaling": "O(d) / O(1) in n",
+        "detail": "Cell + hidden vectors (c_t, h_t) ∈ ℝ^{2d} (16 KB FP32 at d=2048 — constant in n)."
+      },
+      "caveat": "Two upgrades split LSTM across columns: sLSTM (xLSTM 2024) adds exponential gating + normalizer while staying in P1·W4·R3; minLSTM (2024) drops h_{t−1} deps and tanh to collapse into S6 (P1·W2·R0).",
+      "isotopes": [
+        "Classic LSTM (1997, doi:10.1162/neco.1997.9.8.1735): constant error carousel + input/output gates",
+        "Forget-Gate LSTM (Gers et al., 2000, doi:10.1162/089976600300015015): adaptive cell forgetting f_t",
+        "sLSTM (Beck et al., 2024, arXiv:2405.04517): exponential gating + normalizer + multi-head memory mixing"
+      ],
+      "molecules": [
+        "lstm-1997",
+        "xlstm-2024"
+      ],
+      "algorithms": [
+        {
+          "id": "lstm-seq-1997",
+          "name": "LSTM · Seq",
+          "fullName": "LSTM · Sequential Cell Recurrence (4 gates, FP32)",
+          "strategy": "Strict step-by-step recurrence across t = 1..n (no parallel scan due to hidden-state gate mixing).",
+          "origin": "Hochreiter & Schmidhuber (1997) / Gers et al. (2000)",
+          "arithmetic": {
+            "expr": "8nd² + 16nd",
+            "terms": {
+              "nd2": 8,
+              "nd": 16
+            }
+          },
+          "bandwidth": {
+            "expr": "16nd + 16d² (FP32)",
+            "terms": {
+              "nd": 16,
+              "d2": 16
+            }
+          },
+          "depth": {
+            "expr": "O(n)",
+            "kind": "n"
+          },
+          "notes": "4 projections (i, f, o, g) give 8nd² FLOPs; non-parallelizable W4 keeps depth at O(n)."
+        }
+      ]
+    },
+    {
+      "id": "xlstm-mlstm",
+      "symbol": "mLstm",
+      "name": "mLSTM (Matrix LSTM)",
+      "mechanism": "Input-gated exponential-decay outer-product matrix memory with stabilized normalizer-ratio readout",
+      "origin": "Beck et al. (2024), xLSTM: Extended Long Short-Term Memory (arXiv:2405.04517)",
+      "period": 1,
+      "write": 2,
+      "read": 1,
+      "geometry": "p",
+      "equation": "C_t = f_t C_{t−1} + i_t v_t k_tᵀ;   n_t = f_t n_{t−1} + i_t k_t;   h_t = o_t ⊙ (C_t q_t) / max(|n_tᵀ q_t|, 1)",
+      "plainSummary": "Replaces LSTM scalar cells with a matrix memory and drops hidden-to-hidden gate mixing — unlocking fast parallel/chunkwise training (W2) while dividing by a running normalizer state for stable exponential gating (R1).",
+      "analogy": "Upgrading a locked ledger (LSTM) to a parallelizable filing matrix with an automatic volume dial (normalizer n_t) so big exponential updates never blow up.",
+      "stateProfile": {
+        "scaling": "O(d²) / O(1) in n",
+        "detail": "Matrix state C_t ∈ ℝ^{d_h×d_h} + normalizer n_t ∈ ℝ^{d_h} per head (2.1 MB FP32 at d=2048, h=8 — constant in n)."
+      },
+      "caveat": "Collapses out of W4 (sequential-only) into W2 (input-gated affine, chunkwise-parallel!) while R1 keeps its denominator-normalized readout distinct from S6 (P1·W2·R0).",
+      "isotopes": [
+        "mLSTM (Beck et al., 2024, arXiv:2405.04517): covariance update + exponential gating + normalizer",
+        "xLSTM-7B mLSTM (arXiv:2503.13427): optimized output-gated chunkwise-parallel kernels over 2.3T tokens"
+      ],
+      "molecules": [
+        "xlstm-2024",
+        "xlstm-7b-2025"
+      ],
+      "algorithms": [
+        {
+          "id": "mlstm-chunk-2024",
+          "name": "mLSTM · Chk",
+          "fullName": "xLSTM mLSTM · Chunkwise-Parallel Kernel (C=64, h=8, FP32)",
+          "strategy": "Chunkwise-parallel intra-chunk matrix formulation + inter-chunk C_t/n_t state recurrence (analogous to FlashLinearAttention).",
+          "origin": "Beck et al. (2024) / arXiv:2503.13427 (mlstm_kernels)",
+          "arithmetic": {
+            "expr": "8.5nd² + 320nd",
+            "terms": {
+              "nd2": 8.5,
+              "nd": 320
+            }
+          },
+          "bandwidth": {
+            "expr": "(1/64)nd² + 28nd (FP32)",
+            "terms": {
+              "nd2": 0.015625,
+              "nd": 28
+            }
+          },
+          "depth": {
+            "expr": "O(n/C)",
+            "kind": "n_over_c",
+            "chunk": 64
+          },
+          "notes": "Moving from W4 (sLSTM/LSTM) to W2 (mLSTM) collapses depth from O(n) to O(n/C) and enables Tensor-Core chunk throughput."
         }
       ]
     }
@@ -2940,6 +3123,82 @@ window.ATLAS_SCHEMA = {
         "residual-linear-projection"
       ],
       "notes": "Latest multimodal extension of the Zamba2 hybrid suite."
+    },
+    {
+      "id": "lstm-1997",
+      "name": "LSTM (1997 / 2000)",
+      "origin": "Hochreiter & Schmidhuber (1997), Neural Computation 9(8):1735–1780 (doi:10.1162/neco.1997.9.8.1735); Gers et al. (2000), doi:10.1162/089976600300015015",
+      "summary": "Opens P1·W4·R3 (Lstm): constant error carousel with hidden-state-dependent input/forget/output gates (W4, sequential D = O(n)) and tanh output-gated readout (R3).",
+      "specs": "Fixed O(d) cell+hidden state (c_t, h_t); 4 dense gate projections; strictly sequential recurrence.",
+      "trainingNote": "Solved vanishing gradients over long lags, becoming the dominant sequence primitive before Transformers (2017).",
+      "components": [
+        "lstm-cell",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Canonical occupant of P1·W4·R3."
+    },
+    {
+      "id": "gru-2014",
+      "name": "GRU (2014)",
+      "origin": "Cho et al. (2014), Learning Phrase Representations using RNN Encoder-Decoder (EMNLP 2014, arXiv:1406.1078)",
+      "summary": "Opens P1·W4·R0 (Gru): streamlines LSTM into reset + update gates over a single vector state h_t with direct linear state readout (R0).",
+      "specs": "Fixed O(d) hidden state; 3 dense gate projections (~25% fewer params than LSTM); strictly sequential W4.",
+      "trainingNote": "Direct h_t readout distinguishes GRU (R0) from LSTM output-gated tanh (R3).",
+      "components": [
+        "gru-cell",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Canonical occupant of P1·W4·R0."
+    },
+    {
+      "id": "xlstm-2024",
+      "name": "xLSTM (2024)",
+      "origin": "Beck et al. (2024), xLSTM: Extended Long Short-Term Memory (arXiv:2405.04517)",
+      "summary": "Opens P1·W2·R1 (mLstm): pairs parallelizable matrix-memory mLSTM (W2·R1, exponential gating + normalizer) with memory-mixing sLSTM (Lstm isotope, P1·W4·R3) and causal Conv1d.",
+      "specs": "Residual xLSTM blocks alternating mLSTM (matrix state, parallelizable) and sLSTM (scalar mixing) + Conv1d + SwiGLU/MLP + LayerNorm.",
+      "trainingNote": "Demonstrates the exact structural jump from W4 (sLSTM) to W2 (mLSTM) by dropping hidden-to-hidden mixing.",
+      "components": [
+        "xlstm-mlstm",
+        "lstm-cell",
+        "causal-depthwise-conv1d",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Extends Hochreiter 1997 LSTM into the billion-parameter LLM era."
+    },
+    {
+      "id": "min-rnn-2024",
+      "name": "minLSTM / minGRU (2024)",
+      "origin": "Feng et al. (2024), Were RNNs All We Needed? (arXiv:2410.01201)",
+      "summary": "Zero new (P, W, R) cells: strips hidden-state dependencies from LSTM/GRU gates and removes bounding tanh — collapsing BOTH straight from W4 (Lstm/Gru) into S6 (P1·W2·R0) for parallel scan!",
+      "specs": "Input-only gates, linear/scale-invariant state updates, O(n) compute via parallel prefix scan (O(log n) depth).",
+      "trainingNote": "Cleanest empirical proof in the atlas that removing h_{t−1} gate feedback moves a cell left across the W4→W2 boundary.",
+      "components": [
+        "selective-state-space-s6",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Collapses classic W4 RNNs into the exact same P1·W2·R0 cell as Mamba S6."
+    },
+    {
+      "id": "xlstm-7b-2025",
+      "name": "xLSTM 7B (2025)",
+      "origin": "Beck et al. (2025), xLSTM 7B: A Recurrent LLM for Fast and Efficient Inference (arXiv:2503.13427, NXAI)",
+      "summary": "Zero new (P, W, R) cells: drops sLSTM (W4) entirely to scale pure chunkwise-parallel mLSTM (P1·W2·R1) + SwiGLU FFN to 7B params on 2.3T tokens with O(1) decode state.",
+      "specs": "7B dense recurrent LLM, pure mLSTM (no sLSTM, no attention), chunkwise-parallel kernels (mlstm_kernels), SwiGLU, RMSNorm.",
+      "trainingNote": "Shows that pure P1·W2·R1 scales competitively with Llama/Mamba while staying strictly O(1) memory at decode.",
+      "components": [
+        "xlstm-mlstm",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Open-weight 7B scaled mLSTM foundation model (NXAI / JKU Linz)."
     }
   ]
 };
