@@ -2035,10 +2035,10 @@
 
     return `
       <div>
-        <div class="insp-kicker">6-Axis Unified Atlas · v0.16.0</div>
-        <h2 class="insp-title">43 Models, 14 Atoms</h2>
+        <div class="insp-kicker">6-Axis Unified Atlas · v0.17.0</div>
+        <h2 class="insp-title">54 Models, 14 Atoms</h2>
         <p class="insp-prose" style="margin-top:8px">
-          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${molecules.length} molecules</strong> — adding all of <strong>Mistral AI</strong> (7B, Mixtral, Codestral Mamba, Magistral, Mistral 3) with zero new slots needed.
+          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${molecules.length} molecules</strong> — adding all of <strong>Microsoft</strong> (DeBERTa, RetNet, LongNet, Phi-1–4, BitNet b1.58, YOCO, Samba, Diff Transformer, MAI-Thinking-1) with zero new slots needed.
         </p>
       </div>
 

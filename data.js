@@ -2,8 +2,8 @@
 window.ATLAS_SCHEMA = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Unified Computational Atlas",
-  "version": "0.16.0",
-  "stage": "43-molecules-14-primitives",
+  "version": "0.17.0",
+  "stage": "54-molecules-14-primitives",
   "description": "One unified schema, two linked coordinate systems — categorical State Atlas (P × W × R) and quantitative Compute Atlas (A × B × D) — separating Primitives (elements & isotopes), Algorithms (allotropes), and Realizations (measured hardware properties).",
   "mapping": {
     "formula": "M ↦ (P, W, R)_State ⊕ (A, B, D)_Computation",
@@ -478,7 +478,10 @@ window.ATLAS_SCHEMA = {
         "Cross-layer KV sharing & K=V reuse (Gemma 4, arXiv:2607.02770): shares KV across 20/35 (E2B) or 18/42 (E4B) layers; reuses keys as values on global layers",
         "iRoPE — Interleaved RoPE + NoPE every 4th layer + attn temp scaling (Llama 4, 2025; 10M ctx Scout)",
         "MLA — Multi-head Latent Attention (DeepSeek-V2, 2024, arXiv:2405.04434): low-rank KV latent c_t^{KV} (d_c=512) + decoupled RoPE key (d_R=64) with weight absorption",
-        "Gated Attention (Qwen Team, NeurIPS 2025, arXiv:2505.06708): head-specific sigmoid gate SDPA(Q,K,V) ⊙ σ(XW_g) — adds non-linearity, sparsity & removes attention sinks (Qwen3-Next / 3.5)"
+        "Gated Attention (Qwen Team, NeurIPS 2025, arXiv:2505.06708): head-specific sigmoid gate SDPA(Q,K,V) ⊙ σ(XW_g) — adds non-linearity, sparsity & removes attention sinks (Qwen3-Next / 3.5)",
+        "DeBERTa Disentangled Attention (arXiv:2006.03654): separate content & relative-position projections inside Sda",
+        "LongNet Dilated Attention (arXiv:2307.02486): exponentially dilated sparse masks for 1B-token training",
+        "Diff Transformer (arXiv:2410.05258): (softmax(Q₁K₁ᵀ) − λ softmax(Q₂K₂ᵀ)) V noise-canceling readout"
       ],
       "molecules": [
         "transformer-2017",
@@ -509,7 +512,16 @@ window.ATLAS_SCHEMA = {
         "mistral-7b-2023",
         "mixtral-2024",
         "magistral-2025",
-        "mistral-3-2025"
+        "mistral-3-2025",
+        "deberta-2020",
+        "longnet-2023",
+        "phi-1-2-2023",
+        "bitnet-2025",
+        "phi-3-2024",
+        "yoco-2024",
+        "diff-transformer-2024",
+        "phi-4-2025",
+        "mai-thinking-1-2026"
       ],
       "algorithms": [
         {
@@ -713,7 +725,18 @@ window.ATLAS_SCHEMA = {
         "mixtral-2024",
         "codestral-mamba-2024",
         "magistral-2025",
-        "mistral-3-2025"
+        "mistral-3-2025",
+        "deberta-2020",
+        "retnet-2023",
+        "longnet-2023",
+        "phi-1-2-2023",
+        "bitnet-2025",
+        "phi-3-2024",
+        "yoco-2024",
+        "samba-2024",
+        "diff-transformer-2024",
+        "phi-4-2025",
+        "mai-thinking-1-2026"
       ],
       "algorithms": [
         {
@@ -811,7 +834,18 @@ window.ATLAS_SCHEMA = {
         "mixtral-2024",
         "codestral-mamba-2024",
         "magistral-2025",
-        "mistral-3-2025"
+        "mistral-3-2025",
+        "deberta-2020",
+        "retnet-2023",
+        "longnet-2023",
+        "phi-1-2-2023",
+        "bitnet-2025",
+        "phi-3-2024",
+        "yoco-2024",
+        "samba-2024",
+        "diff-transformer-2024",
+        "phi-4-2025",
+        "mai-thinking-1-2026"
       ],
       "algorithms": [
         {
@@ -907,7 +941,18 @@ window.ATLAS_SCHEMA = {
         "mixtral-2024",
         "codestral-mamba-2024",
         "magistral-2025",
-        "mistral-3-2025"
+        "mistral-3-2025",
+        "deberta-2020",
+        "retnet-2023",
+        "longnet-2023",
+        "phi-1-2-2023",
+        "bitnet-2025",
+        "phi-3-2024",
+        "yoco-2024",
+        "samba-2024",
+        "diff-transformer-2024",
+        "phi-4-2025",
+        "mai-thinking-1-2026"
       ],
       "algorithms": [
         {
@@ -1003,7 +1048,18 @@ window.ATLAS_SCHEMA = {
         "mixtral-2024",
         "codestral-mamba-2024",
         "magistral-2025",
-        "mistral-3-2025"
+        "mistral-3-2025",
+        "deberta-2020",
+        "retnet-2023",
+        "longnet-2023",
+        "phi-1-2-2023",
+        "bitnet-2025",
+        "phi-3-2024",
+        "yoco-2024",
+        "samba-2024",
+        "diff-transformer-2024",
+        "phi-4-2025",
+        "mai-thinking-1-2026"
       ],
       "algorithms": [
         {
@@ -1182,7 +1238,8 @@ window.ATLAS_SCHEMA = {
         "nemotron-h-2025",
         "nemotron-3-nano",
         "nemotron-3-super-ultra",
-        "codestral-mamba-2024"
+        "codestral-mamba-2024",
+        "samba-2024"
       ],
       "algorithms": [
         {
@@ -1302,7 +1359,8 @@ window.ATLAS_SCHEMA = {
         "nemotron-h-2025",
         "nemotron-3-nano",
         "nemotron-3-super-ultra",
-        "codestral-mamba-2024"
+        "codestral-mamba-2024",
+        "samba-2024"
       ],
       "algorithms": [
         {
@@ -1503,7 +1561,9 @@ window.ATLAS_SCHEMA = {
         "gemma-3-2025",
         "gemma-4-2026",
         "mistral-7b-2023",
-        "mixtral-2024"
+        "mixtral-2024",
+        "yoco-2024",
+        "samba-2024"
       ],
       "algorithms": [
         {
@@ -1592,7 +1652,7 @@ window.ATLAS_SCHEMA = {
       "symbol": "Wkv5",
       "name": "RWKV-5 Matrix WKV",
       "mechanism": "Time-invariant exponential decay over multi-head matrix-valued state with linear readout",
-      "origin": "Peng et al. (2024), Eagle and Finch: RWKV with Matrix-Valued States and Dynamic Recurrence (arXiv:2404.05892)",
+      "origin": "Sun et al. (2023), RetNet (arXiv:2307.08621, prior P1·W1·R0); Peng et al. (2024), RWKV-5 Eagle (arXiv:2404.05892)",
       "period": 1,
       "write": 1,
       "read": 0,
@@ -1604,12 +1664,15 @@ window.ATLAS_SCHEMA = {
         "scaling": "O(d²) / O(1) in n",
         "detail": "Multi-head matrix state S_t ∈ ℝ^{d_h × d_h} per head (2.1 MB FP32 at d=2048, h=8 — constant in n)."
       },
-      "caveat": "Drops RWKV-4's ratio normalization (R1 → R0), staying in W1 (fixed decay). RWKV-6 Finch makes decay data-dependent and moves one column right into S6 (P1·W2·R0).",
+      "caveat": "Drops RWKV-4 ratio normalization (R1 → R0), staying in W1 (fixed decay). Chronologically, Microsoft RetNet (July 2023, arXiv:2307.08621) reached this exact P1·W1·R0 cell nine months before RWKV-5 Eagle (April 2024). RWKV-6 Finch makes decay data-dependent and moves one column right into S6 (P1·W2·R0).",
       "isotopes": [
+        "RetNet Multi-Scale Retention (July 2023, arXiv:2307.08621): prior P1·W1·R0 occupant — S_n = γ S_{n−1} + K_nᵀ V_n, y_n = Q_n S_n (parallel / recurrent / chunkwise duality)",
         "RWKV-5 Eagle (arXiv:2404.05892): matrix-valued state + fixed learned decay + SiLU receptance gate"
       ],
       "molecules": [
-        "rwkv-5-2024"
+        "rwkv-5-2024",
+        "retnet-2023",
+        "yoco-2024"
       ],
       "algorithms": [
         {
@@ -2411,6 +2474,186 @@ window.ATLAS_SCHEMA = {
         "residual-linear-projection"
       ],
       "notes": "Public release model cards (no standalone arXiv ID asserted)."
+    },
+    {
+      "id": "deberta-2020",
+      "name": "DeBERTa (2020)",
+      "origin": "He et al. (2020), DeBERTa: Decoding-enhanced BERT with Disentangled Attention (arXiv:2006.03654)",
+      "summary": "Zero new (P, W, R) cells: disentangled content-to-position attention + enhanced mask decoder (Sda isotope, P4·W0·R1) that surpassed human baselines on SuperGLUE.",
+      "specs": "Encoder-only Transformer with separate content and relative-position vectors in attention plus absolute-position enhanced mask decoder.",
+      "trainingNote": "Disentangled attention enriches positional scoring inside Sda without altering the (P, W, R) state algebra.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Canonical Microsoft Research Transformer attention refinement."
+    },
+    {
+      "id": "retnet-2023",
+      "name": "RetNet (2023)",
+      "origin": "Sun et al. (2023), Retentive Network: A Successor to Transformer for Large Language Models (arXiv:2307.08621)",
+      "summary": "Zero new (P, W, R) cells: Multi-Scale Retention (S_n = γ S_{n−1} + K_nᵀ V_n, y_n = Q_n S_n) occupied P1·W1·R0 nine months before RWKV-5 Eagle (arXiv:2404.05892) with fixed decay γ and parallel/recurrent/chunkwise duality.",
+      "specs": "Fixed multi-scale scalar decay γ ∈ (0,1) per head, complex RoPE-style Θ rotation, GroupNorm after retention; parallel training, O(1) recurrent decode, O(n) chunkwise mode.",
+      "trainingNote": "Chronologically precedes RWKV-5 Eagle in P1·W1·R0; documented inside the same canonical cell (0 duplicate cells).",
+      "components": [
+        "rwkv-5-eagle-wkv",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Exact P1·W1·R0 sibling/predecessor to RWKV-5 Eagle (see Wkv5 isotopes)."
+    },
+    {
+      "id": "longnet-2023",
+      "name": "LongNet (2023)",
+      "origin": "Ding et al. (2023), LongNet: Scaling Transformers to 1,000,000,000 Tokens (arXiv:2307.02486)",
+      "summary": "Zero new (P, W, R) cells: Dilated Attention expands attention stride exponentially with distance to reach 1B-token training in O(n) compute (Sda sparse-mask isotope, P4·W0·R1).",
+      "specs": "Segmented, exponentially dilated attention masks with mixed segment lengths; distributed sequence parallelism across nodes.",
+      "trainingNote": "Fixed geometric sparsity pattern is a structural mask isotope of Sda rather than a new write algebra.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Early milestone in sub-quadratic long-context attention scaling."
+    },
+    {
+      "id": "phi-1-2-2023",
+      "name": "Phi-1 / 1.5 / 2 (2023)",
+      "origin": "Gunasekar et al. (2023), arXiv:2306.11644 (Phi-1); Li et al. (2023), arXiv:2309.05463 (Phi-1.5); Phi-2 (Dec 2023 public release)",
+      "summary": "Zero new (P, W, R) cells: standard dense Transformer family proving the \"Textbooks Are All You Need\" synthetic-data-quality thesis at 1.3B–2.7B scale.",
+      "specs": "Phi-1 / 1.5: 1.3B dense; Phi-2: 2.7B dense. Standard causal attention + FFN + LayerNorm + RoPE (partial).",
+      "trainingNote": "Breakthrough is data curation & synthetic textbooks, not sequence-state algebra. Phi-2 has no standalone arXiv technical report.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Only verified arXiv IDs (2306.11644, 2309.05463) cited for Phi-1/1.5; Phi-2 marked as public release."
+    },
+    {
+      "id": "bitnet-2025",
+      "name": "BitNet / b1.58 / 2B4T",
+      "origin": "Wang et al. (2023), arXiv:2310.11453; Ma et al. (2024), arXiv:2402.17764; BitNet b1.58 2B4T (2025), arXiv:2504.12285",
+      "summary": "Zero new (P, W, R) cells: native 1-bit ({−1,+1}) and ternary 1.58-bit ({−1,0,+1}) BitLinear weights cut multiply/energy costs drastically in Level 2/3 while keeping the exact same Transformer state algebra.",
+      "specs": "2B4T: native ternary {-1, 0, +1} weights across 2B params trained on 4T tokens (FP8/INT8 activations, SubLN, ReLU²).",
+      "trainingNote": "Weight quantization transforms arithmetic/energy (Level 2/3 hardware realization), not the (P, W, R) state-space class.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Canonical illustration of why Level 3 hardware/precision stays separated from Level 1 primitives."
+    },
+    {
+      "id": "phi-3-2024",
+      "name": "Phi-3 / 3.5-MoE (2024)",
+      "origin": "Abdin et al. (2024), Phi-3 Technical Report (arXiv:2404.14219)",
+      "summary": "Zero new (P, W, R) cells: spans dense Phi-3-mini (3.8B), Phi-3-small (7B, alternating dense + blocksparse attention), Phi-3-medium (14B), and Phi-3.5-MoE (16×3.8B, 6.6B active).",
+      "specs": "3.8B–14B dense + 16×3.8B sparse MoE (6.6B active); blocksparse attention layers in Phi-3-small; up to 128k context.",
+      "trainingNote": "Blocksparse attention is an Sda sparsity isotope; MoE routing is an Ffn isotope (P0·W0·R3).",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Phone-class SLM lineup extending the Phi synthetic data recipe."
+    },
+    {
+      "id": "yoco-2024",
+      "name": "YOCO (2024)",
+      "origin": "Sun et al. (2024), You Only Cache Once: Decoder-Decoder Architectures for Language Models (arXiv:2405.05254)",
+      "summary": "Zero new (P, W, R) cells: splits layers into a self-decoder (Swa or RetNet P1·W1·R0) producing ONE shared global KV cache consumed by all cross-decoder Sda layers — slashes KV memory ~L/2×.",
+      "specs": "Decoder-decoder topology: lower half uses local SWA or gated Retention (P1·W1·R0); upper half cross-attends to a single cached KV state.",
+      "trainingNote": "Architectural cache-sharing topology (Level 2 data-movement win on B) combining existing Swa, Wkv5/RetNet, and Sda primitives.",
+      "components": [
+        "scaled-dot-product-attention",
+        "sliding-window-attention",
+        "rwkv-5-eagle-wkv",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Key Microsoft Research KV-cache sharing blueprint."
+    },
+    {
+      "id": "samba-2024",
+      "name": "Samba (2024)",
+      "origin": "Ren et al. (2024), Samba: Simple Hybrid State Space Models for Efficient Unlimited Context Language Modeling (arXiv:2406.07522)",
+      "summary": "Zero new (P, W, R) cells: interleaves Mamba (S6 + Conv, P1·W2·R0 / P1·W0·R0) with local Sliding Window Attention (Swa, w=2048, P1·W0·R1) — a strictly O(1)-state hybrid extrapolating to 1M+ tokens.",
+      "specs": "Layer-wise Mamba + SWA (w=2048) + MLP; strictly bounded KV cache (no global P4 attention layer), zero-shot length extrapolation.",
+      "trainingNote": "Clean textbook composition proving S6 + Swa covers both streaming compression and sharp local recall in O(1) memory.",
+      "components": [
+        "selective-state-space-s6",
+        "causal-depthwise-conv1d",
+        "sliding-window-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Zero P4 global-state layers — entire molecule stays in P0–P1."
+    },
+    {
+      "id": "diff-transformer-2024",
+      "name": "Diff Transformer (2024)",
+      "origin": "Ye et al. (2024), Differential Transformer (arXiv:2410.05258)",
+      "summary": "Zero new (P, W, R) cells: replaces single softmax attention with differential attention (softmax(Q₁K₁ᵀ) − λ softmax(Q₂K₂ᵀ)) V + GroupNorm to cancel common-mode attention noise (Sda isotope, P4·W0·R1).",
+      "specs": "Split Q/K into two halves with learnable scalar λ; subtracts two softmax maps before multiplying V; append-only O(n) KV cache.",
+      "trainingNote": "Reduces attention sinks & hallucinations as an Sda readout isotope without changing state growth or write algebra.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Notable noise-canceling attention variant from Microsoft Research."
+    },
+    {
+      "id": "phi-4-2025",
+      "name": "Phi-4 / Mini / Reasoning",
+      "origin": "Abdin et al. (2024), arXiv:2412.08905; Mini/MM (2025), arXiv:2503.01743; Reasoning (2025), arXiv:2504.21318 & 2504.21233; Vision-15B (2026), arXiv:2603.03975",
+      "summary": "Zero new (P, W, R) cells: 14B dense STEM model, 3.8B Mini/Multimodal via Mixture-of-LoRAs, SFT+RLVR reasoning variants, and Phi-4-reasoning-vision-15B.",
+      "specs": "Phi-4: 14B dense; Mini/MM: 3.8B GQA + 200k vocab + modular vision/speech LoRA adapters; Reasoning: 32k ctx think+answer format.",
+      "trainingNote": "Advances stem from synthetic pre-training, Mixture-of-LoRAs, and SFT+RL post-training — same 5 core Transformer primitives.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Complete Phi-4 dense text, multimodal, and reasoning lineage."
+    },
+    {
+      "id": "mai-thinking-1-2026",
+      "name": "MAI-Thinking-1 (2026)",
+      "origin": "Microsoft AI (2026 public release, unveiled at Microsoft Build)",
+      "summary": "Zero new (P, W, R) cells: Microsoft AI flagship sparse MoE Transformer (~1T total / 35B active, 256k context) with adaptive reasoning effort.",
+      "specs": "~1T total / 35B active sparse MoE, 256k context, adaptive test-time reasoning effort, zero third-party distillation.",
+      "trainingNote": "Sparse MoE routing is an Ffn isotope (P0·W0·R3); adaptive reasoning is a test-time policy, not a new state-algebra cell.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Public release documentation (no standalone arXiv ID asserted)."
     }
   ]
 };
