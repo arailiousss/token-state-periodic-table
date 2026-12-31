@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Unified Computational Atlas",
-  "version": "0.12.0",
-  "stage": "22-molecules-11-primitives",
+  "version": "0.13.0",
+  "stage": "27-molecules-14-primitives-all-w-cols",
   "description": "One unified schema, two linked coordinate systems — categorical State Atlas (P × W × R) and quantitative Compute Atlas (A × B × D) — separating Primitives (elements & isotopes), Algorithms (allotropes), and Realizations (measured hardware properties).",
   "mapping": {
     "formula": "M ↦ (P, W, R)_State ⊕ (A, B, D)_Computation",
@@ -448,9 +448,10 @@
         "Base model: d_model = 512, d_ff = 2048; Big model: d_model = 1024, d_ff = 4096 (Vaswani et al., 2017)",
         "GeGLU FFN (Shazeer, 2020) — used in Gemma 1–4; SwiGLU FFN — used in T5.1.1/GQA, Llama, Qwen & DeepSeek",
         "DeepSeekMoE (V2 2024; V3 aux-loss-free balancing, arXiv:2412.19437) & Gemma 4 26B-A4B MoE (~4B active)",
-        "SiLU multiplicative gating branch x ⊙ SiLU(z) — Mamba-1/2/3; logit soft-capping tanh(x/c)·c — Gemma 2"
+        "SiLU multiplicative gating branch x ⊙ SiLU(z) — Mamba-1/2/3; logit soft-capping tanh(x/c)·c — Gemma 2",
+        "ReLU² Channel Mixing — used in RWKV-4 through RWKV-8"
       ],
-      "molecules": ["transformer-2017", "deepseek-v2-2024", "deepseek-v3-r1", "deepseek-v3.2-2025", "deepseek-v4-2026", "deepseek-v4.1-2026", "mamba-1-2023", "mamba-2-2024", "mamba-3-2026", "qwen-1-2.5", "qwen-3-2025", "qwen-3.5-hybrid", "qwen-4-2026", "llama-1-2023", "llama-2-2023", "llama-3-2024", "llama-4-2025", "muse-2026", "gemma-1-2024", "gemma-2-2024", "gemma-3-2025", "gemma-4-2026"],
+      "molecules": ["transformer-2017", "deepseek-v2-2024", "deepseek-v3-r1", "deepseek-v3.2-2025", "deepseek-v4-2026", "deepseek-v4.1-2026", "mamba-1-2023", "mamba-2-2024", "mamba-3-2026", "qwen-1-2.5", "qwen-3-2025", "qwen-3.5-hybrid", "qwen-4-2026", "llama-1-2023", "llama-2-2023", "llama-3-2024", "llama-4-2025", "muse-2026", "gemma-1-2024", "gemma-2-2024", "gemma-3-2025", "gemma-4-2026", "rwkv-4-2023", "rwkv-5-2024", "rwkv-6-2024", "rwkv-7-2025", "rwkv-8-2026"],
       "algorithms": [
         {
           "id": "ffn-dense-2017",
@@ -489,7 +490,7 @@
         "QK-Norm (per-head Q/K RMSNorm) — used in Qwen3, Qwen3.5 & Qwen4 for training stability",
         "Companion stateless normalization: final output vocabulary Softmax(z)"
       ],
-      "molecules": ["transformer-2017", "deepseek-v2-2024", "deepseek-v3-r1", "deepseek-v3.2-2025", "deepseek-v4-2026", "deepseek-v4.1-2026", "mamba-1-2023", "mamba-2-2024", "mamba-3-2026", "qwen-1-2.5", "qwen-3-2025", "qwen-3.5-hybrid", "qwen-4-2026", "llama-1-2023", "llama-2-2023", "llama-3-2024", "llama-4-2025", "muse-2026", "gemma-1-2024", "gemma-2-2024", "gemma-3-2025", "gemma-4-2026"],
+      "molecules": ["transformer-2017", "deepseek-v2-2024", "deepseek-v3-r1", "deepseek-v3.2-2025", "deepseek-v4-2026", "deepseek-v4.1-2026", "mamba-1-2023", "mamba-2-2024", "mamba-3-2026", "qwen-1-2.5", "qwen-3-2025", "qwen-3.5-hybrid", "qwen-4-2026", "llama-1-2023", "llama-2-2023", "llama-3-2024", "llama-4-2025", "muse-2026", "gemma-1-2024", "gemma-2-2024", "gemma-3-2025", "gemma-4-2026", "rwkv-4-2023", "rwkv-5-2024", "rwkv-6-2024", "rwkv-7-2025", "rwkv-8-2026"],
       "algorithms": [
         {
           "id": "ln-post-2017",
@@ -527,7 +528,7 @@
         "Pre-softmax linear output projection (tied weights Eᵀ)",
         "Per-Layer Embeddings (PLE, Gemma 4 E2B/E4B, arXiv:2607.02770): single-token layer-specific embedding slices gated by hidden state (unlike Qwen 4 n-gram hash PLE in Eng P1·W0·R2!)"
       ],
-      "molecules": ["transformer-2017", "deepseek-v2-2024", "deepseek-v3-r1", "deepseek-v3.2-2025", "deepseek-v4-2026", "deepseek-v4.1-2026", "mamba-1-2023", "mamba-2-2024", "mamba-3-2026", "qwen-1-2.5", "qwen-3-2025", "qwen-3.5-hybrid", "qwen-4-2026", "llama-1-2023", "llama-2-2023", "llama-3-2024", "llama-4-2025", "muse-2026", "gemma-1-2024", "gemma-2-2024", "gemma-3-2025", "gemma-4-2026"],
+      "molecules": ["transformer-2017", "deepseek-v2-2024", "deepseek-v3-r1", "deepseek-v3.2-2025", "deepseek-v4-2026", "deepseek-v4.1-2026", "mamba-1-2023", "mamba-2-2024", "mamba-3-2026", "qwen-1-2.5", "qwen-3-2025", "qwen-3.5-hybrid", "qwen-4-2026", "llama-1-2023", "llama-2-2023", "llama-3-2024", "llama-4-2025", "muse-2026", "gemma-1-2024", "gemma-2-2024", "gemma-3-2025", "gemma-4-2026", "rwkv-4-2023", "rwkv-5-2024", "rwkv-6-2024", "rwkv-7-2025", "rwkv-8-2026"],
       "algorithms": [
         {
           "id": "emb-gather-2017",
@@ -566,7 +567,7 @@
         "Companion stateless position basis: Sinusoidal PE(pos) (Vaswani 2017 §3.5), RoPE (Su et al., 2021) & p-RoPE (partial p=0.25, Gemma 4 global layers)",
         "mHC — Manifold-Constrained Hyper-Connections (DeepSeek-AI, 2025, arXiv:2512.24880; V4 & Single-Pass mHC in V4.1-Flash): multi-stream depth-axis residual constrained to the Birkhoff polytope (doubly stochastic mixing, zero cross-token state)"
       ],
-      "molecules": ["transformer-2017", "deepseek-v2-2024", "deepseek-v3-r1", "deepseek-v3.2-2025", "deepseek-v4-2026", "deepseek-v4.1-2026", "mamba-1-2023", "mamba-2-2024", "mamba-3-2026", "qwen-1-2.5", "qwen-3-2025", "qwen-3.5-hybrid", "qwen-4-2026", "llama-1-2023", "llama-2-2023", "llama-3-2024", "llama-4-2025", "muse-2026", "gemma-1-2024", "gemma-2-2024", "gemma-3-2025", "gemma-4-2026"],
+      "molecules": ["transformer-2017", "deepseek-v2-2024", "deepseek-v3-r1", "deepseek-v3.2-2025", "deepseek-v4-2026", "deepseek-v4.1-2026", "mamba-1-2023", "mamba-2-2024", "mamba-3-2026", "qwen-1-2.5", "qwen-3-2025", "qwen-3.5-hybrid", "qwen-4-2026", "llama-1-2023", "llama-2-2023", "llama-3-2024", "llama-4-2025", "muse-2026", "gemma-1-2024", "gemma-2-2024", "gemma-3-2025", "gemma-4-2026", "rwkv-4-2023", "rwkv-5-2024", "rwkv-6-2024", "rwkv-7-2025", "rwkv-8-2026"],
       "algorithms": [
         {
           "id": "lin-gemm-2017",
@@ -604,9 +605,10 @@
         "Gated DeltaNet (Yang, Kautz & Hatamizadeh, ICLR 2025): α_t ∈ (0, 1), n_h = 1 (canonical entry)",
         "DeltaProduct (Siems et al., NeurIPS 2025): α_t = 1, n_h > 1 Householder reflections/token",
         "Gated DeltaProduct (Siems et al., NeurIPS 2025): α_t ∈ (0, 1), n_h > 1 Householder reflections/token",
+        "RWKV-7 Goose (Peng et al., 2025, arXiv:2503.14456): generalized delta rule with vector-valued decay diag(w_t) + relaxed value replacement (−κ̂_tᵀ (a_t ⊙ κ̂_t))",
         "β_t ∈ [0, 1] (contractive / PSD) vs. β_t ∈ [0, 2] (negative eigenvalues / reflections)"
       ],
-      "molecules": ["qwen-3.5-hybrid", "qwen-4-2026"],
+      "molecules": ["qwen-3.5-hybrid", "qwen-4-2026", "rwkv-7-2025", "rwkv-8-2026"],
       "algorithms": [
         {
           "id": "gdn-seq-2025",
@@ -664,9 +666,10 @@
       "isotopes": [
         "Mamba-1 S6 (Gu & Dao, 2023/COLM 2024, arXiv:2312.00752): real diagonal Ā_t, N=16, ZOH discretization",
         "Mamba-2 SSD (Dao & Gu, ICML 2024, arXiv:2405.21060): scalar-times-identity Ā_t = a_t I, multi-head N=64–128 (Structured State Space Duality)",
-        "Mamba-3 (Lahoti et al., 2026, arXiv:2603.15569): exponential-trapezoidal rule (2nd-order) + complex/SO(2) data-dependent RoPE + MIMO rank-r formulation"
+        "Mamba-3 (Lahoti et al., 2026, arXiv:2603.15569): exponential-trapezoidal rule (2nd-order) + complex/SO(2) data-dependent RoPE + MIMO rank-r formulation",
+        "RWKV-6 Finch (Peng et al., 2024, arXiv:2404.05892): matrix-valued state with data-dependent LoRA decay w_t = exp(−exp(LoRA(x_t)))"
       ],
-      "molecules": ["mamba-1-2023", "mamba-2-2024", "mamba-3-2026"],
+      "molecules": ["mamba-1-2023", "mamba-2-2024", "mamba-3-2026", "rwkv-6-2024"],
       "algorithms": [
         {
           "id": "mamba1-scan-2023",
@@ -723,9 +726,10 @@
       "caveat": "Unlike S6 (W2) and Gdn (W3), the stored state itself is never mixed — tokens simply shift through a FIFO queue (W0) and are blended linearly on readout (R0). Paired with pointwise SiLU inside Mamba blocks.",
       "isotopes": [
         "Mamba-1 / Mamba-2 / Mamba-3 short local Conv1d (d_conv = 4, depthwise per channel)",
+        "RWKV Token Shift (k = 2): lerp(x_{t−1}, x_t; μ) / ddlerp — 2-tap FIFO shift with zero buffer mixing (RWKV-4 through RWKV-8)",
         "Longer fixed-kernel causal FIR / depthwise conv (still P1·W0·R0 for constant k)"
       ],
-      "molecules": ["mamba-1-2023", "mamba-2-2024", "mamba-3-2026", "qwen-3.5-hybrid", "qwen-4-2026"],
+      "molecules": ["mamba-1-2023", "mamba-2-2024", "mamba-3-2026", "qwen-3.5-hybrid", "qwen-4-2026", "rwkv-4-2023", "rwkv-5-2024", "rwkv-6-2024", "rwkv-7-2025", "rwkv-8-2026"],
       "algorithms": [
         {
           "id": "conv1d-k4-2023",
@@ -863,6 +867,116 @@
           "bandwidth": { "expr": "2048nd + 16nd (FP32, w=2k, 8:1)", "terms": { "nd": 2064 } },
           "depth": { "expr": "O(n)", "kind": "n" },
           "notes": "Linear O(n) total decode traffic (68.7 GB at 16k, 4.3 TB at 1M vs 9 PB dense MHA). Note: Muse Glimmer 1.5 uses an even leaner 16:1 GQA ratio (32 Q : 2 KV heads)."
+        }
+      ]
+    },
+    {
+      "id": "rwkv-4-wkv",
+      "symbol": "Wkv4",
+      "name": "RWKV-4 Time-Decay WKV",
+      "mechanism": "Time-invariant exponential decay vector state with ratio-normalized readout",
+      "origin": "Peng et al. (2023, EMNLP 2023), RWKV: Reinventing RNNs for the Transformer Era (arXiv:2305.13048)",
+      "period": 1,
+      "write": 1,
+      "read": 1,
+      "geometry": "s",
+      "equation": "a_t = e^{−w} a_{t−1} + e^{k_t} v_t;   b_t = e^{−w} b_{t−1} + e^{k_t};   wkv_t = a_t / b_t",
+      "plainSummary": "Keeps a fixed-size pair of running totals (numerator and denominator) that fade by the exact same learned percentage every step, then divides them so readout weights behave like smooth percentages.",
+      "analogy": "A metronome-paced echo chamber that keeps both a running weighted sum and total weight, dividing them at each beat to take a faded moving average.",
+      "stateProfile": {
+        "scaling": "O(d) / O(1) in n",
+        "detail": "Constant vector state (numerator a_t, denominator b_t): 16 KB FP32 per layer at d=2048."
+      },
+      "caveat": "Opens column W1 (Fixed Rule / LTI): decay w is learned once per channel and does NOT depend on incoming tokens x_t. Pair with Token Shift (Conv k=2 isotope) and ReLU² channel mix (Ffn isotope).",
+      "isotopes": [
+        "RWKV-4 WKV with current-token bonus u (EMNLP 2023, arXiv:2305.13048)",
+        "Classic exponential moving average (EMA) / linear attention with fixed decay"
+      ],
+      "molecules": ["rwkv-4-2023"],
+      "algorithms": [
+        {
+          "id": "rwkv4-wkv-2023",
+          "name": "RWKV-4",
+          "fullName": "RWKV-4 WKV Vector Recurrence (LTI, FP32)",
+          "strategy": "Fixed-decay LTI exponential accumulator fused into a linear-time CUDA kernel (or O(log n) associative prefix scan).",
+          "origin": "Peng et al. (2023), arXiv:2305.13048 §3",
+          "arithmetic": { "expr": "8nd² + 12nd", "terms": { "nd2": 8, "nd": 12 } },
+          "bandwidth": { "expr": "16nd + 16d (FP32)", "terms": { "nd": 16, "d": 16 } },
+          "depth": { "expr": "O(log n)", "kind": "log2n" },
+          "notes": "First non-Transformer LLM scaled to 14B params matching Transformers with tiny O(d) vector state."
+        }
+      ]
+    },
+    {
+      "id": "rwkv-5-eagle-wkv",
+      "symbol": "Wkv5",
+      "name": "RWKV-5 Matrix WKV",
+      "mechanism": "Time-invariant exponential decay over multi-head matrix-valued state with linear readout",
+      "origin": "Peng et al. (2024), Eagle and Finch: RWKV with Matrix-Valued States and Dynamic Recurrence (arXiv:2404.05892)",
+      "period": 1,
+      "write": 1,
+      "read": 0,
+      "geometry": "p",
+      "equation": "S_t = diag(e^{−w}) S_{t−1} + k_t v_tᵀ;   y_t = r_tᵀ (S_t + diag(u) k_t v_tᵀ)",
+      "plainSummary": "Upgrades RWKV-4 from a flat vector to a grid (matrix) per head while keeping the fade rate fixed per channel — and drops the denominator division so readout is purely linear.",
+      "analogy": "Replacing a single tally strip with a multi-head filing grid that fades at a steady rhythm, read out directly with a single flashlight sweep.",
+      "stateProfile": {
+        "scaling": "O(d²) / O(1) in n",
+        "detail": "Multi-head matrix state S_t ∈ ℝ^{d_h × d_h} per head (2.1 MB FP32 at d=2048, h=8 — constant in n)."
+      },
+      "caveat": "Drops RWKV-4's ratio normalization (R1 → R0), staying in W1 (fixed decay). RWKV-6 Finch makes decay data-dependent and moves one column right into S6 (P1·W2·R0).",
+      "isotopes": [
+        "RWKV-5 Eagle (arXiv:2404.05892): matrix-valued state + fixed learned decay + SiLU receptance gate"
+      ],
+      "molecules": ["rwkv-5-2024"],
+      "algorithms": [
+        {
+          "id": "rwkv5-eagle-2024",
+          "name": "RWKV-5",
+          "fullName": "RWKV-5 Eagle Matrix WKV (Chunked LTI, C=64, FP32)",
+          "strategy": "Multi-head matrix state update with fixed learned decay, chunked across C=64 tokens for Tensor-Core throughput.",
+          "origin": "Peng et al. (2024), arXiv:2404.05892 §2",
+          "arithmetic": { "expr": "8.5nd² + 256nd", "terms": { "nd2": 8.5, "nd": 256 } },
+          "bandwidth": { "expr": "(1/64)nd² + 24nd (FP32)", "terms": { "nd2": 0.015625, "nd": 24 } },
+          "depth": { "expr": "O(n/C)", "kind": "n_over_c", "chunk": 64 },
+          "notes": "Matrix state boosts capacity sharply over RWKV-4 while keeping fixed W1 decay (before Finch adds LoRA dynamic decay in W2)."
+        }
+      ]
+    },
+    {
+      "id": "rwkv-8-rosa",
+      "symbol": "Rosa",
+      "name": "ROSA Suffix Automaton",
+      "mechanism": "Parameter-free online Suffix Automaton (SAM) exact longest-suffix matching",
+      "origin": "Bo Peng (2025), RWKV-8 Heron / ROSA; ROSA-Tuning (arXiv:2602.02499, Feb 2026)",
+      "period": 4,
+      "write": 4,
+      "read": 2,
+      "geometry": "f",
+      "equation": "SAM_t = Extend(SAM_{t−1}, x_t);   j* = argmax_j |lcs(x_{1..j}, x_{1..t})|;   y_t = x_{j*+1}",
+      "plainSummary": "Builds a compact exact-matching dictionary graph (a suffix automaton) on the fly as tokens arrive, then instantly looks up the longest previous match and returns the exact token that followed it — with zero dot products or softmax.",
+      "analogy": "Keeping a live, perfectly cross-indexed autocomplete map of every phrase you've ever heard so you can immediately recall what came after the longest matching snippet.",
+      "stateProfile": {
+        "scaling": "O(n) graph (≤ 2n−1 states)",
+        "detail": "Classical suffix automaton stores at most 2n−1 nodes and 3n−4 edges (~10–40 bytes/token — strictly linear P4, meeting the Lossless Recall Boundary)."
+      },
+      "caveat": "First W4 cell on the atlas! Online SAM extension (state cloning, suffix-link rewiring) is a state-dependent graph mutation that breaks exact affine parallel-scan associativity (sequential-only W4). Runs asynchronously on CPU alongside GPU neural layers.",
+      "isotopes": [
+        "RWKV-8 ROSA (Bo Peng, 2025): neurosymbolic internal discrete vocabulary / exact lossless retrieval",
+        "ROSA-Tuning (arXiv:2602.02499, Feb 2026): binary discretization + counterfactual gradients attaching CPU ROSA to windowed LLMs"
+      ],
+      "molecules": ["rwkv-8-2026"],
+      "algorithms": [
+        {
+          "id": "rosa-sam-2025",
+          "name": "ROSA · SAM",
+          "fullName": "Online Suffix Automaton Exact Retrieval (CPU, amortized O(n))",
+          "strategy": "Amortized O(1) integer state-graph extension and suffix-link lookup per token on host CPU — zero floating-point attention, zero KV matrix.",
+          "origin": "Bo Peng (2025); ROSA-Tuning (arXiv:2602.02499)",
+          "arithmetic": { "expr": "16n (integer ops)", "terms": { "n": 16 } },
+          "bandwidth": { "expr": "40n bytes (CPU graph)", "terms": { "n": 40 } },
+          "depth": { "expr": "O(n)", "kind": "n" },
+          "notes": "Radical outlier on the Compute Atlas: ~262k integer ops and ~655 KB at n=16k — orders of magnitude smaller in FLOPs and bytes than every neural attention dot, while running strictly sequentially (D=n)."
         }
       ]
     }
@@ -1232,6 +1346,92 @@
         "residual-linear-projection"
       ],
       "notes": "QAT & MTP drafters are Level 3 / speculative-decoding optimizations."
+    },
+    {
+      "id": "rwkv-4-2023",
+      "name": "RWKV-4 (2023)",
+      "origin": "Peng et al. (2023, EMNLP 2023), RWKV: Reinventing RNNs for the Transformer Era (arXiv:2305.13048)",
+      "summary": "Opens P1·W1·R1 (Wkv4): fixed time-decay vector state with ratio normalization, paired with 2-tap Token Shift (Conv isotope) and ReLU² Channel Mix (Ffn isotope). First linear-time RNN scaled to 14B.",
+      "specs": "Vector state (a_t, b_t) O(d), static learned decay e^{−w}, token shift (k=2), ReLU² FFN, up to 14B params.",
+      "trainingNote": "Proved parallelizable training + O(1) RNN decode at LLM scale.",
+      "components": [
+        "rwkv-4-wkv",
+        "causal-depthwise-conv1d",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Classic LTI fixed-rule anchor inside column W1."
+    },
+    {
+      "id": "rwkv-5-2024",
+      "name": "RWKV-5 Eagle",
+      "origin": "Peng et al. (2024), Eagle and Finch: RWKV with Matrix-Valued States and Dynamic Recurrence (arXiv:2404.05892)",
+      "summary": "Opens P1·W1·R0 (Wkv5): upgrades RWKV-4 vector state to multi-head matrix-valued state and drops denominator normalization (R1 → R0) while keeping static decay (W1).",
+      "specs": "Multi-head matrix state, static learned decay w, linear readout + GroupNorm, SiLU receptance gate, RWKV World tokenizer.",
+      "trainingNote": "Illustrates moving strictly from R1 (ratio norm) to R0 (linear) inside W1.",
+      "components": [
+        "rwkv-5-eagle-wkv",
+        "causal-depthwise-conv1d",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Co-published with RWKV-6 Finch in the same paper."
+    },
+    {
+      "id": "rwkv-6-2024",
+      "name": "RWKV-6 Finch",
+      "origin": "Peng et al. (2024), Eagle and Finch: RWKV with Matrix-Valued States and Dynamic Recurrence (arXiv:2404.05892)",
+      "summary": "Zero new cells vs Mamba: adds LoRA data-dependent dynamic decay w_t and ddlerp token shift, moving RWKV one column right from W1 into S6 (P1·W2·R0)!",
+      "specs": "Matrix state, data-dependent diagonal LoRA decay w_t, ddlerp token shift, 1.12T-token World v2 corpus.",
+      "trainingNote": "Shares P1·W2·R0 directly with Mamba-1/2/3.",
+      "components": [
+        "selective-state-space-s6",
+        "causal-depthwise-conv1d",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Bridges RWKV-5 (W1) directly to RWKV-7 (W3)."
+    },
+    {
+      "id": "rwkv-7-2025",
+      "name": "RWKV-7 Goose",
+      "origin": "Peng et al. (2025), RWKV-7 \"Goose\" with Expressive Dynamic State Evolution (arXiv:2503.14456)",
+      "summary": "Moves RWKV into W3 (Gdn family, P1·W3·R0): generalized delta rule with vector-valued decay diag(w_t) and relaxed value replacement — recognizing all regular languages while staying parallelizable.",
+      "specs": "0.19B–2.9B params, 3.1T multilingual corpus, vector-valued gating + generalized delta rule, O(1) decode state.",
+      "trainingNote": "Completes RWKV's march across W1 (4/5) → W2 (6) → W3 (7)!",
+      "components": [
+        "gated-deltanet",
+        "causal-depthwise-conv1d",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Shares P1·W3·R0 with Gated DeltaNet and DeltaProduct."
+    },
+    {
+      "id": "rwkv-8-2026",
+      "name": "RWKV-8 ROSA",
+      "origin": "Bo Peng (2025), RWKV-8 Heron / ROSA; ROSA-Tuning (arXiv:2602.02499, Feb 2026)",
+      "summary": "Opens the atlas's first W4 cell (Rosa, P4·W4·R2): neurosymbolic fusion of RWKV-7 (P1·W3·R0) with a parameter-free online Suffix Automaton (≤ 2n−1 states, ~10–40 B/tok) for exact lossless symbolic retrieval.",
+      "specs": "Online SAM (exact longest-suffix match, zero dot products/softmax), asynchronous CPU-GPU execution, paired with RWKV-7.",
+      "trainingNote": "Crosses the Parallel-Scan Boundary (W3 | W4) into general nonlinear graph mutation.",
+      "components": [
+        "rwkv-8-rosa",
+        "gated-deltanet",
+        "causal-depthwise-conv1d",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Dramatic Compute Atlas outlier: integer ops & bytes orders of magnitude below neural attention at D=O(n)."
     }
   ]
 }

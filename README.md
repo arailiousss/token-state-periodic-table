@@ -1,15 +1,11 @@
-# Token-State & Compute Atlas (`v0.12.0` — 22 Molecules Across 11 Canonical Primitives)
+# Token-State & Compute Atlas (`v0.13.0` — All 5 Write Columns Live)
 
-One unified schema, two linked coordinate systems, and three separated levels of abstraction — **`11 / 124` primitives**, **`20` algorithms**, **`22` molecules**. Covers:
-- *Attention Is All You Need* (Vaswani et al., 2017, `arXiv:1706.03762`)
-- **MQA** (`arXiv:1911.02150`), **GQA** (`arXiv:2305.13245`), **MLA** (`DeepSeek-V2`, `arXiv:2405.04434`), **Gated Attention** (`arXiv:2505.06708`), **iRoPE** (`Llama 4`), **KV sharing / K=V** (`Gemma 4`) — isotopes of **`Sda` (`P4 · W0 · R1`)**
-- **Sliding Window Attention (`Swa`, `P1 · W0 · R1`)** — *Longformer* (`arXiv:2004.05150`), used in **Gemma 2/3/4** and **Meta Muse (2026)**
-- **DeepSeek-V3 / R1** (`arXiv:2412.19437`, `2501.12948`), **V3.2** (`2512.02556`, **`Dsa` `P4·W0·R2`**), **mHC** (`2512.24880`), **Engram** (`2601.07372`, **`Eng` `P1·W0·R2`**), **V4** (`2606.19348`), **V4.1-Flash** (`2609.19969`)
-- **Mamba-1** (`arXiv:2312.00752`), **Mamba-2 / SSD** (`2405.21060`), **Mamba-3** (`2603.15569`) — **`S6` (`P1 · W2 · R0`)** & **`Conv` (`P1 · W0 · R0`)**
-- **Gated DeltaNet** (`arXiv:2412.06464`) & **Gated DeltaProduct** isotope (`2502.10297`) — **`Gdn` (`P1 · W3 · R0`)**
-- **Qwen 1–4** (`arXiv:2309.16609`, `2407.10671`, `2412.15115`, `2505.09388`, Qwen 3.5 hybrid, Qwen 4)
-- **Llama 1–4** (`arXiv:2302.13971`, `2307.09288`, `2407.21783`, Llama 4) & **Meta Muse (2026)**
-- **Gemma 1–4** (`arXiv:2403.08295`, `2408.00118`, `2503.19786`, `2607.02770`) — single-token PLE (`Emb` isotope), `p-RoPE`, KV sharing, GeGLU & 26B-A4B MoE
+One unified schema, two linked coordinate systems, and three separated levels of abstraction — **`14 / 124` primitives**, **`23` algorithms**, **`27` molecules** covering **every Write Algebra column (`W0–W4`)**!
+- **Attention:** *Transformer* (`arXiv:1706.03762`), **MQA** (`1911.02150`), **GQA** (`2305.13245`), **MLA** (`2405.04434`), **Gated Attention** (`2505.06708`), **SWA** (`2004.05150`), **DSA/CSA2** (`2512.02556`, `2606.19348`, `2609.19969`)
+- **Mamba 1–3:** `arXiv:2312.00752`, `2405.21060`, `2603.15569` (`S6`, `P1·W2·R0` & `Conv`, `P1·W0·R0`)
+- **Gated DeltaNet / DeltaProduct:** `arXiv:2412.06464`, `2502.10297` (`Gdn`, `P1·W3·R0`)
+- **RWKV 4–8:** **RWKV-4** (`2305.13048`, opens `Wkv4` `P1·W1·R1`), **RWKV-5 Eagle** (`2404.05892`, opens `Wkv5` `P1·W1·R0`), **RWKV-6 Finch** (`S6` `P1·W2·R0`), **RWKV-7 Goose** (`2503.14456`, `Gdn` `P1·W3·R0`), **RWKV-8 ROSA** (`2602.02499`, opens first `W4` cell `Rosa` `P4·W4·R2`!)
+- **Model Families:** **DeepSeek V2–V4.1-Flash**, **Qwen 1–4**, **Llama 1–4**, **Meta Muse (2026)**, **Gemma 1–4**
 
 The previous 53-entry `v0.2.0` catalog remains preserved in Git at tag `v0.2.0-archive`.
 

@@ -647,11 +647,14 @@
       "csa2-v41-fp4-2026": { dx: -14, dy: 10, anchor: "end" },
       "gdn-seq-2025": { dx: -14, dy: 2, anchor: "end" },
       "gdn-chunk-wy-2025": { dx: 12, dy: 40, anchor: "start" },
-      "gdp-chunk-wy-2025": { dx: 12, dy: -8, anchor: "start" },
+      "gdp-chunk-wy-2025": { dx: 14, dy: -8, anchor: "start" },
       "swa-decode-2020": { dx: 14, dy: 6, anchor: "start" },
       "mamba1-scan-2023": { dx: -14, dy: 30, anchor: "end" },
       "mamba2-ssd-2024": { dx: -14, dy: -22, anchor: "end" },
       "mamba3-mimo-2026": { dx: -14, dy: 2, anchor: "end" },
+      "rwkv4-wkv-2023": { dx: -14, dy: 16, anchor: "end" },
+      "rwkv5-eagle-2024": { dx: 14, dy: -22, anchor: "start" },
+      "rosa-sam-2025": { dx: 12, dy: 4, anchor: "start" },
     };
     if (pair === "AD" || pair === "BD") {
       labelOffsets["engram-prefetch-2026"] = { dx: 0, dy: -27, anchor: "middle" };
@@ -673,6 +676,9 @@
       labelOffsets["mamba1-scan-2023"] = { dx: -12, dy: 4, anchor: "end" };
       labelOffsets["mamba2-ssd-2024"] = { dx: -12, dy: -10, anchor: "end" };
       labelOffsets["mamba3-mimo-2026"] = { dx: -12, dy: 10, anchor: "end" };
+      labelOffsets["rwkv4-wkv-2023"] = { dx: 12, dy: -10, anchor: "start" };
+      labelOffsets["rwkv5-eagle-2024"] = { dx: 0, dy: -22, anchor: "middle" };
+      labelOffsets["rosa-sam-2025"] = { dx: 14, dy: 4, anchor: "start" };
     }
     if (pair === "BD") {
       labelOffsets["emb-gather-2017"] = { dx: -14, dy: -14, anchor: "end" };
@@ -686,14 +692,17 @@
       labelOffsets["mla-decode-2024"] = { dx: -11, dy: -12, anchor: "end" };
       labelOffsets["mqa-decode-2019"] = { dx: -11, dy: 14, anchor: "end" };
       labelOffsets["dsa-v32-decode-2025"] = { dx: 0, dy: -18, anchor: "middle" };
-      labelOffsets["csa2-v41-fp4-2026"] = { dx: -12, dy: 20, anchor: "end" };
+      labelOffsets["csa2-v41-fp4-2026"] = { dx: -14, dy: 30, anchor: "end" };
       labelOffsets["gdn-seq-2025"] = { dx: -12, dy: 4, anchor: "end" };
       labelOffsets["gdn-chunk-wy-2025"] = { dx: 0, dy: 24, anchor: "middle" };
       labelOffsets["gdp-chunk-wy-2025"] = { dx: 12, dy: -12, anchor: "start" };
-      labelOffsets["swa-decode-2020"] = { dx: -12, dy: 14, anchor: "end" };
+      labelOffsets["swa-decode-2020"] = { dx: -12, dy: 16, anchor: "end" };
       labelOffsets["mamba1-scan-2023"] = { dx: -12, dy: 4, anchor: "end" };
       labelOffsets["mamba2-ssd-2024"] = { dx: -12, dy: -10, anchor: "end" };
       labelOffsets["mamba3-mimo-2026"] = { dx: -12, dy: 10, anchor: "end" };
+      labelOffsets["rwkv4-wkv-2023"] = { dx: 12, dy: -10, anchor: "start" };
+      labelOffsets["rwkv5-eagle-2024"] = { dx: 0, dy: -22, anchor: "middle" };
+      labelOffsets["rosa-sam-2025"] = { dx: 14, dy: 4, anchor: "start" };
     }
 
     pts.forEach((pt) => {
@@ -1640,10 +1649,10 @@
 
     return `
       <div>
-        <div class="insp-kicker">6-Axis Unified Atlas · v0.12.0</div>
-        <h2 class="insp-title">22 Models, 11 Atoms</h2>
+        <div class="insp-kicker">6-Axis Unified Atlas · v0.13.0</div>
+        <h2 class="insp-title">All 5 Write Columns Live</h2>
         <p class="insp-prose" style="margin-top:8px">
-          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${molecules.length} molecules</strong> — all of <strong>Gemma 1–4</strong> adds zero new slots, reusing <code>Swa</code>, <code>Sda</code>, <code>Emb</code> (PLE), and <code>Ffn</code> (GeGLU/MoE).
+          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${molecules.length} molecules</strong> — <strong>RWKV 4–8</strong> fills <code>W1</code> (<code>Wkv4</code>, <code>Wkv5</code>) and opens our first <code>W4</code> cell (<code>Rosa</code>, <code>P4·W4·R2</code>).
         </p>
       </div>
 
