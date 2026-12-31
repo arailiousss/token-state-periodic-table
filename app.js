@@ -1637,10 +1637,10 @@
 
     return `
       <div>
-        <div class="insp-kicker">6-Axis Unified Atlas · v0.9.0</div>
-        <h2 class="insp-title">DeepSeek R1–V4.1 + Mamba</h2>
+        <div class="insp-kicker">6-Axis Unified Atlas · v0.10.0</div>
+        <h2 class="insp-title">Independent Convergence</h2>
         <p class="insp-prose" style="margin-top:8px">
-          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${molecules.length} molecules</strong> — adding <code>Dsa</code> (<code>P4·W0·R2</code>) and <code>Eng</code> (<code>P1·W0·R2</code>) across DeepSeek V3/R1 → V3.2 → V4 → V4.1-Flash.
+          <strong>${entries.length} primitives</strong> · <strong>${algorithmCount} algorithms</strong> · <strong>${molecules.length} molecules</strong> — all of <strong>Qwen 1–4</strong> maps cleanly onto these exact 10 cells with zero new slots needed.
         </p>
       </div>
 

@@ -1,13 +1,12 @@
-# Token-State & Compute Atlas (`v0.9.0` — DeepSeek R1–V4.1, Mamba 1–3 & GDN)
+# Token-State & Compute Atlas (`v0.10.0` — Attention, GDN, Mamba, DeepSeek & Qwen 1–4)
 
-One unified schema, two linked coordinate systems, and three separated levels of abstraction — **`10 / 124` primitives**, **`19` algorithms**, **`9` molecules**. Covers:
+One unified schema, two linked coordinate systems, and three separated levels of abstraction — **`10 / 124` primitives**, **`19` algorithms**, **`13` molecules**. Covers:
 - *Attention Is All You Need* (Vaswani et al., 2017, `arXiv:1706.03762`)
-- **MQA** (Shazeer, 2019, `arXiv:1911.02150`), **GQA** (Ainslie et al., EMNLP 2023, `arXiv:2305.13245`), **MLA** (`DeepSeek-V2`, `arXiv:2405.04434`) — isotopes of **`Sda` (`P4 · W0 · R1`)**
-- **DeepSeek-V3 / R1** (`arXiv:2412.19437`, `arXiv:2501.12948`) — aux-loss-free DeepSeekMoE, MTP, FP8, DualPipe, GRPO (zero new inference sequence-state cells)
-- **DeepSeek-V3.2** (`arXiv:2512.02556`) — opens **`Dsa` (`P4 · W0 · R2`)** (Lightning Indexer Top-K sparse attention)
-- **mHC** (`arXiv:2512.24880`), **Engram** (`arXiv:2601.07372`), **DeepSeek-V4** (`arXiv:2606.19348`, CSA/HCA + mHC + Muon), and **DeepSeek-V4.1-Flash** (`arXiv:2609.19969`, CED + CSA2 FP4 `890 B/tok` + SWA Bounded Replay + Single-Pass mHC + `196B` Engram) — opens **`Eng` (`P1 · W0 · R2`)**
+- **MQA** (`arXiv:1911.02150`), **GQA** (`arXiv:2305.13245`), **MLA** (`DeepSeek-V2`, `arXiv:2405.04434`), **Gated Attention** (`arXiv:2505.06708`) — isotopes of **`Sda` (`P4 · W0 · R1`)**
+- **DeepSeek-V3 / R1** (`arXiv:2412.19437`, `arXiv:2501.12948`), **V3.2** (`arXiv:2512.02556`, **`Dsa` `P4·W0·R2`**), **mHC** (`arXiv:2512.24880`), **Engram** (`arXiv:2601.07372`, **`Eng` `P1·W0·R2`**), **V4** (`arXiv:2606.19348`), **V4.1-Flash** (`arXiv:2609.19969`)
 - **Mamba-1** (`arXiv:2312.00752`), **Mamba-2 / SSD** (`arXiv:2405.21060`), **Mamba-3** (`arXiv:2603.15569`) — **`S6` (`P1 · W2 · R0`)** & **`Conv` (`P1 · W0 · R0`)**
 - **Gated DeltaNet** (`arXiv:2412.06464`) & **Gated DeltaProduct** isotope (`arXiv:2502.10297`) — **`Gdn` (`P1 · W3 · R0`)**
+- **Qwen 1–4**: `Qwen 1/2/2.5` (`arXiv:2309.16609`, `2407.10671`, `2412.15115`), `Qwen 3` (`arXiv:2505.09388`), `Qwen 3.5` (3:1 `Gdn` + Gated Attention), `Qwen 4` (3:1 `Gdn` + `QSA` [`Dsa`] + `PLE` [`Eng`] + MoE + MTP) — **zero new cells needed!**
 
 The previous 53-entry `v0.2.0` catalog remains preserved in Git at tag `v0.2.0-archive`.
 

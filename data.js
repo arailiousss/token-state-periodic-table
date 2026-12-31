@@ -1,8 +1,8 @@
 // Generated deterministically from schema.json — do not edit by hand.
 window.ATLAS_SCHEMA = {
   "title": "Unified Computational Atlas",
-  "version": "0.9.0",
-  "stage": "transformer-gdn-mamba-deepseek-r1-v4.1",
+  "version": "0.10.0",
+  "stage": "transformer-gdn-mamba-deepseek-qwen",
   "description": "One unified schema, two linked coordinate systems — categorical State Atlas (P × W × R) and quantitative Compute Atlas (A × B × D) — separating Primitives (elements & isotopes), Algorithms (allotropes), and Realizations (measured hardware properties).",
   "mapping": {
     "formula": "M ↦ (P, W, R)_State ⊕ (A, B, D)_Computation",
@@ -473,13 +473,17 @@ window.ATLAS_SCHEMA = {
         "Encoder bidirectional self-attention & decoder causal masked self-attention (Vaswani et al., 2017)",
         "Encoder–decoder cross-attention & Multi-Head Attention (MHA, h = 8, d_k = d_v = 64 in Base)",
         "MQA — Multi-Query Attention (Shazeer, 2019, arXiv:1911.02150): 1 shared KV head across all h query heads",
-        "GQA — Grouped-Query Attention (Ainslie et al., EMNLP 2023, arXiv:2305.13245): g KV groups (1 < g < h); mean-pool uptraining (~5% compute)",
-        "MLA — Multi-head Latent Attention (DeepSeek-V2, 2024, arXiv:2405.04434): low-rank KV latent c_t^{KV} (d_c=512) + decoupled RoPE key (d_R=64) with weight absorption"
+        "GQA — Grouped-Query Attention (Ainslie et al., EMNLP 2023, arXiv:2305.13245): g KV groups (1 < g < h); used in Qwen2/2.5/3",
+        "MLA — Multi-head Latent Attention (DeepSeek-V2, 2024, arXiv:2405.04434): low-rank KV latent c_t^{KV} (d_c=512) + decoupled RoPE key (d_R=64) with weight absorption",
+        "Gated Attention (Qwen Team, NeurIPS 2025, arXiv:2505.06708): head-specific sigmoid gate SDPA(Q,K,V) ⊙ σ(XW_g) — adds non-linearity, sparsity & removes attention sinks (Qwen3-Next / 3.5)"
       ],
       "molecules": [
         "transformer-2017",
         "deepseek-v2-2024",
-        "deepseek-v3-r1"
+        "deepseek-v3-r1",
+        "qwen-1-2.5",
+        "qwen-3-2025",
+        "qwen-3.5-hybrid"
       ],
       "algorithms": [
         {
@@ -647,7 +651,11 @@ window.ATLAS_SCHEMA = {
         "deepseek-v4.1-2026",
         "mamba-1-2023",
         "mamba-2-2024",
-        "mamba-3-2026"
+        "mamba-3-2026",
+        "qwen-1-2.5",
+        "qwen-3-2025",
+        "qwen-3.5-hybrid",
+        "qwen-4-2026"
       ],
       "algorithms": [
         {
@@ -698,7 +706,8 @@ window.ATLAS_SCHEMA = {
       "caveat": "Inside P0, R1 marks smooth normalization over a single token's features. Vaswani 2017 also uses a per-token output Softmax over the vocabulary (noted below as a companion stateless normalization).",
       "isotopes": [
         "Post-LN placement: LayerNorm(x + Sublayer(x)) (Vaswani et al., 2017)",
-        "RMSNorm (Zhang & Sennrich, 2019) — drops mean-centering; used in T5/GQA, DeepSeek-V2, and Mamba-1/2/3",
+        "RMSNorm (Zhang & Sennrich, 2019) — drops mean-centering; used in T5/GQA, DeepSeek-V2–V4, Mamba-1/2/3 & Qwen 1–4",
+        "QK-Norm (per-head Q/K RMSNorm) — used in Qwen3, Qwen3.5 & Qwen4 for training stability",
         "Companion stateless normalization: final output vocabulary Softmax(z)"
       ],
       "molecules": [
@@ -710,7 +719,11 @@ window.ATLAS_SCHEMA = {
         "deepseek-v4.1-2026",
         "mamba-1-2023",
         "mamba-2-2024",
-        "mamba-3-2026"
+        "mamba-3-2026",
+        "qwen-1-2.5",
+        "qwen-3-2025",
+        "qwen-3.5-hybrid",
+        "qwen-4-2026"
       ],
       "algorithms": [
         {
@@ -771,7 +784,11 @@ window.ATLAS_SCHEMA = {
         "deepseek-v4.1-2026",
         "mamba-1-2023",
         "mamba-2-2024",
-        "mamba-3-2026"
+        "mamba-3-2026",
+        "qwen-1-2.5",
+        "qwen-3-2025",
+        "qwen-3.5-hybrid",
+        "qwen-4-2026"
       ],
       "algorithms": [
         {
@@ -833,7 +850,11 @@ window.ATLAS_SCHEMA = {
         "deepseek-v4.1-2026",
         "mamba-1-2023",
         "mamba-2-2024",
-        "mamba-3-2026"
+        "mamba-3-2026",
+        "qwen-1-2.5",
+        "qwen-3-2025",
+        "qwen-3.5-hybrid",
+        "qwen-4-2026"
       ],
       "algorithms": [
         {
@@ -889,7 +910,10 @@ window.ATLAS_SCHEMA = {
         "Gated DeltaProduct (Siems et al., NeurIPS 2025): α_t ∈ (0, 1), n_h > 1 Householder reflections/token",
         "β_t ∈ [0, 1] (contractive / PSD) vs. β_t ∈ [0, 2] (negative eigenvalues / reflections)"
       ],
-      "molecules": [],
+      "molecules": [
+        "qwen-3.5-hybrid",
+        "qwen-4-2026"
+      ],
       "algorithms": [
         {
           "id": "gdn-seq-2025",
@@ -1106,7 +1130,9 @@ window.ATLAS_SCHEMA = {
       "molecules": [
         "mamba-1-2023",
         "mamba-2-2024",
-        "mamba-3-2026"
+        "mamba-3-2026",
+        "qwen-3.5-hybrid",
+        "qwen-4-2026"
       ],
       "algorithms": [
         {
@@ -1157,12 +1183,14 @@ window.ATLAS_SCHEMA = {
       "isotopes": [
         "DSA — DeepSeek-V3.2 (arXiv:2512.02556): Lightning Indexer + Top-K (k=2048) over MLA cache (128k ctx)",
         "CSA & HCA — DeepSeek-V4 (arXiv:2606.19348): Compressed Sparse Attention + Heavily Compressed Attention hybrid (1M ctx)",
-        "CSA2 — DeepSeek-V4.1-Flash (arXiv:2609.19969): cross-layer KV reuse (Full/Reindex/Reuse) + FP4 KV cache (890 B/tok global) + SWA Bounded Replay"
+        "CSA2 — DeepSeek-V4.1-Flash (arXiv:2609.19969): cross-layer KV reuse (Full/Reindex/Reuse) + FP4 KV cache (890 B/tok global) + SWA Bounded Replay",
+        "QSA — Qwen Sparse Attention (Qwen4, 2026): groups history into 4-token chunks, scores via lightweight indexer, selects top-512 chunks (2,048 tokens) every 4th layer"
       ],
       "molecules": [
         "deepseek-v3.2-2025",
         "deepseek-v4-2026",
-        "deepseek-v4.1-2026"
+        "deepseek-v4.1-2026",
+        "qwen-4-2026"
       ],
       "algorithms": [
         {
@@ -1241,10 +1269,12 @@ window.ATLAS_SCHEMA = {
       "caveat": "Unlike Conv (P1·W0·R0, linear FIR dot product) and Emb (P0·W0·R2, single-token lookup), Engram tracks a tiny fixed n-gram ID buffer (P1·W0) and performs a discrete hash lookup (R2).",
       "isotopes": [
         "Engram 27B scaling-law study (arXiv:2601.07372): U-shaped optimal MoE vs. static memory allocation",
-        "DeepSeek-V4.1-Flash (arXiv:2609.19969): 196B sparse Engram conditional memory parameters"
+        "DeepSeek-V4.1-Flash (arXiv:2609.19969): 196B sparse Engram conditional memory parameters",
+        "PLE — Per-Layer N-gram Embedding (Qwen4, 2026): offloadable memory-mapped n-gram lookup tables per layer (~20.5B auxiliary params in Qwen4-35B-A3B)"
       ],
       "molecules": [
-        "deepseek-v4.1-2026"
+        "deepseek-v4.1-2026",
+        "qwen-4-2026"
       ],
       "algorithms": [
         {
@@ -1422,6 +1452,75 @@ window.ATLAS_SCHEMA = {
         "residual-linear-projection"
       ],
       "notes": "SWA Bounded Replay minimizes persistent host/SSD KV footprint (~1/8 baseline) during long-horizon agent loops."
+    },
+    {
+      "id": "qwen-1-2.5",
+      "name": "Qwen 1 / 2 / 2.5",
+      "origin": "Qwen (arXiv:2309.16609, Sep 2023), Qwen2 (arXiv:2407.10671, Jul 2024), Qwen2.5 (arXiv:2412.15115, Dec 2024)",
+      "summary": "Zero new (P, W, R) cells: classic Llama-lineage decoder evolving from MHA (Qwen 1) to GQA + MoE variants (Qwen 2) and 18T-token scaling (Qwen 2.5), all using SwiGLU, RMSNorm, RoPE, and ~152k BPE vocab.",
+      "specs": "Qwen 1: MHA + SwiGLU + RMSNorm + RoPE; Qwen 2: 0.5B–72B + MoE, GQA, 7T tokens; Qwen 2.5: 0.5B–72B, 18T tokens.",
+      "trainingNote": "Pure data, scaling, and GQA KV-cache progression across existing primitives.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Qwen 2 shifts Sda from MHA down to GQA along the Data Movement (B) axis without changing (P, W, R)."
+    },
+    {
+      "id": "qwen-3-2025",
+      "name": "Qwen 3 (2025)",
+      "origin": "Qwen3 Technical Report (arXiv:2505.09388, May 2025)",
+      "summary": "Zero new (P, W, R) cells: dense & MoE models (0.6B–235B) with QK-Norm (RMSNorm isotope inside Ln) and unified thinking/non-thinking modes with dynamic inference-time token budgets.",
+      "specs": "0.6B–235B (dense + MoE), 36T pretraining tokens, 119 languages/dialects, QK-Norm + GQA + SwiGLU, Apache 2.0.",
+      "trainingNote": "Unified thinking/non-thinking budget is an inference-time reasoning control policy rather than a new sequence-state cell.",
+      "components": [
+        "scaled-dot-product-attention",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Gated Attention was released separately alongside Qwen3 (arXiv:2505.06708, NeurIPS 2025) and integrated into Qwen3-Next / 3.5."
+    },
+    {
+      "id": "qwen-3.5-hybrid",
+      "name": "Qwen 3.5 (3:1 Hybrid)",
+      "origin": "Gated Attention (NeurIPS 2025, arXiv:2505.06708) + Qwen3-Next / Qwen3.5 public releases",
+      "summary": "Zero new (P, W, R) cells — landmark 3:1 hybrid recurrent–attention decoder pairing 3 Gated DeltaNet layers (Gdn, P1·W3·R0) with 1 Gated Attention layer (Sda isotope, P4·W0·R1: SDPA ⊙ σ(XW_g)) for attention-sink-free long contexts.",
+      "specs": "3:1 repeating pattern (75% Gdn + 25% Gated GQA/SDPA), short Conv1d inside GDN blocks, QK-Norm, SwiGLU/MoE.",
+      "trainingNote": "Formal hybrid expressivity: pairs fixed-state non-commutative recurrence (W3) with sparse-gated global retrieval (P4·R1).",
+      "components": [
+        "gated-deltanet",
+        "scaled-dot-product-attention",
+        "causal-depthwise-conv1d",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Gated Attention adds a head-specific sigmoid gate after SDPA without changing P4·W0·R1."
+    },
+    {
+      "id": "qwen-4-2026",
+      "name": "Qwen 4 (2026)",
+      "origin": "Qwen4 public model releases (Qwen4-35B-A3B, Qwen4-Max; previewed as Qwen3.8-Flash-Next, 2026)",
+      "summary": "Zero new (P, W, R) cells — converges on the exact same sparse + recurrent + conditional-memory triad: 3× Gdn (P1·W3·R0) + 1× Qwen Sparse Attention (QSA, Dsa isotope P4·W0·R2) + Per-Layer N-gram Embeddings (PLE, Eng isotope P1·W0·R2) + MoE (Ffn) + MTP head.",
+      "specs": "Qwen4-35B-A3B: ~35B main (~3.8B active across 256 MoE experts) + ~20.5B PLE n-gram tables + ~2B MTP head; QSA top-512 4-token blocks (2,048 tokens); 1M native multimodal context.",
+      "trainingNote": "Remarkable convergence: Qwen 4 independently lands on the exact same (Gdn, Dsa, Eng) primitives as Gated DeltaNet + DeepSeek-V3.2/V4.1.",
+      "components": [
+        "gated-deltanet",
+        "deepseek-sparse-attention",
+        "engram-ngram-lookup",
+        "causal-depthwise-conv1d",
+        "positionwise-relu-ffn",
+        "layer-normalization",
+        "token-embedding-lookup",
+        "residual-linear-projection"
+      ],
+      "notes": "Citations reflect public Qwen4 model cards and release documentation (no standalone arXiv ID asserted)."
     }
   ]
 };
